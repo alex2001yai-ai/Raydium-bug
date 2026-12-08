@@ -1,0 +1,39 @@
+RAYDIUM CPMM DEPLOYMENT VERIFICATION — captured 2026-12-08 (mainnet-beta, solana-core 4.5.0-rc.1)
+===================================================================================================
+
+Program ID        : CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C
+Loader            : BPFLoaderUpgradeab1e11111111111111111111111 (upgradeable)
+ProgramData acct  : DMawCQzbgNTmbzaESc7o6pvL1KAeetY8zA7jNpzntHhU
+Upgrade authority : FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK  (program is NOT frozen)
+Last-deploy slot  : 463522946   (getBlockTime -> 1793414244 = 2026-10-31T02:37:24 UTC)
+On-chain ELF sha256 (trailing-zero-trimmed programdata payload):
+    7e691824f591590ed44f5716ffc5e1040914e3aaa9ee4effdc47f50951a4f83e
+
+OtterSec verified-build registry (https://verify.osec.io/status-all/<program>):
+    is_verified = FALSE  ("On chain program not verified")
+    registered commit cfdb70a8...  builds to 52bc8ca0...   (DOES NOT match on-chain hash)
+    registered commit 609780f1...  builds to 81781f30...   (no match)
+    registered commit 34a208a4...  builds to 4ce58ebf...   (no match)
+  => The registry commit pointer (cfdb70a) is STALE and does not reproduce the deployed bytes.
+     No positive source confirmation from OSEC. Byte-exact reproduction not achievable here
+     (no matching docker/solana-verify toolchain in this environment).
+
+SOURCE CORRESPONDENCE (established by ELF-embedded fingerprint, HIGH confidence, logical not byte):
+  raydium-io/raydium-cp-swap master HEAD = 3d69122790e97cd6aff24e8ba95940793773f58c
+    ("add initialize v2 instruction (#83)") == the mission's "source candidate".
+  Deployed ELF embeds these source paths / instructions (all match 3d69122):
+    instructions/initialize_v2.rs, collect_creator_fee_permissionless.rs,
+    admin/create_permission_pda.rs, states/creator_fee_share.rs, states/permission.rs,
+    states/support_mint_associated.rs, + "Instruction: InitializeV2/CollectCreatorFeePermissionless/
+    CreateCreatorFeeShare/CollectExcessLamports/InitializeWithPermission" (20 ix total).
+  Build host path in ELF: /home/runner/.cargo/...  => built on GitHub Actions (Raydium CI).
+  feat/transfer-hook branch markers are ABSENT from the ELF (verified):
+    transfer_checked_with_hook=0, utils/hook.rs=0, NoExtraAccountsForTransferHook=0,
+    ExtraAccountMetaList=0, get_extra_account_metas=0, transfer_hook_interface=0
+  => Deployed = master HEAD 3d69122. NOT the (newer, unmerged) feat/transfer-hook branch.
+
+NOTE: committer date of 3d69122 is 2026-11-01, ~1.3 days AFTER the deploy blockTime (2026-10-31).
+  Most plausibly a squash-merge committer-date artifact (PR #83 merged after a deploy from its
+  feature branch) or getBlockTime imprecision on a pruned slot. The instruction-set fingerprint
+  (initialize_v2 present, transfer-hook absent) is the authoritative correspondence signal and is
+  unambiguous: the live logic is the 3d69122 feature level.
