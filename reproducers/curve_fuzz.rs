@@ -119,3 +119,71 @@ fn boundary_swap_base_output_panics_when_output_exceeds_reserve() {
         /*trade*/ 0, /*creator*/ 0, /*protocol*/ 0, /*fund*/ 0, /*on_input*/ true,
     );
 }
+
+// ============================================================================
+// RENEWED HUNT, round 2 (research-depth pass): the invariants above only ever
+// checked a SINGLE swap. They never checked the one shape that actually matters
+// for "can this pool be drained for free": a ROUND TRIP (swap A->B, then
+// immediately swap the received B back to A on the resulting vaults). If a
+// trader can ever walk away with MORE of token A than they started with --
+// especially at a trade size small enough that the fee itself rounds to zero
+// (ceil_div(amount*rate, DENOM) == 0) -- that is a repeatable, cost-free drain,
+// independent of price risk, and the single-swap "constant product does not
+// decrease" check does not by itself rule it out (that check is >=, not >).
+//
+// RESULT (verified, 100k cases total): no round-trip profit found, including at
+// dust amounts (1..50 raw units) where fees are realistically zero. The CP
+// non-decrease property compounds correctly across both legs; floor rounding on
+// EVERY output leg is strictly pool-favorable, so there is no fee-free arbitrage
+// window.
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(50000))]
+
+    #[test]
+    fn fuzz_round_trip_swap_never_profitable(
+        vault_a in 1u128..1_000_000_000_000_000_000u128,
+        vault_b in 1u128..1_000_000_000_000_000_000u128,
+        amount_in in 1u128..1_000_000_000_000u128,
+        rt in 0u64..DENOM, rc in 0u64..DENOM, rp in 0u64..=DENOM, rf in 0u64..=DENOM,
+        fee_on_input_leg1 in any::<bool>(),
+        fee_on_input_leg2 in any::<bool>(),
+    ) {
+        let (trade, creator, protocol, fund) = fees(rt, rc, rp, rf);
+        let leg1 = CurveCalculator::swap_base_input(
+            amount_in, vault_a, vault_b, trade, creator, protocol, fund, fee_on_input_leg1);
+        let Some(leg1) = leg1 else { return Ok(()); };
+        if leg1.output_amount == 0 { return Ok(()); }
+        let leg2 = CurveCalculator::swap_base_input(
+            leg1.output_amount, leg1.new_output_vault_amount, leg1.new_input_vault_amount,
+            trade, creator, protocol, fund, fee_on_input_leg2);
+        let Some(leg2) = leg2 else { return Ok(()); };
+        prop_assert!(leg2.output_amount <= amount_in,
+            "ROUND-TRIP PROFIT: started with {} of A, ended with {} of A. vault_a={} vault_b={} t={} c={} p={} f={} fee1={} fee2={} leg1_out={}",
+            amount_in, leg2.output_amount, vault_a, vault_b, trade, creator, protocol, fund,
+            fee_on_input_leg1, fee_on_input_leg2, leg1.output_amount);
+    }
+
+    #[test]
+    fn fuzz_round_trip_swap_never_profitable_dust_amounts(
+        vault_a in 1_000u128..1_000_000_000_000_000_000u128,
+        vault_b in 1_000u128..1_000_000_000_000_000_000u128,
+        amount_in in 1u128..50u128,
+        rt in 0u64..3000u64, rc in 0u64..3000u64,
+        rp in 0u64..=DENOM, rf in 0u64..=DENOM,
+        fee_on_input_leg1 in any::<bool>(),
+        fee_on_input_leg2 in any::<bool>(),
+    ) {
+        let (trade, creator, protocol, fund) = fees(rt, rc, rp, rf);
+        let leg1 = CurveCalculator::swap_base_input(
+            amount_in, vault_a, vault_b, trade, creator, protocol, fund, fee_on_input_leg1);
+        let Some(leg1) = leg1 else { return Ok(()); };
+        if leg1.output_amount == 0 { return Ok(()); }
+        let leg2 = CurveCalculator::swap_base_input(
+            leg1.output_amount, leg1.new_output_vault_amount, leg1.new_input_vault_amount,
+            trade, creator, protocol, fund, fee_on_input_leg2);
+        let Some(leg2) = leg2 else { return Ok(()); };
+        prop_assert!(leg2.output_amount <= amount_in,
+            "DUST ROUND-TRIP PROFIT: in={} out={} vault_a={} vault_b={} t={} c={} leg1_fee={} leg1_out={}",
+            amount_in, leg2.output_amount, vault_a, vault_b, trade, creator, leg1.trade_fee, leg1.output_amount);
+    }
+}

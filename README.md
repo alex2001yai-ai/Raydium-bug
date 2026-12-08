@@ -7,7 +7,10 @@ Independent High-severity vulnerability hunt against the **deployed** Raydium co
 **0 confirmed High** in the deployed program · **1 Medium** (oracle TWAP donation-backdating — real,
 cheap, unprivileged, but the CPMM never consumes its own oracle, so no direct CPMM-fund loss) · 4
 Low/Informational. The prior report's "High" oracle claim is **reclassified to Medium**; the "zero-leg
-deposit" and "transfer-hook" candidates are **not deployed vulnerabilities**.
+deposit" and "transfer-hook" candidates are **not deployed vulnerabilities**. A second, historical-pattern
+-driven hunt (round-trip-swap fee-rounding arbitrage, a full re-read of every admin-gated and
+newest/least-reviewed instruction) found nothing further — see `FINDINGS_LEDGER.md` R-04 for what was
+tested and why none of it changes the result.
 
 ## Documents
 - **`AUDIT_REPORT.md`** — full report (executive summary, findings, rejected candidates, coverage, next steps).
@@ -54,8 +57,9 @@ cd raydium-cp-swap && cargo test --lib        # 21/21 pass incl. value-non-decre
 cp reproducers/curve_fuzz.rs programs/cp-swap/src/curve/audit_fuzz.rs
 printf '\n#[cfg(test)]\nmod audit_fuzz;\n' >> programs/cp-swap/src/curve/mod.rs
 cargo test --lib audit_fuzz -- --nocapture
-# 4/4 pass: 3 value-safety invariants (both swap dirs, both creator-fee modes, full fee range)
-# + a #[should_panic] case pinning the F-05 boundary panic (swap_base_output, output >= reserve).
+# 6/6 pass: 3 single-swap value-safety invariants (both swap dirs, both creator-fee modes, full fee
+# range) + 2 round-trip-swap fee-rounding-arbitrage invariants (100k cases, incl. dust amounts where
+# fees round to zero) + a #[should_panic] case pinning the F-05 boundary panic (output >= reserve).
 ```
 
 ## Safety

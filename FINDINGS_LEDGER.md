@@ -124,6 +124,23 @@ output vault, so a later `collect_creator_fee` is always backed. **No value extr
 anomaly surfaced was the F-05 boundary panic (degenerate output ≥ reserve), which is a revert, not a
 value bug.
 
+**Second renewed-hunt pass (historical-pattern method; +100k cases, same file):** the first pass only
+ever tested a *single* swap's constant-product invariant, which is `>=`, not `>` — it does not by
+itself rule out a **round-trip** (swap A→B, then immediately swap the received B back to A) walking away
+with *more* token A than it started with, which is the textbook shape for a fee-rounding arbitrage drain
+(real historical AMM bug class: trade size small enough that `ceil_div(amount×rate, DENOM)` rounds the
+fee to exactly zero). `fuzz_round_trip_swap_never_profitable` (50k cases, full amount/fee/vault domain)
+and `fuzz_round_trip_swap_never_profitable_dust_amounts` (50k cases, `amount_in` fixed to 1..50 raw units
+and fee rates fixed to 0..0.3%, specifically targeting where the fee is realistically zero) both hold:
+no round trip ever returns more than was put in, even at dust size. Separately, every one of the 12
+admin-gated instructions (`instructions/admin/*.rs`) was re-read fresh and confirmed to carry a real
+signer constraint (`address = crate::admin::ID` or an explicit owner/creator `constraint`) — no
+"refactored instruction forgot to copy the admin check" gap, which is a real historical pattern in other
+protocols. The two newest instructions in the deployed build, `initialize_v2` (added in the same commit
+as HEAD) and `collect_creator_fee_permissionless`, were read fully fresh: both correctly bind the
+fee-recipient identity (`pool_creator`, `creator_fee_share`) through Anchor PDA/address constraints with
+no unprivileged substitution path. **Still no value extraction, no missing check, no new Critical/High.**
+
 ### R-05 — Creator-fee-share account substitution — **REJECTED**
 `resolve_creator_fee_share_rate` reads `share_rate` without re-checking `creator`/`amm_config`, but the
 `creator_fee_share` account is bound by Anchor `seeds=[CREATOR_FEE_SHARE_SEED, creator, amm_config]`
