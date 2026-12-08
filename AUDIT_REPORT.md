@@ -12,7 +12,8 @@
 - **Other findings:** 1 Medium (confirmed, deployed), 4 Low/Informational (confirmed, deployed).
 - **Deployed-version correspondence:** established at instruction/source-structure granularity with **high confidence** — the deployed logic is master HEAD `3d69122`. **Byte-exact reproduction was NOT achieved** (OtterSec registry reports the program *unverified*; no matching build toolchain in this environment). The program is **upgradeable** (authority `FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK`); Raydium can change all logic at any time.
 - **Headline:** The one substantive, reproducible issue is the **oracle TWAP "donation backdating"** (F-01). It is a real, cheap, unprivileged, deployed manipulation of the pool's **public price oracle**, but the CPMM **never consumes its own oracle**, so there is **no direct loss to CPMM users or LPs**. It is therefore **Medium for the program** (High only for a downstream protocol that trusts this feed). This **reclassifies the prior report's "High."**
-- **Main coverage limitation:** no byte-reproducible build and no live-validator instruction-sequence fuzzing (SBF toolchain unavailable); reproducers are host-level unit tests against the actual program source plus a standalone model. Prior-conversation audit artifacts were not present locally (empty scratch repo); earlier findings were reconciled from the mission brief and re-verified against source.
+- **Renewed ("elite") hunt:** a second pass added an independent 90k-case property fuzzer over the real curve/fee/LP math (both swap directions, both creator-fee modes, the full valid fee range) and a by-hand proof of the creator-fee-on-output vault-backing invariant. **No new High/Critical surfaced**; the only new detail is a sharper F-05 (swap_base_output panics when the fee-grossed output ≥ reserve). See §E.
+- **Main coverage limitation:** no byte-reproducible build and no in-process execution of the *exact* deployed bytecode. The deployed `.so` was dumped and its SHA-256 matches OtterSec's recorded `on_chain_hash` (so the bytes are correct), but LiteSVM 0.6.1's bundled runtime rejects the late-2026 SBF build (`add_program` → `InvalidAccountData`, an SBF-version mismatch), and the Solana SBF build toolchain could not be installed in this sandbox. Dynamic evidence is therefore host-level: unit tests + 90k fuzz cases against the version-matched source (`3d69122`) plus a standalone model. Prior-conversation audit artifacts were not present locally (empty scratch repo); earlier findings were reconciled from the mission brief and re-verified against source.
 
 Bottom line: within the tested scope, **no additional High was proven**. This is consistent with the program's heavy prior auditing (MadShield) and live status. This is **not** a claim that the program is secure.
 
@@ -85,8 +86,14 @@ Not exploitable (admin-only creation). This is the prior "permission-record vali
 low/informational.
 
 ### C-5 (Low/Informational) — panics on extreme/malformed inputs → `F-05`
-`unwrap()`/`assert!` in `calculator.rs`, `token.rs`, `update_config.rs` that are unreachable under config
-invariants or confined to self-grief / admin-only. Convert to checked errors for robustness.
+`unwrap()` in `constant_product.rs:40`, `calculator.rs`, `token.rs`, `update_config.rs` that are
+unreachable under config invariants or confined to self-grief / admin-only. The sharpest is
+`swap_base_output`: it does not range-check the (creator-fee-grossed) requested output against the output
+reserve before an unchecked subtraction, so requesting output ≥ reserve **panics/aborts** that transaction
+instead of returning `ErrorCode`. This is a localized revert — the caller receives nothing and the pool is
+untouched — **not** fund loss or value extraction. Pinned by the `#[should_panic]` reproducer
+`boundary_swap_base_output_panics_when_output_exceeds_reserve` in `reproducers/curve_fuzz.rs`. Convert to
+checked errors for robustness.
 
 ---
 
@@ -97,7 +104,7 @@ invariants or confined to self-grief / admin-only. Convert to checked errors for
 | **Zero-leg deposit** (`cfdb70a8…`) | **Rejected (not exploitable)** | `deposit.rs:111` / `withdraw.rs:124` reject when either leg rounds to 0; Ceiling returns 0 for sub-unit legs. Must provide ≥1 unit of **both** tokens. |
 | **Token-2022 transfer-hook vuln** (`feat/transfer-hook`) | **Not deployed** | Branch never merged; all hook markers **absent** from on-chain ELF; deployed `is_supported_mint` rejects hook/permanent-delegate mints; only privileged keys can whitelist. |
 | **Oracle manipulation = High** (prior report) | **Reclassified → Medium** | CPMM does not consume its own TWAP (verified). No direct CPMM fund impact. |
-| **Constant-product / fee-rounding extraction** | **Rejected** | Rounding directions all favor the pool; `require_gte!(constant_after, constant_before)`; 21/21 unit tests incl. value-non-decrease proptests pass; fee-vs-vault invariant holds. |
+| **Constant-product / fee-rounding extraction** | **Rejected** | Rounding directions all favor the pool; `require_gte!(constant_after, constant_before)`; 21/21 unit tests incl. value-non-decrease proptests pass; fee-vs-vault invariant holds; **+ a custom 90k-case fuzzer** (`reproducers/curve_fuzz.rs`, both swap types × both creator-fee modes × full fee range) found no value extraction; creator-fee-on-output backing proven by hand. |
 | **Creator-fee-share account substitution** | **Rejected** | `creator_fee_share` bound by Anchor seeds `[seed, creator, amm_config]` pinned to the pool; PDA address uniquely determined. |
 
 Full detail and the structured ledger: `FINDINGS_LEDGER.md`.
@@ -123,15 +130,23 @@ fee-on-transfer accounting, mint-extension gating, PDA/seed/authority model, and
 `vault ≥ booked-fees` and `constant_after ≥ constant_before` invariants were checked.
 
 **Executable evidence:** 21/21 crate unit tests pass (incl. value-non-decrease proptests); a new unit test
-proves F-01 against the real `update()`; a standalone reproducer confirms the backdating numerics.
+proves F-01 against the real `update()`; a standalone reproducer confirms the backdating numerics; a new
+90k-case property fuzzer (`reproducers/curve_fuzz.rs`) over the real curve/fee/LP math — both swap
+directions, both creator-fee modes, full valid fee range — holds all three value-safety invariants
+(constant-product non-decrease, output ≤ reserve, no deposit/withdraw round-trip extraction) and pins the
+F-05 boundary panic with a `#[should_panic]` case.
 
 **Limitations / blind spots:**
 1. **No byte-reproducible build** → correspondence is logical (instruction/source-structure), not SHA
-   identity. OSEC shows `is_verified=false`; the registry's commit pointer (`cfdb70a`) is stale.
-2. **No live-validator / SBF integration tests** (toolchain not installed): instruction-sequence fuzzing
-   (deposit/withdraw/swap compositions, Token-2022 transfer-fee pools, multi-swap oracle sequences) and
-   byte-level account-substitution tests were reasoned about and unit-tested, not executed end-to-end on a
-   validator.
+   identity. OSEC shows `is_verified=false`; the registry's commit pointer (`cfdb70a`) is stale. (Note:
+   the dumped ELF's SHA-256 *does* match OSEC's recorded `on_chain_hash`, confirming the dump is
+   byte-correct; what is missing is an independent *rebuild* from source to the same bytes.)
+2. **No in-process execution of the exact deployed bytecode / no live-validator fuzzing.** LiteSVM 0.6.1's
+   bundled runtime rejects the 2026 SBF build (`InvalidAccountData` on load — version mismatch) and the
+   SBF build toolchain could not be installed here, so instruction-sequence fuzzing (deposit/withdraw/swap
+   compositions, Token-2022 transfer-fee pools, multi-swap oracle sequences) and byte-level
+   account-substitution tests were reasoned about and unit-/property-tested against the version-matched
+   source, not executed end-to-end on a validator or against the on-chain `.so`.
 3. **Prior-conversation artifacts unavailable** (the working repo was an empty scratch repo); earlier
    findings were reconciled from the mission brief and independently re-derived from source.
 4. A ~1.3-day inversion between the deploy blockTime (2026-10-31) and the `3d69122` committer date
