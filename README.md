@@ -48,5 +48,15 @@ python3 reproducers/recheck_deploy_slot.py       # re-confirms slot + hash stabi
 cd raydium-cp-swap && cargo test --lib        # 21/21 pass incl. value-non-decrease proptests
 ```
 
+**4. Independent 90k-case curve/fee/LP fuzzer (renewed hunt):**
+```bash
+# in the same 3d69122 clone:
+cp reproducers/curve_fuzz.rs programs/cp-swap/src/curve/audit_fuzz.rs
+printf '\n#[cfg(test)]\nmod audit_fuzz;\n' >> programs/cp-swap/src/curve/mod.rs
+cargo test --lib audit_fuzz -- --nocapture
+# 4/4 pass: 3 value-safety invariants (both swap dirs, both creator-fee modes, full fee range)
+# + a #[should_panic] case pinning the F-05 boundary panic (swap_base_output, output >= reserve).
+```
+
 ## Safety
 All work is read-only against public chain data and local tests. No live pools were touched, no funds moved.

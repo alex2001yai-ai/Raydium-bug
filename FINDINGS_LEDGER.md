@@ -70,9 +70,10 @@ Status legend: Confirmed / Probable / Unconfirmed / Rejected / Fixed / Not-Deplo
 |---|---|
 | **Severity** | Low / Informational |
 | **Status** | Confirmed, Deployed |
-| **Root cause / locations** | `calculator.rs:178,185` `calculate_pre_fee_amount(...).unwrap()`; `token.rs:273,276,299` `.unwrap()` on Token-2022 fee-config math; `update_config.rs:25,29` `remaining_accounts...next().unwrap()`. |
-| **Impact** | Each is either unreachable under enforced config invariants (`trade_fee+creator < DENOM`), confined to a pool whose creator chose a pathological mint (self-grief), or admin-only. Worst case is a localized revert/DoS, not fund loss. |
-| **Mitigation** | Convert to checked errors for defense in depth. |
+| **Root cause / locations** | `constant_product.rs:40` `output_vault_amount.checked_sub(output_amount).unwrap()` — **no range check that the (fee-grossed) requested output is < the output reserve** before the subtraction; `calculator.rs:178,185` `calculate_pre_fee_amount(...).unwrap()`; `token.rs:273,276,299` `.unwrap()` on Token-2022 fee-config math; `update_config.rs:25,29` `remaining_accounts...next().unwrap()`. |
+| **Impact** | Each is either unreachable under enforced config invariants (`trade_fee+creator < DENOM`), confined to a pool whose creator chose a pathological mint (self-grief), or admin-only. The `constant_product.rs:40` case is the sharpest: `swap_base_output` **panics/aborts** (rather than returning `ErrorCode`) when `amount_out` — grossed up for creator fee when fee-on-output — meets or exceeds the output reserve. Worst case is a localized revert/abort of that one transaction, **not** fund loss or a value-extraction path (the caller gets nothing; the pool is untouched). |
+| **Reproducer** | `boundary_swap_base_output_panics_when_output_exceeds_reserve` in `reproducers/curve_fuzz.rs` (a `#[should_panic]` test; passes → the panic is confirmed). |
+| **Mitigation** | Range-check `amount_out` against the output reserve and convert all four `unwrap()` sites to checked `ErrorCode` returns for defense in depth. |
 
 ---
 
@@ -108,6 +109,20 @@ tests pass). Swaps additionally enforce `require_gte!(constant_after, constant_b
 fee-accounting invariant `vault_balance ≥ protocol+fund+creator fees` holds across all paths
 (withdraw caps at tradeable reserves = vault − booked fees; collects decrement counter and vault
 together). No value-extraction path found.
+
+**Renewed-hunt evidence (independent fuzzer, `reproducers/curve_fuzz.rs`, 90k executed cases):** a
+custom property fuzzer was written to cover the surface the upstream proptests omit — trade fee AND
+creator fee enabled together, both swap directions, both creator-fee modes (fee-on-input and
+fee-on-output), and swap_base_input/_output consistency, plus a deposit(ceil)→withdraw(floor) round
+trip. Three invariants held across 30k cases each (90k total): (1) swap_base_input never lowers the
+constant product, never pays out more than the output reserve, and `protocol_fee+fund_fee ≤ trade_fee`;
+(2) swap_base_output never lowers the constant product and always removes ≥ the requested output; (3) a
+deposit-then-withdraw of the same LP returns no more of either token than was deposited. The
+creator-fee-on-output accounting invariant (`vault1 ≥ booked1` after a swap that books a creator fee on
+the output token) was additionally proven by hand: the creator-fee tokens are physically retained in the
+output vault, so a later `collect_creator_fee` is always backed. **No value extraction found.** The only
+anomaly surfaced was the F-05 boundary panic (degenerate output ≥ reserve), which is a revert, not a
+value bug.
 
 ### R-05 — Creator-fee-share account substitution — **REJECTED**
 `resolve_creator_fee_share_rate` reads `share_rate` without re-checking `creator`/`amm_config`, but the
