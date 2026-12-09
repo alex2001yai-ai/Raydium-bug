@@ -43,6 +43,10 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
     uint256[] internal requestIds;
 
     uint256 public ops;
+    /// @dev Legitimate liquidation incentive credited per liquidator: seizedValue * (1 - 1/LIF), plus 10 wei.
+    mapping(address => uint256) public liqBonus;
+    /// @dev Largest liquidator gain seen above that bound (a leak if ever > 0).
+    uint256 public liqExcessMax;
     mapping(bytes32 => uint256) public ok;
     bytes32[] internal names;
 
@@ -80,7 +84,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
             bytes32("vaultDeposit"), "vaultMint", "vaultWithdraw", "vaultRedeem", "coreSupply", "coreWithdraw",
             "coreWithdrawShares", "supplyCollateral", "withdrawCollateral", "borrow", "borrowShares", "repay",
             "repayShares", "setSettlementLtv", "vaultSettle", "fallbackExit", "coreSettle", "liquidate", "bookPlace",
-            "bookFill", "bookCancel", "coreSettleQuoted", "coreSettleNext", "vaultSettleRoot"
+            "bookFill", "bookCancel", "coreSettleQuoted", "coreSettleNext", "vaultSettleRoot", "warp"
         ];
     }
 
@@ -344,10 +348,45 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         uint256 coll = _pos(borrower).collateral;
         if (coll == 0 || a == borrower) return;
         seize = bound(seize, 1, coll);
+        // Accrue first so the pre/post difference is the liquidation alone, not pending interest on the
+        // liquidator's own lending position.
+        CORE.accrueInterest(params);
+        int256 pre = valueOf(a);
         vm.prank(a);
-        try CORE.liquidate(params, borrower, seize, 0, "") {
+        try CORE.liquidate(params, borrower, seize, 0, "") returns (uint256 seized, uint256) {
+            int256 gain = valueOf(a) - pre;
+            uint256 seizedValue = Math.mulDiv(seized, ORACLE.price(), 1e36);
+            uint256 allowed = seizedValue - Math.mulDiv(seizedValue, WAD, _lif()) + 10;
+            if (gain > 0) {
+                if (uint256(gain) > allowed) {
+                    uint256 excess = uint256(gain) - allowed;
+                    if (excess > liqExcessMax) liqExcessMax = excess;
+                }
+                liqBonus[a] += Math.min(uint256(gain), allowed);
+            }
             _hit("liquidate");
         } catch {}
+    }
+
+    function _lif() internal view returns (uint256) {
+        uint256 lif = WAD * WAD / (WAD - 0.3e18 * (WAD - LLTV) / WAD);
+        return lif < 1.15e18 ? lif : 1.15e18;
+    }
+
+    /// @dev Mark-to-market at the oracle: tokens + vault shares at `previewRedeem` + core supply (floor) +
+    ///      collateral (floor) - debt (ceil, the core's own health rounding).
+    function valueOf(address a) public view returns (int256) {
+        uint256 price = ORACLE.price();
+        MorphoMarket memory mk = _mk();
+        Position memory p = _pos(a);
+        uint256 posv = WETH.balanceOf(a) + Math.mulDiv(WSTETH.balanceOf(a), price, 1e36)
+            + IERC4626(address(VAULT)).previewRedeem(IERC20(address(VAULT)).balanceOf(a))
+            + Math.mulDiv(p.supplyShares, uint256(mk.totalSupplyAssets) + 1, uint256(mk.totalSupplyShares) + 1e6)
+            + Math.mulDiv(p.collateral, price, 1e36);
+        uint256 neg = Math.mulDiv(
+            p.borrowShares, uint256(mk.totalBorrowAssets) + 1, uint256(mk.totalBorrowShares) + 1e6, Math.Rounding.Ceil
+        );
+        return int256(posv) - int256(neg);
     }
 
     // ---- Exit Book (zero priority fee) ----
@@ -434,5 +473,12 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         try VAULT.settle(shares, borrowers, a, a) {
             _hit("vaultSettleRoot");
         } catch {}
+    }
+
+    /// @dev Only the timed campaign (P3) targets this.
+    function warp(uint256 dt) external {
+        dt = bound(dt, 1 minutes, 2 days);
+        vm.warp(block.timestamp + dt);
+        _hit("warp");
     }
 }

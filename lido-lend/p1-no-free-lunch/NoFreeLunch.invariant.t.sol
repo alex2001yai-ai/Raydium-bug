@@ -173,7 +173,7 @@ contract NoFreeLunchInvariant is LidoLendSetup {
     function invariant_noActorGainsInFrozenTime() public view {
         int256 tol = _tolerance();
         for (uint256 i; i < actors.length; i++) {
-            int256 gain = _value(actors[i]) - v0[actors[i]];
+            int256 gain = _value(actors[i]) - v0[actors[i]] - int256(handler.liqBonus(actors[i]));
             if (gain > tol) {
                 console2.log("actor", actors[i]);
                 console2.log("gain (wei)", gain);
@@ -181,6 +181,7 @@ contract NoFreeLunchInvariant is LidoLendSetup {
             }
             assertLe(gain, tol, "an actor gained value with time and price frozen");
         }
+        assertEq(handler.liqExcessMax(), 0, "a liquidator gained more than the liquidation incentive");
     }
 
     function afterInvariant() public {
@@ -196,12 +197,13 @@ contract NoFreeLunchInvariant is LidoLendSetup {
         }
         int256 maxGain = type(int256).min;
         for (uint256 i; i < actors.length; i++) {
-            int256 g = _value(actors[i]) - v0[actors[i]];
+            int256 g = _value(actors[i]) - v0[actors[i]] - int256(handler.liqBonus(actors[i]));
             if (g > maxGain) maxGain = g;
         }
         int256 prevMax = int256(vm.envOr("NFL_MAXGAIN", int256(type(int256).min)));
         if (maxGain > prevMax) vm.setEnv("NFL_MAXGAIN", vm.toString(maxGain));
         console2.log(line);
+        console2.log("liquidator excess over incentive (wei):", handler.liqExcessMax());
         console2.log("max actor gain this run (wei):", maxGain);
         console2.log("cumulative max gain (wei):", maxGain > prevMax ? maxGain : prevMax);
     }
