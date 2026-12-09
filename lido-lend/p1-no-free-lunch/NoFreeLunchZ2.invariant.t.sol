@@ -281,6 +281,77 @@ abstract contract NoFreeLunchZ2Base is LidoLendSetup {
         console2.log("  cumulative max group gain (wei):", sum > prevSum ? sum : prevSum);
     }
 
+    // ---- liveness (used by ExitLivenessZ2.invariant.t.sol) ----
+
+    /// @dev Inside a reverted snapshot: let every activation lot mature, give each borrower the loan tokens to
+    ///      repay, then repay all borrow shares, withdraw all collateral, withdraw all direct core supply shares and
+    ///      redeem all vault shares. A step that reverts is a candidate permanent freeze.
+    function _checkExit() internal {
+        uint256 ts = block.timestamp;
+        uint256 snap = vm.snapshotState();
+        (bool ok, string memory step, address who, bytes memory reason) = _exitAll();
+        vm.revertToState(snap);
+        vm.warp(ts);
+        if (!ok) {
+            console2.log("EXIT BLOCKED at step", step);
+            console2.log("actor", who);
+            console2.logBytes(reason);
+        }
+        assertTrue(ok, string.concat("exit blocked: ", step));
+    }
+
+    function _exitAll() internal returns (bool, string memory, address, bytes memory) {
+        Market storage m = protocol.markets[0];
+        vm.warp(block.timestamp + 7 days);
+        try m.core.accrueInterest(m.params) {}
+        catch (bytes memory r) {
+            return (false, "accrueInterest", address(0), r);
+        }
+        for (uint256 i; i < actors.length; i++) {
+            address a = actors[i];
+            uint256 bs = m.core.position(m.id, a).borrowShares;
+            if (bs == 0) continue;
+            weth.mint(a, 10_000 ether);
+            vm.prank(a);
+            try m.core.repay(m.params, 0, bs, a, "") {}
+            catch (bytes memory r) {
+                return (false, "repay", a, r);
+            }
+        }
+        for (uint256 i; i < actors.length; i++) {
+            address a = actors[i];
+            uint256 c = m.core.position(m.id, a).collateral;
+            if (c == 0) continue;
+            vm.prank(a);
+            try m.core.withdrawCollateral(m.params, c, a, a) {}
+            catch (bytes memory r) {
+                return (false, "withdrawCollateral", a, r);
+            }
+        }
+        for (uint256 i; i < actors.length; i++) {
+            address a = actors[i];
+            uint256 sh = m.core.position(m.id, a).supplyShares;
+            if (sh == 0) continue;
+            vm.prank(a);
+            try m.core.withdraw(m.params, 0, sh, a, a) {}
+            catch (bytes memory r) {
+                return (false, "coreWithdraw", a, r);
+            }
+        }
+        IERC4626 v = IERC4626(address(m.vault));
+        for (uint256 i; i < actors.length; i++) {
+            address a = actors[i];
+            uint256 b = IERC20(address(v)).balanceOf(a);
+            if (b == 0) continue;
+            vm.prank(a);
+            try v.redeem(b, a, a) {}
+            catch (bytes memory r) {
+                return (false, "vaultRedeem", a, r);
+            }
+        }
+        return (true, "", address(0), "");
+    }
+
     function _trim(bytes32 b) internal pure returns (string memory) {
         uint256 len;
         while (len < 32 && b[len] != 0) len++;

@@ -514,7 +514,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         shares = bound(shares, 1, have);
         address[] memory borrowers = new address[](actors.length);
         for (uint256 i; i < actors.length; i++) {
-            borrowers[i] = actors[(s + i) % actors.length];
+            borrowers[i] = actors[(s % actors.length + i) % actors.length];
         }
         vm.prank(a);
         try VAULT.settle(shares, borrowers, a, a) {
