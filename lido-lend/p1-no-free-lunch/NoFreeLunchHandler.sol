@@ -50,6 +50,46 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
     mapping(bytes32 => uint256) public ok;
     bytes32[] internal names;
 
+    /// @dev Z2 (real interest rates): when enabled, every action first accrues interest and credits each actor
+    ///      an upper bound on its share of the supplier-side gain (direct core shares plus its pro-rata share of
+    ///      the vault's core shares, over totalSupplyShares without virtual shares, rounded up, +1 wei).
+    uint256 public badDebtEvents;
+    uint256 public badDebtAssets;
+    bool public trackInterest;
+    mapping(address => uint256) public interestCredit;
+    uint256 public interestTotal;
+
+    function enableInterestTracking() external {
+        trackInterest = true;
+    }
+
+    modifier tracked() {
+        if (trackInterest) _accrueAndCredit();
+        _;
+    }
+
+    function _accrueAndCredit() internal {
+        MorphoMarket memory m0 = _mk();
+        if (block.timestamp == m0.lastUpdate) return;
+        uint256 tss = m0.totalSupplyShares;
+        uint256 vaultCoreShares = _pos(address(VAULT)).supplyShares;
+        uint256 vts = IERC20(address(VAULT)).totalSupply();
+        uint256[] memory sh = new uint256[](actors.length);
+        for (uint256 i; i < actors.length; i++) {
+            sh[i] = _pos(actors[i]).supplyShares;
+            if (vts > 0) {
+                sh[i] += Math.mulDiv(vaultCoreShares, IERC20(address(VAULT)).balanceOf(actors[i]), vts, Math.Rounding.Ceil);
+            }
+        }
+        CORE.accrueInterest(params);
+        uint256 d = uint256(_mk().totalSupplyAssets) - uint256(m0.totalSupplyAssets);
+        if (d == 0 || tss == 0) return;
+        interestTotal += d;
+        for (uint256 i; i < actors.length; i++) {
+            if (sh[i] > 0) interestCredit[actors[i]] += Math.mulDiv(d, sh[i], tss, Math.Rounding.Ceil) + 1;
+        }
+    }
+
     constructor(
         ILidoLend core,
         ILidoLendERC4626 vault,
@@ -84,7 +124,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
             bytes32("vaultDeposit"), "vaultMint", "vaultWithdraw", "vaultRedeem", "coreSupply", "coreWithdraw",
             "coreWithdrawShares", "supplyCollateral", "withdrawCollateral", "borrow", "borrowShares", "repay",
             "repayShares", "setSettlementLtv", "vaultSettle", "fallbackExit", "coreSettle", "liquidate", "bookPlace",
-            "bookFill", "bookCancel", "coreSettleQuoted", "coreSettleNext", "vaultSettleRoot", "warp"
+            "bookFill", "bookCancel", "coreSettleQuoted", "coreSettleNext", "vaultSettleRoot", "warp", "warpLong"
         ];
     }
 
@@ -123,7 +163,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
 
     // ---- vault (ERC-4626) ----
 
-    function vaultDeposit(uint256 s, uint256 amt) external {
+    function vaultDeposit(uint256 s, uint256 amt) external tracked {
         address a = _actor(s);
         uint256 cap = Math.min(WETH.balanceOf(a), VAULT.maxDeposit(a));
         if (cap == 0) return;
@@ -134,7 +174,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function vaultMint(uint256 s, uint256 shares) external {
+    function vaultMint(uint256 s, uint256 shares) external tracked {
         address a = _actor(s);
         uint256 cap = Math.min(WETH.balanceOf(a), VAULT.maxDeposit(a));
         uint256 maxShares = IERC4626(address(VAULT)).previewDeposit(cap);
@@ -146,7 +186,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function vaultWithdraw(uint256 s, uint256 amt) external {
+    function vaultWithdraw(uint256 s, uint256 amt) external tracked {
         address a = _actor(s);
         uint256 cap = IERC4626(address(VAULT)).maxWithdraw(a);
         if (cap == 0) return;
@@ -157,7 +197,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function vaultRedeem(uint256 s, uint256 shares) external {
+    function vaultRedeem(uint256 s, uint256 shares) external tracked {
         address a = _actor(s);
         uint256 cap = IERC4626(address(VAULT)).maxRedeem(a);
         if (cap == 0) return;
@@ -170,7 +210,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
 
     // ---- direct core lending ----
 
-    function coreSupply(uint256 s, uint256 amt) external {
+    function coreSupply(uint256 s, uint256 amt) external tracked {
         address a = _actor(s);
         uint256 cap = WETH.balanceOf(a);
         if (cap == 0) return;
@@ -181,7 +221,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function coreWithdraw(uint256 s, uint256 amt) external {
+    function coreWithdraw(uint256 s, uint256 amt) external tracked {
         address a = _actor(s);
         MorphoMarket memory mk = _mk();
         uint256 value = Math.mulDiv(
@@ -199,7 +239,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function coreWithdrawShares(uint256 s, uint256 shares) external {
+    function coreWithdrawShares(uint256 s, uint256 shares) external tracked {
         address a = _actor(s);
         uint256 have = _pos(a).supplyShares;
         if (have == 0) return;
@@ -212,7 +252,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
 
     // ---- borrower ----
 
-    function supplyCollateral(uint256 s, uint256 amt) external {
+    function supplyCollateral(uint256 s, uint256 amt) external tracked {
         address a = _actor(s);
         uint256 cap = WSTETH.balanceOf(a);
         if (cap == 0) return;
@@ -223,7 +263,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function withdrawCollateral(uint256 s, uint256 amt) external {
+    function withdrawCollateral(uint256 s, uint256 amt) external tracked {
         address a = _actor(s);
         uint256 have = _pos(a).collateral;
         if (have == 0) return;
@@ -234,7 +274,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function borrow(uint256 s, uint256 amt) external {
+    function borrow(uint256 s, uint256 amt) external tracked {
         address a = _actor(s);
         MorphoMarket memory mk = _mk();
         Position memory p = _pos(a);
@@ -257,7 +297,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function borrowShares(uint256 s, uint256 shares) external {
+    function borrowShares(uint256 s, uint256 shares) external tracked {
         address a = _actor(s);
         shares = bound(shares, 1, 1e30);
         vm.prank(a);
@@ -266,7 +306,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function repay(uint256 s, uint256 amt) external {
+    function repay(uint256 s, uint256 amt) external tracked {
         address a = _actor(s);
         MorphoMarket memory mk = _mk();
         uint256 debt = Math.mulDiv(
@@ -283,7 +323,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function repayShares(uint256 s, uint256 shares) external {
+    function repayShares(uint256 s, uint256 shares) external tracked {
         address a = _actor(s);
         uint256 have = _pos(a).borrowShares;
         if (have == 0) return;
@@ -294,7 +334,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function setSettlementLtv(uint256 s, uint256 ltv) external {
+    function setSettlementLtv(uint256 s, uint256 ltv) external tracked {
         address a = _actor(s);
         ltv = ltv % 4 == 0 ? 0 : bound(ltv, 1, WAD - 1);
         vm.prank(a);
@@ -305,7 +345,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
 
     // ---- settlement ----
 
-    function vaultSettle(uint256 s, uint256 b, uint256 shares) external {
+    function vaultSettle(uint256 s, uint256 b, uint256 shares) external tracked {
         address a = _actor(s);
         uint256 have = IERC20(address(VAULT)).balanceOf(a);
         if (have == 0) return;
@@ -318,7 +358,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function fallbackExit(uint256 s, uint256 shares, uint256 iters) external {
+    function fallbackExit(uint256 s, uint256 shares, uint256 iters) external tracked {
         address a = _actor(s);
         uint256 have = IERC20(address(VAULT)).balanceOf(a);
         if (have == 0) return;
@@ -330,7 +370,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function coreSettle(uint256 s, uint256 b, uint256 frac) external {
+    function coreSettle(uint256 s, uint256 b, uint256 frac) external tracked {
         address a = _actor(s);
         address borrower = _actor(b);
         uint256 bs = _pos(borrower).borrowShares;
@@ -342,18 +382,25 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function liquidate(uint256 s, uint256 b, uint256 seize) external {
+    function liquidate(uint256 s, uint256 b, uint256 seize) external tracked {
         address a = _actor(s);
         address borrower = _actor(b);
         uint256 coll = _pos(borrower).collateral;
         if (coll == 0 || a == borrower) return;
-        seize = bound(seize, 1, coll);
+        // a third of the calls seize everything: that is where the core writes off bad debt
+        seize = seize % 3 == 0 ? coll : bound(seize, 1, coll);
         // Accrue first so the pre/post difference is the liquidation alone, not pending interest on the
         // liquidator's own lending position.
         CORE.accrueInterest(params);
         int256 pre = valueOf(a);
+        uint256 tsaPre = _mk().totalSupplyAssets;
         vm.prank(a);
         try CORE.liquidate(params, borrower, seize, 0, "") returns (uint256 seized, uint256) {
+            // totalSupplyAssets only drops in a liquidation when the core socializes bad debt
+            if (_mk().totalSupplyAssets < tsaPre) {
+                badDebtEvents++;
+                badDebtAssets += tsaPre - _mk().totalSupplyAssets;
+            }
             int256 gain = valueOf(a) - pre;
             uint256 seizedValue = Math.mulDiv(seized, ORACLE.price(), 1e36);
             uint256 allowed = seizedValue - Math.mulDiv(seizedValue, WAD, _lif()) + 10;
@@ -391,7 +438,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
 
     // ---- Exit Book (zero priority fee) ----
 
-    function bookPlace(uint256 s, uint256 assets, uint256 minFill, uint256 burnSeed) external {
+    function bookPlace(uint256 s, uint256 assets, uint256 minFill, uint256 burnSeed) external tracked {
         address a = _actor(s);
         uint256 value = IERC4626(address(VAULT)).previewRedeem(IERC20(address(VAULT)).balanceOf(a));
         if (value == 0) return;
@@ -407,7 +454,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function bookFill(uint256 s, uint256 idSeed, uint256 fill) external {
+    function bookFill(uint256 s, uint256 idSeed, uint256 fill) external tracked {
         if (requestIds.length == 0) return;
         address a = _actor(s);
         uint256 id = requestIds[idSeed % requestIds.length];
@@ -420,7 +467,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function bookCancel(uint256 idSeed) external {
+    function bookCancel(uint256 idSeed) external tracked {
         if (requestIds.length == 0) return;
         uint256 id = requestIds[idSeed % requestIds.length];
         address owner = BOOK.getExitRequest(id).owner;
@@ -431,7 +478,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
     }
     // ---- settlement driven by the controller's own quotes (edge probes: quote, quote + 1) ----
 
-    function coreSettleQuoted(uint256 s, uint256 b, uint256 mode) external {
+    function coreSettleQuoted(uint256 s, uint256 b, uint256 mode) external tracked {
         address a = _actor(s);
         address borrower = _actor(b);
         uint256 budget = _pos(a).supplyShares;
@@ -447,7 +494,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function coreSettleNext(uint256 s, uint256 mode) external {
+    function coreSettleNext(uint256 s, uint256 mode) external tracked {
         address a = _actor(s);
         uint256 budget = _pos(a).supplyShares;
         if (budget == 0) return;
@@ -460,7 +507,7 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
         } catch {}
     }
 
-    function vaultSettleRoot(uint256 s, uint256 shares) external {
+    function vaultSettleRoot(uint256 s, uint256 shares) external tracked {
         address a = _actor(s);
         uint256 have = IERC20(address(VAULT)).balanceOf(a);
         if (have == 0) return;
@@ -476,9 +523,16 @@ contract NoFreeLunchHandler is CommonBase, StdCheats, StdUtils {
     }
 
     /// @dev Only the timed campaign (P3) targets this.
-    function warp(uint256 dt) external {
+    function warp(uint256 dt) external tracked {
         dt = bound(dt, 1 minutes, 2 days);
         vm.warp(block.timestamp + dt);
         _hit("warp");
+    }
+
+    /// @dev Only Z2 targets this: long gaps so real-rate interest pushes positions past LLTV and into bad debt.
+    function warpLong(uint256 dt) external tracked {
+        dt = bound(dt, 1 days, 90 days);
+        vm.warp(block.timestamp + dt);
+        _hit("warpLong");
     }
 }
