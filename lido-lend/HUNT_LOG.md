@@ -79,20 +79,22 @@ Status not parsed (read before touching):
 | H4 | Audit leftovers 8.1.8 / 8.2.26 have a worse variant | ❌ (dup) | 8.1.8 is **unresolved** and the code still keys instant activation on the caller with no separate instant counter (`LidoLendMarketController.sol:421`), so it is the same root cause, not a fix bypass; 8.2.26 is acknowledged dust | 0.2 h |
 | H5 | Proxies or initializers can be taken over | ❌ | Core impl constructor sets `isInitialized = true`; the proxy is initialized atomically (`LidoLendPrimitives._deployCore`); controller, vault, GuardianSignals and UsdyStableOracle call `_disableInitializers()` | 0.1 h |
 | D1 | Core diff vs Morpho `1478e9c`: hook-mirror desync (e.g. queue keeps a zero-collateral borrower, so `_riskKey` divides by zero and freezes the market) | ❌ | Every borrower-position change is hooked; each handler rebuilds the core post-state exactly (liquidate/settle subtract repaid shares and seized collateral; `sync` removes at collateral 0, where the core realizes bad debt); `_hookInProgress` blocks core re-entry from the controller; every hook runs `_checkResumed` (role-only pause) | 0.4 h |
+| H11 | `LidoLendMarketFactory` lets a caller bind a rogue component to a live market | ❌ | Anyone can deploy, but the output is inert: `_deployProxy` salts CREATE2 with `keccak(msg.sender, callerSalt)` and fixes admin = `ADMIN`, so a caller cannot squat or front-run another deployer's address; a fresh controller, vault or Exit Book is trusted by nothing live until a role wires it (8.1.7 fix holds) | 0.3 h |
+| H13 | A role can act beyond its limit (steward dashboard, owner facade, Exit Book recoverer) | ❌ | `RiskStewardDashboard` only tightens; the missing min ≤ max check is Cyfrin 8.3.17; `LidoLendOwner` maps roles 1:1 to the functions they gate; `RECOVERER_ROLE` sweeps only stray balances because the Exit Books hold no escrow (H3) | 0.3 h |
+| H6 | Smell sweep: `unchecked`, assembly, `balanceOf(this)`, thresholds, and the transient per-tx inflow across a multicall | ❌ | Every `unchecked` block is preceded by a bound; the transient inflow decrement is capped by the borrower's own contribution in the same tx (`CollateralActivationLib`), so a bundle cannot free throttle room it did not use | 0.4 h |
+| H7 | Seized collateral re-enters as active and skips the throttle | ❌ | Seized collateral goes to `receiver` as a plain token transfer; re-entry only goes through `supplyCollateral` → credit → throttle | 0.2 h |
+| F1 | Cyfrin 8.1.6 (rounding bad-debt gate) still present | ❌ (known) | `_isBadDebt` is unchanged (ceil debt vs floor value); the audit marks it **unresolved, risk accepted, cleanup documented**, so it is a known issue | 0.1 h |
+| F2 | Bypass of the 8.1.1 fix (`bb712a27`, empty slice no longer reverts `fallbackExit`) | ❌ | `_settle` returns 0 for a zero slice; the loop `break`s on `cutShares == 0`; burns are pro-rata with ceil rounding; `NothingSettled` fires only when both legs burn nothing; a cut larger than the budget reverts on checked subtraction (DoS of that call only, and the controller sizes cuts from accrued totals) (`LidoLendERC4626.sol:284-357`) | 0.3 h |
+| F3 | Bypass of the 8.1.3 fix (`fe636f7`, settlement opt-in unless the borrower is root) | ❌ | `setSettlementLtv` is keyed on `msg.sender` (`LidoLendMarketController.sol:277`) and no adapter forwards it, so a third party cannot opt a victim in; a dust-root spam only costs the attacker gas, and the caller picks `maxIterations` | 0.3 h |
 
 ## Next queue (ranked by value at risk × novelty)
-1. **H11 `LidoLendMarketFactory`** (770 lines, deployed, the least-read periphery). Which functions are permissionless?
-   Can a caller register or alter a controller/vault/Exit Book binding for a live market, or plant a market whose
-   vault or controller is later trusted by a live Exit Book allowlist or the owner facade? (8.1.7 AddMarket access
-   control is fixed, so a bypass is eligible; 8.2.25 is acknowledged.)
-2. **H13 role-limit bypasses** (in scope only beyond the role's limit): `RiskStewardDashboard` bounds (delays,
-   caps), `LidoLendOwner` role split (marketCreator vs feeManager), `ExitBook` RECOVERER sweeping in-flight fill assets.
-3. **H6 smell sweep of `src/`**: `unchecked`, assembly, `balanceOf(address(this))`, `>=` vs `>`, TODO/FIXME, and the
-   transient per-tx inflow in `CollateralActivationLib` across bundles/multicall.
-4. **H7 activation × settle/liquidation receiver**: seized collateral that re-enters as active without the throttle.
-5. **H9 GuardianSignals permissionless paths** (`prune`, `syncQuorumBlock`): lift a ban, then borrow (impact is
-   limited, so this ranks low).
+Method change (iteration 3): the diff and periphery passes found nothing, so the method is now "fix verification" plus "follow one token".
+1. **F4 verify the fixes for 8.2.12, 8.2.17 and 8.2.18** against the deployed code: read each mitigation commit, then try the nearest variant the fix does not cover.
+2. **T1 follow wstETH end to end**: supply → dust/activating/active → borrow → liquidate/settle → receiver → resupply. At every hop, ask whether the activation bucket, heap key and core collateral agree after a partial liquidation that lands exactly on a bucket boundary.
+3. **T2 follow WETH end to end**: vault deposit → `_managedSupplyShares` → core supply → settle/fallbackExit burn → interest accrual. Ask whether `_managedSupplyShares` can drift from the core position (donation, a direct `supply` onBehalf the vault, interest on settled shares).
+4. **H9 GuardianSignals permissionless paths** (`prune`, `syncQuorumBlock`): lift a ban, then borrow (low impact).
 
 ## Session log
 - 2026-12-09 #1: setup and baseline; oracle-realism pass (H0 killed). Intake: program page, Cyfrin dedupe list. H1 and H2 killed. Next: H3 (Exit Book × vault seam). Fuzzing the project's own suites at mainnet settings has found nothing twice, so the method is changing to manual seam review, starting with the Exit Book and following one token through it.
 - 2026-12-09 #2: H3, H4, H5 killed; differential review of the core against Morpho `1478e9c` found no hook-mirror desync (D1). The diff-based method has covered the core and controller. Next: periphery that moves or binds value (factory, owner facade, steward dashboard).
+- 2026-12-09 #3: H11, H13, H6, H7 killed. Changed method to fix verification: 8.1.6 is a known issue (unresolved, accepted); the 8.1.1 and 8.1.3 fixes hold (F2, F3). Next: verify the 8.2.12/17/18 fixes, then follow wstETH and WETH through the whole system.
