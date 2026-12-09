@@ -15,7 +15,7 @@ Every candidate collapses, on the *live configuration*, into one of: sub-wei dus
 
 This is a negative result. Per the engagement framing, the ruled-out hypotheses and their reasoning are documented below as signal, with the deciding factor named for each.
 
-**The single most important structural finding:** there is **no unaudited, in-scope, deployed code**. The deployment byte-matches the audited artifacts; the only post-audit additions to `lend-markets/src/` are four oracle files that are **not deployed** to the live market, and all guardian-daemon changes since the audited commit live **outside `src/`**, which the Immunefi scope places out of bounds. The attack surface is therefore the audited surface, and the audited surface's residual (acknowledged) findings do not rise to the bar on this market.
+**The single most important structural finding:** there is **no unaudited, in-scope, deployed code**. Cyfrin's report states the deployment was byte-verified against the audited artifacts (I confirmed the proxy topology, admin and implementation sizes on-chain, but did **not** independently recompile and diff the bytecode); the only post-audit additions to `lend-markets/src/` are four oracle files that are **not deployed** to the live market, and all guardian-daemon changes since the audited commit live **outside `src/`**, which the Immunefi scope places out of bounds. The attack surface is therefore the audited surface, and the audited surface's residual (acknowledged) findings do not rise to the bar on this market.
 
 ---
 
@@ -68,7 +68,7 @@ Vanilla Morpho Blue is among the most-audited lending cores in existence; this f
 | H13 | **M‑2 banned trusted routers / instant activation** | No instant-activation caller is granted on the live market; `activatingLockDuration = 0`. Moot. | A granted instant-activation router. |
 | H14 | **Role / steward boundary** (`RiskStewardDashboard`, `LidoLendOwner`, factory) | Steward levers are tighten-only and re-validated by the controller's `setConfig`; clean role separation; factory `L‑25` concerns off-chain deployment provenance, not an on-chain unprivileged exploit. | A steward lever that loosens risk, or a factory path that rebinds a live market's controller. |
 | H15 | **Fork delta** (hooks, `settle`, owner-gated `createMarket`, per-call `DOMAIN_SEPARATOR`, `initialize`) | Diffed against `morpho-blue@1478e9cf`: the delta only adds restrictions and the conservative `settle`; `_hookInProgress` transient lock prevents hook reentrancy; core keeps CEI (interactions last). No new bug in the delta. | — |
-| H16 | **No unaudited in-scope deployed code** | Deployment byte-verified against audited artifacts; the four post-audit `lend-markets/src/` oracle files are undeployed; all guardian-daemon changes since the audited commit are outside `src/` (out of scope). | A deployed contract diverging from the audited bytecode. |
+| H16 | **No unaudited in-scope deployed code** | Cyfrin reports byte-verification of the deployment (not independently re-verified by this review: only proxy shape, admin and code size were checked on-chain); the four post-audit `lend-markets/src/` oracle files are undeployed; all guardian-daemon changes since the audited commit are outside `src/` (out of scope). | A deployed contract diverging from the audited bytecode. |
 
 ---
 
@@ -84,3 +84,11 @@ Vanilla Morpho Blue is among the most-audited lending cores in existence; this f
 ## Bottom line
 
 The high-value category the engagement flagged — *post-audit unaudited in-scope deployed code* — is **empty**. The remaining surface is the heavily-audited Morpho core plus a set of Lido extensions that are each conservative by construction on the live market. The acknowledged findings that touch this market do not reach Medium once re-derived against the real 98% LLTV and the non-manipulable wstETH rate oracle. No PoC is submitted because no qualifying vulnerability was found; fabricating a marginal finding would waste the reviewers' time and the hunter's credibility.
+
+---
+
+## Addendum: later checks (Easy Track PR#142 and live state)
+
+- **Easy Track factories (PR#142).** All seven Lido Lend factories gate `createEVMScript` with `onlyTrustedCaller`. Market activation is one atomic EVMScript, so there is no attacker window between `createMarket` and the preseed, and `preseedMarket` re-validates at execution. Three Lido Lend factories are registered on mainnet Easy Track. The live `LidoLendPreseeder` (`0x3F10...2c41`) holds 0 WETH, 0 wstETH and 0 ETH. The only pending motion (id 1232) uses a non-Lido-Lend factory. The live core has exactly one `CreateMarket` event, so no other market exists to be activated.
+- **Live state (block at time of review).** 8 open borrowers, 925.9 WETH debt, 90.72% utilisation, `hasBadDebt = false`. Four positions sit at 96.6-96.8% LTV against the 98% LLTV and carry about 76% of all debt (one address holds 556 WETH). This is exposure to interest drift and stETH depeg, which the programme excludes as price-driven bad debt. It is not a code defect.
+- **Fuzz coverage, stated precisely.** A 20,000-run parametrised settle fuzz (mock tokens and oracle, 98% LLTV, not a mainnet fork) found no case where a settler profits or a borrower is over-seized. A separate 45,000-call stateful run never completed a successful `settle` and so provides no evidence about settle. Bundler3 multicall composition was reviewed statically only and has not been fuzzed.
