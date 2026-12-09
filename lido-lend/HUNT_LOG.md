@@ -75,19 +75,24 @@ Status not parsed (read before touching):
 | L2 | Settle rounding favours the settler | ❌ (dup) | Cyfrin 8.2.12 (fixed); repo invariants `settlePayoutWithinCut`/`settleBurnCoversDebt` | — |
 | H1 | Settle invariants break at mainnet params (LLTV 0.98, slice floor 10) | ❌ | `VaultConformance` copy with mainnet `DeployConfig` + handler LLTV 0.98: 29/29 pass at 64×128 and 256×250 (64k calls each, 0 reverts); settles, partial and targeted fills, crashes exercised. Files: `h1-mainnet-params/` | 0.5 h |
 | H2 | Lido Bundler3 adapters let a bundle spend or settle another user's position | ❌ | `LidoLendVaultAdapter.fallbackExit` hard-binds owner = `initiator()`; `EthereumGeneralAdapter1` is upstream minus the MORPHO token and exposes no settle; core `settle` requires `_isSenderAuthorized(onBehalf)`; vault `settle`/`fallbackExit` call `_spendAllowance(owner, caller, burned)` whenever caller ≠ owner, and burned is >0 whenever anything settles (`LidoLendERC4626.sol:258,345`) | 0.3 h |
+| H3 | Exit Book × vault seam: a fill or settle takes another lender's assets | ❌ | No escrow: fills `withdraw` from `request.owner`, which is always `msg.sender` at placement (`Erc4626ExitBook`, `MorphoExitBook`); fill is capped at `assetsRemaining`; cancel is owner-only; the books never call settle/borrow/fallbackExit despite holding core authorization; a settle during a pending exit only makes later fills revert on balance | 0.3 h |
+| H4 | Audit leftovers 8.1.8 / 8.2.26 have a worse variant | ❌ (dup) | 8.1.8 is **unresolved** and the code still keys instant activation on the caller with no separate instant counter (`LidoLendMarketController.sol:421`), so it is the same root cause, not a fix bypass; 8.2.26 is acknowledged dust | 0.2 h |
+| H5 | Proxies or initializers can be taken over | ❌ | Core impl constructor sets `isInitialized = true`; the proxy is initialized atomically (`LidoLendPrimitives._deployCore`); controller, vault, GuardianSignals and UsdyStableOracle call `_disableInitializers()` | 0.1 h |
+| D1 | Core diff vs Morpho `1478e9c`: hook-mirror desync (e.g. queue keeps a zero-collateral borrower, so `_riskKey` divides by zero and freezes the market) | ❌ | Every borrower-position change is hooked; each handler rebuilds the core post-state exactly (liquidate/settle subtract repaid shares and seized collateral; `sync` removes at collateral 0, where the core realizes bad debt); `_hookInProgress` blocks core re-entry from the controller; every hook runs `_checkResumed` (role-only pause) | 0.4 h |
 
 ## Next queue (ranked by value at risk × novelty)
-1. **H3 Exit Book × vault seam.** Settle or `fallbackExit` while an exit request escrows vault shares; fill pricing
-   after the 8.2.17/8.2.18 fixes (bypass of a fix is eligible). `ExitBookSolvency` and `VaultConformance` never run together.
-2. **H4 Audit leftovers.** Read the status and the current code for 8.1.8 (laundering lots via instant activation) and
-   8.2.26 (incumbent backing reduced). Look for a variant with materially different impact (theft or freeze).
-3. **H5 Initializers and proxies.** Do the implementations behind `OssifiableProxy` disable their initializers? Can the
-   factory or controller be re-initialized? Do role grants at deploy match the docs?
-4. **H6 Smell sweep of `src/`.** `unchecked`, assembly, `balanceOf(address(this))`, `>=` vs `>` on thresholds,
-   TODO/FIXME, and transient storage (`TransientProbe` exists, so the controller uses tstore; check per-tx inflow reset
-   across multicall/bundles).
-5. **H7 Activation throttle × settle/liquidation receiver.** Can seized or settled collateral land in a position as
-   *active* without going through the throttle?
+1. **H11 `LidoLendMarketFactory`** (770 lines, deployed, the least-read periphery). Which functions are permissionless?
+   Can a caller register or alter a controller/vault/Exit Book binding for a live market, or plant a market whose
+   vault or controller is later trusted by a live Exit Book allowlist or the owner facade? (8.1.7 AddMarket access
+   control is fixed, so a bypass is eligible; 8.2.25 is acknowledged.)
+2. **H13 role-limit bypasses** (in scope only beyond the role's limit): `RiskStewardDashboard` bounds (delays,
+   caps), `LidoLendOwner` role split (marketCreator vs feeManager), `ExitBook` RECOVERER sweeping in-flight fill assets.
+3. **H6 smell sweep of `src/`**: `unchecked`, assembly, `balanceOf(address(this))`, `>=` vs `>`, TODO/FIXME, and the
+   transient per-tx inflow in `CollateralActivationLib` across bundles/multicall.
+4. **H7 activation × settle/liquidation receiver**: seized collateral that re-enters as active without the throttle.
+5. **H9 GuardianSignals permissionless paths** (`prune`, `syncQuorumBlock`): lift a ban, then borrow (impact is
+   limited, so this ranks low).
 
 ## Session log
 - 2026-12-09 #1: setup and baseline; oracle-realism pass (H0 killed). Intake: program page, Cyfrin dedupe list. H1 and H2 killed. Next: H3 (Exit Book × vault seam). Fuzzing the project's own suites at mainnet settings has found nothing twice, so the method is changing to manual seam review, starting with the Exit Book and following one token through it.
+- 2026-12-09 #2: H3, H4, H5 killed; differential review of the core against Morpho `1478e9c` found no hook-mirror desync (D1). The diff-based method has covered the core and controller. Next: periphery that moves or binds value (factory, owner facade, steward dashboard).
