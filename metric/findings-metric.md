@@ -65,7 +65,43 @@ Each hypothesis was killed by reading the code against the program's impact list
 | M13 | Pool `swap` underpays: balance checked around the callback with the output sent first | Killed | `balanceBefore` is taken after the output transfer and the input delta is required on that token; tokens are distinct |
 | M14 | `removeLiquidity` for someone else's position | Killed | `msg.sender == owner` is required; `addLiquidity` for another owner is funded by the caller (a gift, not theft) |
 | M15 | LiquidityLadder #69 (post-audit) breaks fund flows | N/A | Depth/quote lens only, built on `simulateSwapAndRevert`; no transfers |
-| M16 | Core SwapMath / LiquidityLib rounding extraction | Not pursued | SwapMath and LiquidityAdder are "fix pending"; any shared root cause is a dupe. The code went through five audits plus a public Sherlock contest |
+| M16 | Core SwapMath / LiquidityLib rounding extraction | Killed (second pass, fuzz) | See "Second pass" below: six path-independent invariants hold over ~36k stateful fuzz runs; the only residual is a saturating ~1.4e-9 relative difference between one large swap and its split form (LP-favourable, not extractable). SwapMath is also "fix pending", so any shared root cause is a dupe |
+
+## Second pass (local `forge test`, no network)
+
+Pool under test: `pool-contracts@ddf8ae0`, built with `forge build --use 0.8.36` (the pinned 0.8.35 is not installed). Test file: `fork-test/MetricOmmPool.pathInvariants.t.sol`, copied unchanged from `pool-contracts/test/`.
+
+**Method.** An arbitrary pool state is built from a random prefix of up to 30 ops. The ops are swaps by two traders, add/remove by two LPs, and donations. The market is random: price 0.25–4, half-spread 0–5%, spread fee up to 30%, notional fee up to 1%, per-bin extra fees up to 2%. Bins run -3..3. The oracle price is held **fixed**, because a price shock is the documented "known economic behaviour" in `contest-known-issues.pdf`. Each property is then checked from that state.
+
+| Property | Statement | Result |
+|---|---|---|
+| S1 | pool token balance ≥ binTotals + notional fee + pending admin/protocol fees, after every op | holds |
+| S2 | binTotals == sum of per-bin balances, after every op | holds |
+| F3 | every LP can fully withdraw after any prefix; S1/S2 still hold after the full exit | holds |
+| R1 | a swap, then a swap back of all proceeds, never returns more than was paid (+ dust + 1e-15 relative) | holds |
+| R2 | splitting an exact-in swap in two never yields more than the single swap | holds within 5e-9 relative (see below) |
+| R3 | exact-out for y never costs less than the exact-in that produced y | holds |
+| R4 | exact-in at the cost of an exact-out for y never yields more than y | holds |
+| R5 | add/remove never lowers the per-share token amounts of remaining holders of a bin (exact integer check) | holds |
+| R6 | add, then immediate remove of the same shares, never returns more than was paid, token by token | holds |
+
+6,000–8,000 runs per property, each over a fresh random state.
+
+**Residuals, quantified.**
+- **R3** showed a 686 wei shortfall on 1.4e22 (4.8e-20 relative). This is Q64 price resolution, not exploitable.
+- **R2** showed a one-swap versus split difference of 2.6e-12 relative in one case. `MetricOmmPoolSplitScaling` measures it on 3.2e22 token0, split into 1…64 pieces:
+  - the gain saturates at about 1.27e14 wei, about 1.4e-9 of the volume;
+  - it is **not cumulative** in the number of pieces;
+  - the single swap is the one priced slightly in the LP's favour.
+
+  Worth at most roughly a tenth of a cent per $1M traded, so below any fee or gas cost. Not a finding.
+
+**Tooling caveat (my own test bugs, found and fixed).** An early draft asserted "value at the reference price per actor" and "LP bins value non-decreasing across a swap". Both are invalid for this design:
+- bins at a positive offset from the reference hold token1 that is valued above the reference;
+- inventory skew legitimately moves value between traders;
+- this is the documented bin-design behaviour.
+
+Those assertions were removed. An LP-fee probe (`fork-test/MetricOmmPool.lpFeeProbe.t.sol`) confirms that on a fresh pool the LPs' value at the reference rises with every swap in both directions, and that the platform spread fee is carved from the LPs' spread income (by design).
 
 ## Coverage
 
@@ -85,4 +121,5 @@ Each hypothesis was killed by reading the code against the program's impact list
 
 - **Deployed bytecode against `contracts/`:** relied on the repo's statement in `b1ea859`; not rebuilt.
 - **PythLazer:** the `verifyUpdate` semantics (payload slice, signer expiry) were taken from Pyth's SDK behaviour, not re-read from the deployed contract.
-- **Not reviewed line by line:** SwapMath, LiquidityLib internals, FeeMath, ChainlinkOracle, PythOracle/LazerConsumer, MultiplierOracle 2.0.0 and its adapters, and the periphery extensions (stop-loss, velocity guard).
+- **Fuzzed but not read line by line:** SwapMath, FeeMath (behaviour covered by S1–S2 and R1–R6 above). LiquidityLib add/remove was read in full.
+- **Not reviewed line by line:** ChainlinkOracle, PythOracle/LazerConsumer, MultiplierOracle 2.0.0 and its adapters, and the periphery extensions (stop-loss, velocity guard).
