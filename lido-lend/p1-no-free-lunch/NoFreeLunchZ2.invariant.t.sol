@@ -15,7 +15,7 @@ import {MockERC20} from "../../setup/Mocks.sol";
 import {WstEthRateOracle} from "../../../src/oracle/WstEthRateOracle.sol";
 import {Erc4626ExitBook} from "../../../src/periphery/Erc4626ExitBook.sol";
 import {CollateralActivationConfig} from "../../../src/types/CollateralActivationTypes.sol";
-import {SettlementConfig} from "../../../src/types/SettlementTypes.sol";
+import {SettlementConfig, SettlementSlice} from "../../../src/types/SettlementTypes.sol";
 
 import {LidoWstEthModel} from "./LidoWstEthModel.sol";
 import {NoFreeLunchHandler} from "./NoFreeLunchHandler.sol";
@@ -271,6 +271,8 @@ abstract contract NoFreeLunchZ2Base is LidoLendSetup {
         MorphoMarket memory mk = m.core.market(m.id);
         console2.log(string.concat("[", _tag(), "] ", line));
         console2.log("  interest credited total (wei):", handler.interestTotal());
+        console2.log("  L2 checks / fallbackExits / core settles / keeper liqs:", vm.envOr("L2_CHECKS", uint256(0)), vm.envOr("L2_FALLBACKEXIT", uint256(0)), vm.envOr("L2_CORESETTLE", uint256(0)));
+        console2.log("  L2 keeper liquidations:", vm.envOr("L2_KEEPERLIQ", uint256(0)));
         string memory kBd = string.concat(pre, "BADDEBT");
         uint256 bd = vm.envOr(kBd, uint256(0)) + handler.badDebtEvents();
         vm.setEnv(kBd, vm.toString(bd));
@@ -350,6 +352,148 @@ abstract contract NoFreeLunchZ2Base is LidoLendSetup {
             }
         }
         return (true, "", address(0), "");
+    }
+
+    // ---- L2: borrower-independent lender exit (used by LenderExitZ2.invariant.t.sol) ----
+
+    uint256 internal constant EXIT_DUST = 1e9; // 1 gwei of claim value counts as fully exited
+    address internal constant KEEPER = address(0xBEEF);
+
+    /// @dev Inside a reverted snapshot, with borrowers passive and time frozen: every lender exits using only its
+    ///      own exit paths (vault `fallbackExit`; direct core `withdraw` of free liquidity, then core `settle` against
+    ///      the controller's `nextSettlementBorrower` quote), helped only by a permissionless keeper that liquidates
+    ///      the queue root when no exit path makes progress. A lender left with value it cannot move is reported.
+    ///      Sampled every 8 handler ops to bound cost.
+    struct ExitOutcome {
+        bool ok;
+        address who;
+        string why;
+        uint256 left;
+        bytes reason;
+    }
+
+    function _checkLenderExit() internal {
+        if (handler.ops() % 8 != 0) return;
+        uint256 snap = vm.snapshotState();
+        ExitOutcome memory o = _lenderExitAll();
+        vm.revertToState(snap);
+        if (!o.ok) {
+            console2.log("LENDER STUCK:", o.why);
+            console2.log("lender", o.who);
+            console2.log("value left (wei)", o.left);
+            console2.logBytes(o.reason);
+        }
+        assertTrue(o.ok, string.concat("lender cannot exit: ", o.why));
+    }
+
+    function _bump(string memory key) internal {
+        vm.setEnv(key, vm.toString(vm.envOr(key, uint256(0)) + 1));
+    }
+
+    function _lenderExitAll() internal returns (ExitOutcome memory o) {
+        _bump("L2_CHECKS");
+        Market storage m = protocol.markets[0];
+        weth.mint(KEEPER, 100_000 ether);
+        vm.prank(KEEPER);
+        weth.approve(address(m.core), type(uint256).max);
+        for (uint256 i; i < actors.length; i++) {
+            o = _vaultLeg(m, actors[i]);
+            if (!o.ok) return o;
+            o = _coreLeg(m, actors[i]);
+            if (!o.ok) return o;
+        }
+        o.ok = true;
+    }
+
+    function _vaultLeg(Market storage m, address a) internal returns (ExitOutcome memory o) {
+        IERC4626 v = IERC4626(address(m.vault));
+        o.who = a;
+        for (uint256 k; k < 400; k++) {
+            uint256 bal = IERC20(address(v)).balanceOf(a);
+            if (bal == 0 || v.previewRedeem(bal) <= EXIT_DUST) {
+                o.ok = true;
+                return o;
+            }
+            vm.prank(a);
+            try m.vault.fallbackExit(bal, a, a, 16) {
+                _bump("L2_FALLBACKEXIT");
+                if (IERC20(address(v)).balanceOf(a) < bal) continue;
+                o.reason = "no progress";
+            } catch (bytes memory r) {
+                o.reason = r;
+            }
+            if (!_keeperLiquidateRoot(m)) {
+                o.why = "vault fallbackExit";
+                o.left = v.previewRedeem(bal);
+                return o;
+            }
+        }
+        uint256 b2 = IERC20(address(v)).balanceOf(a);
+        o.left = b2 == 0 ? 0 : v.previewRedeem(b2);
+        o.ok = o.left <= EXIT_DUST;
+        o.why = "vault leg did not finish";
+    }
+
+    function _supplyValue(Market storage m, address a) internal view returns (uint256 sh, uint256 val, uint256 liquid) {
+        sh = m.core.position(m.id, a).supplyShares;
+        MorphoMarket memory mk = m.core.market(m.id);
+        val = sh * (uint256(mk.totalSupplyAssets) + 1) / (uint256(mk.totalSupplyShares) + 1e6);
+        liquid = mk.totalSupplyAssets > mk.totalBorrowAssets ? uint256(mk.totalSupplyAssets) - mk.totalBorrowAssets : 0;
+    }
+
+    function _coreLeg(Market storage m, address a) internal returns (ExitOutcome memory o) {
+        o.who = a;
+        for (uint256 k; k < 400; k++) {
+            (uint256 sh, uint256 val, uint256 liquid) = _supplyValue(m, a);
+            if (sh == 0 || val <= EXIT_DUST) {
+                o.ok = true;
+                return o;
+            }
+            if (liquid > 0) {
+                vm.prank(a);
+                try m.core.withdraw(m.params, liquid >= val ? 0 : liquid, liquid >= val ? sh : 0, a, a) {
+                    continue;
+                } catch (bytes memory r) {
+                    o.reason = r;
+                }
+            }
+            (address borrower, SettlementSlice memory slice) = m.controller.nextSettlementBorrower(sh);
+            if (borrower != address(0) && slice.borrowShares != 0) {
+                vm.prank(a);
+                try m.core.settle(m.params, slice.borrowShares, a, borrower, a) {
+                    _bump("L2_CORESETTLE");
+                    continue;
+                } catch (bytes memory r) {
+                    o.reason = r;
+                }
+            } else {
+                o.reason = "empty quote";
+            }
+            if (!_keeperLiquidateRoot(m)) {
+                o.why = "core exit";
+                o.left = val;
+                return o;
+            }
+        }
+        (, uint256 val2,) = _supplyValue(m, a);
+        o.left = val2;
+        o.ok = val2 <= EXIT_DUST;
+        o.why = "core leg did not finish";
+    }
+
+    /// @dev Permissionless keeper: liquidate the current queue root in full if the core allows it.
+    function _keeperLiquidateRoot(Market storage m) internal returns (bool) {
+        (address root,) = m.controller.nextSettlementBorrower(0);
+        if (root == address(0)) return false;
+        uint256 coll = m.core.position(m.id, root).collateral;
+        if (coll == 0) return false;
+        vm.prank(KEEPER);
+        try m.core.liquidate(m.params, root, coll, 0, "") {
+            _bump("L2_KEEPERLIQ");
+            return true;
+        } catch {
+            return false;
+        }
     }
 
     function _trim(bytes32 b) internal pure returns (string memory) {
