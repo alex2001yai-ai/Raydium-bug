@@ -55,8 +55,13 @@ Run (release): **12,000 seeds × 300 steps = 1,166,151 successful swaps (1,072,8
    - `MissingTickArrayBitmapExtensionAccount`: the harness does not pass the bitmap extension beyond the default range (10,825 times; a caller-supplied account in production).
    No overflow, division-by-zero or `CalculateOverflow` error was reachable from a legitimate state, so no swap-freeze (DoS) path was seen around limit-order ticks.
 
+5. **Reward accounting (added after the main runs).** The whole-pool harness now seeds 1-3 active rewards in about 75% of pools (emission 1e-3 to 1e6 tokens/s, windows 300-40,000 s, clock advanced by swaps and LP operations). `modify_position` supplies the real `reward_growths_inside`; the invariant checks, after every operation and for every reward, that `Σ LP reward owed (floor) + claimed ≤ reward_total_emitted`, using the real `update_reward_infos`, `TickState::update`/`cross` and `get_reward_growths_inside`, with limit orders present and ticks left uncrossed.
+   - **Result, 12,000 seeds × 300 steps:** 1,166,535 swaps (1,074,077 with orders present), 335,884 LP adds, 425,281 LP removes; 5,385,492 reward checks, of which 5,237,001 had a non-zero emission; max emitted 1.1e10 raw units; **minimum slack 1 (never negative)**; 0 over-payments.
+   - **Detector validated by mutation:** removing the reward flip in `TickState::cross()` makes the harness fail on seed 1 (`owed 1,282,832 + claimed 1,777,403 > emitted 1,777,414`'s bound by 1.28M). The mutation was reverted.
+   - Scope note: this checks conservation (no over-payment, which is the theft path). It does not prove each LP gets exactly its share.
+
 ## What this does NOT cover
-Reward accounting, observation oracle, `increase/decrease_liquidity(_v2)` instruction wrappers (only `modify_position` was exercised), Token-2022 extensions in limit orders (transfer-fee paths were read, not fuzzed), and mainnet state (nothing was forked; there is no Solana fork harness here).
+Per-LP exactness of reward shares (only conservation is checked), observation oracle, `increase/decrease_liquidity(_v2)` instruction wrappers (only `modify_position` was exercised), Token-2022 extensions in limit orders (transfer-fee paths were read, not fuzzed), and mainnet state (nothing was forked; there is no Solana fork harness here).
 
 ## Reproduce
 ```
@@ -66,6 +71,6 @@ cp <this-repo>/raydium-clmm/fuzz-tests/audit_swap_fuzz.rs       programs/amm/src
 git apply <this-repo>/raydium-clmm/fuzz-tests/register-modules.patch
 AUDIT_SEEDS=1500 AUDIT_STEPS=300 cargo test --lib -p raydium-clmm audit_limit_order -- --nocapture
 AUDIT_SMALL=1 AUDIT_SEEDS=2000 AUDIT_STEPS=300 cargo test --lib -p raydium-clmm audit_limit_order -- --nocapture
-AUDIT_SEEDS=12000 AUDIT_STEPS=300 cargo test --release --lib -p raydium-clmm audit_swap_pool -- --nocapture
+AUDIT_SEEDS=12000 AUDIT_STEPS=300 cargo test --release --lib -p raydium-clmm audit_swap_fuzz -- --nocapture   # prints AUDIT STATS (incl. reward_*) and ERRHIST
 ```
 (Needs network for git dependencies at build time; no RPC and no transactions at test time.)

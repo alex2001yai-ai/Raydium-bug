@@ -26,6 +26,7 @@ struct Pos {
     liq: u128,
     last0: u128,
     last1: u128,
+    rlast: [u128; 3],
 }
 
 #[derive(Default, Debug, Clone, Copy)]
@@ -44,6 +45,12 @@ struct Stats {
     price_tick_mismatch: u64,
     orders_with_fill: u64,
     orders_total: u64,
+    reward_checks: u64,
+    reward_min_slack: Option<i128>,
+    reward_pools: u64,
+    reward_active: u64,
+    reward_max_emitted: u64,
+    reward_min_slack_active: Option<i128>,
 }
 
 struct H {
@@ -61,6 +68,9 @@ struct H {
     log: Vec<String>,
     clock: u32,
     dynamic: bool,
+    rclaimed: [u128; 3],
+    rg_in: [u128; 3],
+    rewards_on: bool,
 }
 
 fn log_uniform(rng: &mut StdRng, lo_exp: u32, hi_exp: u32) -> u64 {
@@ -113,6 +123,9 @@ impl H {
             log: vec![],
             clock: 1_000_000,
             dynamic: false,
+            rclaimed: [0; 3],
+            rg_in: [0; 3],
+            rewards_on: false,
         };
         if h.rng.gen_bool(0.5) {
             let filter = h.rng.gen_range(1u16..30);
@@ -137,6 +150,27 @@ impl H {
                 (10u128.pow(e)) * h.rng.gen_range(1..=9u128)
             };
             h.add_position(lo, hi, liq);
+        }
+        if h.rng.gen_bool(0.75) {
+            let nrew = h.rng.gen_range(1..=3usize);
+            for i in 0..nrew {
+                let open = h.clock as u64 + h.rng.gen_range(0..300u64);
+                let end = open + h.rng.gen_range(300..40_000u64);
+                let num = h.rng.gen_range(1u128..=1_000_000);
+                let den = h.rng.gen_range(1u128..=1_000);
+                let eps = (num << 64) / den;
+                let mut ri = RewardInfo::default();
+                ri.reward_state = RewardState::Initialized as u8;
+                ri.open_time = open;
+                ri.end_time = end;
+                ri.last_update_time = open;
+                ri.emissions_per_second_x64 = eps;
+                ri.token_mint = Pubkey::new_unique();
+                ri.token_vault = Pubkey::new_unique();
+                ri.authority = Pubkey::new_unique();
+                h.pool.borrow_mut().reward_infos[i] = ri;
+            }
+            h.rewards_on = true;
         }
         h
     }
@@ -207,7 +241,7 @@ impl H {
             let mut p = self.pool.borrow_mut();
             p.liquidity = p.liquidity.checked_add(liq).unwrap();
         }
-        self.pos.push(Pos { lo, hi, liq, last0: 0, last1: 0 });
+        self.pos.push(Pos { lo, hi, liq, last0: 0, last1: 0, rlast: [0; 3] });
     }
 
     // ---------------- limit orders ----------------
@@ -330,6 +364,7 @@ impl H {
                 return None;
             }
         };
+        self.rg_in = r.reward_growths_inside;
         self.modify_tick(lo, |t| *t = tl);
         self.modify_tick(hi, |t| *t = tu);
         if r.tick_lower_flipped {
@@ -342,6 +377,9 @@ impl H {
     }
 
     fn lp_add(&mut self) {
+        if self.rng.gen_bool(0.5) {
+            self.clock = self.clock.saturating_add(self.rng.gen_range(0..400));
+        }
         if self.pos.len() >= 12 {
             return;
         }
@@ -355,20 +393,23 @@ impl H {
         if let Some((a0, a1, _, _, in0, in1)) = self.lp_modify(lo, hi, liq as i128) {
             self.vault[0] += a0 as i128;
             self.vault[1] += a1 as i128;
-            self.pos.push(Pos { lo, hi, liq, last0: in0, last1: in1 });
+            self.pos.push(Pos { lo, hi, liq, last0: in0, last1: in1, rlast: self.rg_in });
             self.st.lp_adds += 1;
             self.log.push(format!("lp_add [{lo},{hi}) L {liq} -> {a0},{a1}"));
         }
     }
 
     fn lp_remove(&mut self) {
+        if self.rng.gen_bool(0.5) {
+            self.clock = self.clock.saturating_add(self.rng.gen_range(0..400));
+        }
         if self.pos.is_empty() {
             return;
         }
         let i = self.rng.gen_range(0..self.pos.len());
-        let (lo, hi, liq, last0, last1) = {
+        let (lo, hi, liq, last0, last1, rlast) = {
             let p = &self.pos[i];
-            (p.lo, p.hi, p.liq, p.last0, p.last1)
+            (p.lo, p.hi, p.liq, p.last0, p.last1, p.rlast)
         };
         let dl = if self.rng.gen_bool(0.6) { liq } else { (liq / 2).max(1) };
         if let Some((a0, a1, _, _, in0, in1)) = self.lp_modify(lo, hi, -(dl as i128)) {
@@ -383,12 +424,21 @@ impl H {
                 .as_u128() as i128;
             self.vault[0] -= a0 as i128 + f0;
             self.vault[1] -= a1 as i128 + f1;
+            for k in 0..3 {
+                let d = self.rg_in[k].wrapping_sub(rlast[k]);
+                let owed = U128::from(d)
+                    .mul_div_floor(U128::from(liq), U128::from(fixed_point_64::Q64))
+                    .unwrap()
+                    .as_u128();
+                self.rclaimed[k] += owed;
+            }
             if dl == liq {
                 self.pos.remove(i);
             } else {
                 self.pos[i].liq = liq - dl;
                 self.pos[i].last0 = in0;
                 self.pos[i].last1 = in1;
+                self.pos[i].rlast = self.rg_in;
             }
             self.st.lp_removes += 1;
             self.log.push(format!("lp_remove [{lo},{hi}) dL {dl}/{liq} -> {a0},{a1} fees {f0},{f1}"));
@@ -590,6 +640,47 @@ impl H {
                 claims[0] += pay as i128;
             }
         }
+        if self.rewards_on {
+            let infos = self.pool.borrow().reward_infos;
+            let mut owed = [0u128; 3];
+            for p in &self.pos {
+                let tl = self.read_tick(p.lo).unwrap();
+                let tu = self.read_tick(p.hi).unwrap();
+                let inside = crate::states::tick_array::get_reward_growths_inside(&tl, &tu, tick_current, &infos);
+                for k in 0..3 {
+                    if !infos[k].initialized() {
+                        continue;
+                    }
+                    let d = inside[k].wrapping_sub(p.rlast[k]);
+                    owed[k] += U128::from(d)
+                        .mul_div_floor(U128::from(p.liq), U128::from(fixed_point_64::Q64))
+                        .unwrap()
+                        .as_u128();
+                }
+            }
+            for k in 0..3 {
+                if !infos[k].initialized() {
+                    continue;
+                }
+                let emitted = infos[k].reward_total_emitted as i128;
+                let slack = emitted - (owed[k] + self.rclaimed[k]) as i128;
+                self.st.reward_checks += 1;
+                if emitted > 0 {
+                    self.st.reward_active += 1;
+                    self.st.reward_max_emitted = self.st.reward_max_emitted.max(infos[k].reward_total_emitted);
+                    self.st.reward_min_slack_active = Some(self.st.reward_min_slack_active.map_or(slack, |m| m.min(slack)));
+                }
+                self.st.reward_min_slack = Some(self.st.reward_min_slack.map_or(slack, |m| m.min(slack)));
+                if slack < 0 {
+                    let tail: Vec<_> = self.log.iter().rev().take(12).rev().cloned().collect();
+                    panic!(
+                        "REWARD OVER-PAYMENT seed {} after {tag}: reward {k} emitted {emitted} owed {} claimed {} slack {slack} global_growth {} tick_current {} liquidity {}\nlast ops:\n{}",
+                        self.seed, owed[k], self.rclaimed[k], { let g = infos[k].reward_growth_global_x64; g },
+                        tick_current, liq, tail.join("\n")
+                    );
+                }
+            }
+        }
         let sur0 = self.vault[0] - claims[0];
         let sur1 = self.vault[1] - claims[1];
         if sur0 < self.st.min_surplus_0 {
@@ -683,6 +774,11 @@ fn audit_swap_pool_solvency_fuzz() {
         tot.price_tick_mismatch += s.price_tick_mismatch;
         tot.orders_with_fill += s.orders_with_fill;
         tot.orders_total += s.orders_total;
+        tot.reward_checks += s.reward_checks;
+        tot.reward_active += s.reward_active;
+        tot.reward_max_emitted = tot.reward_max_emitted.max(s.reward_max_emitted);
+        tot.reward_min_slack_active = match (tot.reward_min_slack_active, s.reward_min_slack_active) { (Some(a), Some(b)) => Some(a.min(b)), (a, None) => a, (None, b) => b };
+        tot.reward_min_slack = match (tot.reward_min_slack, s.reward_min_slack) { (Some(a), Some(b)) => Some(a.min(b)), (a, None) => a, (None, b) => b };
     }
     println!("AUDIT STATS {:?}", tot);
     for (k, v) in ERR_HIST.lock().unwrap().iter() { println!("ERRHIST {:>9}  {}", v, k); }

@@ -27,6 +27,7 @@ Last updated: 2026-12-10. Targets: RedStone Settle (HackenProof), Metric (Immune
   - Limit-order state-machine fuzz (about 1,500-2,000 seeds x 300 steps).
   - Whole-pool solvency fuzz through the real `swap_internal` and `modify_position`: 12,000 seeds x 300 steps, 1.17M swaps, 0 violations.
   - Swap revert histogram: only `LiquidityInsufficient` and missing bitmap extension.
+  - Reward-growth conservation (`Σ owed + claimed ≤ emitted`) with orders and uncrossed ticks present.
   - Manual review: order auth, tick-array binding, deinit/bitmap, Token-2022 fee accounting in `swap_v2`/router, dynamic-fee bounds, perf rewrite `bf7c241`.
 - **Lido Lend:**
   - Live code is byte-identical to the final audited revision.
@@ -35,10 +36,7 @@ Last updated: 2026-12-10. Targets: RedStone Settle (HackenProof), Metric (Immune
 
 ## Open leads and unfinished work (claim one before starting)
 
-1. **Raydium CLMM reward accounting fuzz (in progress when this was written, nothing committed).**
-   - Idea: extend `raydium-clmm/fuzz-tests/audit_swap_fuzz.rs` with 1-2 active rewards. Invariant per reward: the sum of LP reward owed plus claimed is at most `reward_total_emitted`.
-   - Why: "theft of unclaimed yield" is an in-scope High. The limit-order change means a tick can hold orders and stay uncrossed, and `TickState::update` gates `flipped` on "no unfilled orders" but initialises `*_outside` growth on `liquidity_gross_before == 0`. That interplay with `reward_growths_outside_x64` is the specific thing to check.
-   - Plan: `Pos` gets `rlast: [u128;3]`. Set `rlast` from `LiquidityChangeResult.reward_growths_inside` after `modify_position`. Read inside growth with `tick_array::get_reward_growths_inside(tl, tu, tick_current, &pool.reward_infos)`. Initialise `pool.reward_infos[i]` after the setup positions, as `initialize_reward` does (`last_update_time = open_time`). Advance the clock on LP ops too.
+1. ~~Raydium CLMM reward accounting fuzz~~ **done** (conservation invariant, 5.2M active checks, mutation-validated, 0 violations; see finding #5 in `raydium-clmm/findings-raydium-clmm.md`). Per-LP exactness of reward shares is still unchecked, as is a mutation aimed at the limit-order / uncrossed-tick interplay specifically.
 2. **Raydium dust-order tick spam (UNVERIFIED lead, Medium at most).** One order of at least 1 raw unit output per tick costs one loop step per tick in a crossing swap. No compute-unit measurement was done. Not a High/Critical path.
 3. **Lido Exit Book stateless magnitude fuzz.** Unwritten; low prior.
 4. **Lido archive-RPC fork checks.** Blocked: needs a user-supplied archive RPC URL (live allowlist, market enablement, utilization). Also needed for any final Immunefi PoC.
