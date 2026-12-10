@@ -57,7 +57,7 @@ Run (release): **12,000 seeds × 300 steps = 1,166,151 successful swaps (1,072,8
 
 5. **Reward accounting (added after the main runs).** The whole-pool harness now seeds 1-3 active rewards in about 75% of pools (emission 1e-3 to 1e6 tokens/s, windows 300-40,000 s, clock advanced by swaps and LP operations). `modify_position` supplies the real `reward_growths_inside`; the invariant checks, after every operation and for every reward, that `Σ LP reward owed (floor) + claimed ≤ reward_total_emitted`, using the real `update_reward_infos`, `TickState::update`/`cross` and `get_reward_growths_inside`, with limit orders present and ticks left uncrossed.
    - **Result, 12,000 seeds × 300 steps:** 1,166,535 swaps (1,074,077 with orders present), 335,884 LP adds, 425,281 LP removes; 5,385,492 reward checks, of which 5,237,001 had a non-zero emission; max emitted 1.1e10 raw units; **minimum slack 1 (never negative)**; 0 over-payments.
-   - **Detector validated by mutation:** removing the reward flip in `TickState::cross()` makes the harness fail on seed 1 (`owed 1,282,832 + claimed 1,777,403 > emitted 1,777,414`'s bound by 1.28M). The mutation was reverted.
+   - **Detector validated by mutation:** removing the reward flip in `TickState::cross()` makes the harness fail on seed 1 (owed 1,282,832 + claimed 1,777,403 = 3,060,235 against 1,777,414 emitted, an excess of 1,282,821). The mutation was reverted.
    - Scope note: this checks conservation (no over-payment, which is the theft path). It does not prove each LP gets exactly its share.
 
 ## What this does NOT cover
