@@ -114,6 +114,17 @@ Those assertions were removed. An LP-fee probe (`fork-test/MetricOmmPool.lpFeePr
   - MetricOmmPoolFactory (creation, fee, timelock, admin);
   - MetricOmmPool's external surface (liquidity, swap, simulate, collectFees, factory setters).
 - **Read in part:** the router callback and transient context; PeripheryPayments.
+- **Gap-closure pass 3 (read in full, no finding):**
+  - `MetricOmmSimpleRouter`, `MetricOmmSwapRouterBase`, `TransientCallbackPool`, `PeripheryPayments`, `ExternalSwap` + `ExternalSwapExecutor`, `Sequence`/`BoundedReturnData`;
+  - `OracleValueStopLossExtension`, `PriceVelocityGuardExtension`, `SwapAllowlistExtension`, `BaseMetricExtension`;
+  - `MultiplierOracle` (feed model, adapter allow-list, `_issuerMultiplier` gas/return caps).
+  - Why nothing is reportable:
+    - **Router payer.** The payer is always `msg.sender` at entry, or the router itself mid-path. Nobody else's approvals can be spent. The callback is bound to the transient pool *and* `FACTORY.isPool`.
+    - **Residual router balance.** Same model as Uniswap V3 `sweepToken` / `refundETH`. ETH is paid from `address(this).balance`, not `msg.value`, so there is no multicall `msg.value` reuse.
+    - **Permissionless pools.** `createPool` is permissionless, so a factory-registered pool can carry an attacker oracle or extension. It can only hurt a user who routes *through it* (their own tokens, their own path). The multi-hop exact-output `data` blob is pool-echoed. This is "malicious pool parameters" (out of scope) and a frontend-routing issue.
+    - **Stop-loss / velocity guard.** The first-touch and remint behaviours are documented as intentional. A drawdown breach only blocks one swap direction. `removeLiquidity` never calls it, so LP exits cannot be frozen.
+    - **SwapAllowlist.** It keys on the pool's `msg.sender` (the router). The docs state that allowlisting the router admits every router user.
+    - **MultiplierOracle.** The issuer multiplier and pause are trusted by design, and the oracle-data bucket is out of scope.
 - **Diffed:** `b1ea859` (deployed sources) against the audited state; periphery `#68` and `#69`.
 - **Checked against known issues:** the README table, and the audit list (Zellic ×2, Sherlock ×3).
 
@@ -122,4 +133,4 @@ Those assertions were removed. An LP-fee probe (`fork-test/MetricOmmPool.lpFeePr
 - **Deployed bytecode against `contracts/`:** relied on the repo's statement in `b1ea859`; not rebuilt.
 - **PythLazer:** the `verifyUpdate` semantics (payload slice, signer expiry) were taken from Pyth's SDK behaviour, not re-read from the deployed contract.
 - **Fuzzed but not read line by line:** SwapMath, FeeMath (behaviour covered by S1–S2 and R1–R6 above). LiquidityLib add/remove was read in full.
-- **Not reviewed line by line:** ChainlinkOracle, PythOracle/LazerConsumer, MultiplierOracle 2.0.0 and its adapters, and the periphery extensions (stop-loss, velocity guard).
+- **Not reviewed line by line:** ChainlinkOracle, PythOracle/LazerConsumer (third-party oracle data is out of scope), the multiplier params adapters (B20/Robinhood/BStock), core SwapMath/FeeMath (fuzz-only), `MetricOmmSwapQuoter`, and the deployed-bytecode-vs-repo comparison.

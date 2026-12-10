@@ -18,6 +18,8 @@ use rand::{rngs::StdRng, Rng, SeedableRng};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, VecDeque};
 
+static ERR_HIST: std::sync::Mutex<BTreeMap<String, u64>> = std::sync::Mutex::new(BTreeMap::new());
+
 struct Pos {
     lo: i32,
     hi: i32,
@@ -473,7 +475,11 @@ impl H {
         let mut revert = false;
         let mut result = None;
         match res {
-            Err(_) => revert = true,
+            Err(e) => {
+                let key = format!("{:?} orders_present={}", e, had_orders_ahead);
+                *ERR_HIST.lock().unwrap().entry(key).or_insert(0) += 1;
+                revert = true
+            }
             Ok(r) => {
                 // exact_internal gating
                 if r.amount_0 == 0 || r.amount_1 == 0 {
@@ -679,4 +685,5 @@ fn audit_swap_pool_solvency_fuzz() {
         tot.orders_total += s.orders_total;
     }
     println!("AUDIT STATS {:?}", tot);
+    for (k, v) in ERR_HIST.lock().unwrap().iter() { println!("ERRHIST {:>9}  {}", v, k); }
 }

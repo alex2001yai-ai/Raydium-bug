@@ -50,6 +50,11 @@ Run (release): **12,000 seeds × 300 steps = 1,166,151 successful swaps (1,072,8
 2. **`orders_amount + part_filled_orders_remaining` u64 overflow** would make `limit_order_unfilled_amount()` error for swaps and LP updates at that tick. **Unreachable:** that sum is bounded by the vault's balance of one mint, which is ≤ u64::MAX.
 3. **Dust-order tick spam (lead, NOT tested).** `check_limit_order_amount` only requires an output of ≥ 1 raw unit, so an order at each of many ticks is cheap (rent is refundable). A swap crossing them pays a loop step per tick. Possible Medium ("unbounded gas consumption" / griefing) at most. Self-limiting, because the swap consumes the dust orders as it passes. No CU measurement was done; label **UNVERIFIED lead**.
 
+4. **Swap revert histogram (added after the main runs).** The harness now tallies the real `swap_internal` error for every reverted swap (1,500 seeds × 300 steps; 144,635 ok, 15,727 reverted). Only two errors occurred, with and without limit orders present:
+   - `LiquidityInsufficient`: no further initialized tick array in the swap direction (3,664 times);
+   - `MissingTickArrayBitmapExtensionAccount`: the harness does not pass the bitmap extension beyond the default range (10,825 times; a caller-supplied account in production).
+   No overflow, division-by-zero or `CalculateOverflow` error was reachable from a legitimate state, so no swap-freeze (DoS) path was seen around limit-order ticks.
+
 ## What this does NOT cover
 Reward accounting, observation oracle, `increase/decrease_liquidity(_v2)` instruction wrappers (only `modify_position` was exercised), Token-2022 extensions in limit orders (transfer-fee paths were read, not fuzzed), and mainnet state (nothing was forked; there is no Solana fork harness here).
 
