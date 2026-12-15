@@ -64,6 +64,20 @@ Slack / Hyatt Hotels / 8x8 were deprioritized without live verification: decade-
 
 ---
 
+## 2a. Public, unauthenticated recon (done — 2026-12-15, no credentials used)
+
+A headless browser visited the public pages of the 5 assets to capture what API calls their app-shells fire before/without login. Raw capture: `evidence/public_recon_2026-12-15.json`. **This is endpoint discovery only — zero authorization boundaries tested, no finding.**
+
+- **`ecommerce.hostinger.com`, `payments.hostinger.com`, `hpanel.hostinger.com` are behind Cloudflare Turnstile.** A headless/scripted client gets stopped at the bot-challenge before the app loads. This *confirms* §2 step 4 isn't optional — recon and testing there genuinely requires your real interactive browser (Turnstile solves for a human) with Burp proxying the traffic, not any scripted approach. Don't spend time trying to script around this — it would also drift toward Hostinger's excluded "automated testing that generates significant traffic."
+- **`ai-builder.hostinger.com` was not challenged** and its app-shell fired real calls pre-auth:
+  - `GET /api/wh-api/api/v1/orders?ownership=owned` ← **sharpest lead so far: an `ownership` filter parameter on an orders-list endpoint, named exactly like an authorization boundary.** First thing to test once you have two sessions: does removing/altering this parameter, or supplying account A's order id while authenticated as B, return A's orders?
+  - `GET /api/billing/api/v1/order?statuses[]=completed` — billing/order object, maps to matrix row 2.
+  - `GET /api/rest-hosting/v2/orders/list-with-limits`, `GET /api/horizons-backend/users/me`, `GET /api/auth/api/external/v1/profile`, `POST /api/auth/api/external/v1/auth/refresh`, `GET /api/resources/api/v2/resources`, `GET /api/global-user-store/api/v1/store`.
+  - Auth lives on a separate `auth.hostinger.com` host. **Scope note to resolve later:** this subdomain isn't its own row in the HackerOne scope table — treat findings strictly *on* `auth.hostinger.com` itself as scope-ambiguous until confirmed, versus findings on `ai-builder.hostinger.com`'s own API that merely *uses* that host for auth.
+- `www.hostinger.com` uses a distinct `/api-proxy/api/...` pattern (`auth/state`, `products/get-by-slugs`) rather than ai-builder's `/api/<service-name>/...` pattern — two different backend architectures behind one company, worth remembering so matrix rows aren't assumed to generalize across assets.
+
+---
+
 ## 3. BOLA/BFLA matrix — the objects to hunt, ranked
 
 Same discipline as the MercadoLibre build: **account B's session/token touching account A's object = candidate finding.** Since there's no public API spec, populate the exact request shapes by browsing hPanel as account A with Burp running, then replay with B's session cookie/token. Prioritize by (a) qualifying-class fit and (b) asset freshness from §1.

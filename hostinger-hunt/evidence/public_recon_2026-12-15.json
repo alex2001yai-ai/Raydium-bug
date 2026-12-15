@@ -1,0 +1,1974 @@
+{
+  "https://ecommerce.hostinger.com": [
+    {
+      "method": "GET",
+      "url": "https://ecommerce.hostinger.com/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "https://ecommerce.hostinger.com/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "https://ecommerce.hostinger.com/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1?ray=a6a6e1f4293e6d4d",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://ecommerce.hostinger.com/79fb1c89-8064-42d7-b612-cfc0ec7834c7",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/turnstile/v0/b/9bc446e81c12/api.js?onload=_c26d9338d43a5fd1e0cf4597&render=explicit",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://ecommerce.hostinger.com/cdn-cgi/challenge-platform/h/b/fo/1761718624:1797348911:_o_VoSQV0IqRxLmVhbPq1gz5ZlV_3ZSdv7CT85WFBTE/a6a6e1f4293e6d4d/CivrlfPIoeWo5P431I6BI0wWYQP0nBctSA8E34FBf8E1Cq1ewQ7sK_Y_Wtmd785acSCA_mzrx4xhHV_I4TgW-Pvz4lVhzOuidB7ZE256Hy23OweIO9B26zeBtw02Efk5",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://ecommerce.hostinger.com/18d1bef3-9cfd-49f9-9e75-94bbbd9fe9ba",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/turnstile/f/av0/rch/jmw3k/0x4AAAAAAADnPIDROrmt1Wwj/light/fbE/new/normal?lang=auto",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/dfd5fe7d-5fb5-454a-9e56-61d09e810eac",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/3503111990:1797348913:AOO6knNK4btZBsJXdtxfFzohEq4c0QMzNVvQkbnv0r8/a6a6e1fadc64c07b/CkWA9TR8zgCNFa4z5xOKYK2SaL5FJm68hyaW14Y4nmpRkEUiTbJqLsdPHaojHfCG0nfPD4B5MpXPNjum_oOjkLyC9JoBNtSfF-at5BHrCE5Vcc7TDZ0TFRyj3XsXRKbFcQ",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/78ab6798-7960-45f9-8cd8-64dffebb26d5",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/pat/a6a6e1fadc64c07b/1797352749768/96f99bd3c639a3310733838a20086c8bf863e5d44ebe41e3ad6c7333380fafcc/ClYANOsj2-8qAN1gWb0OFPSLADyj3b_DFK08aKsdgGxutV9BPgFtg-7yASY1KFCXHNZGlzdVZjHDF2lJYq7vM7-cooZ6ccIElHpdNWq8iMUtE-6MM37vmQIcEgUgxWiYFlH3T9x4pJYcM8H-c_zUU5yl7TMK65W8KwGf68L2YGzIijyKv_3fpHRU-OGNyP3J-BXerYpoXqYK2sMHKc3fazZ45iJzd3jnS8QcUgm_OYsKFLUhx3zaYYpjd4tDJ5WgFqk6kuZjoNfH16QvfuEMs-mUmjbTixhz6uMbc-0CaY3io-xXzYwRfVJleh1kHvI0EpgR6zK_dHgwZYTqg3YSG-QhO0bfAr4LRKY5EUDkuo2s_FZGOw8rGAtRjcPwm-R8Ij323oeA1jD9ZohIhxMdh4UGwiV5BfwH3IObLE1cUSzs9Zt3ybAwjgdCkNN-Gd4orq1uFrdgToYXXd2oxjb2-giwhVzaTuGJUg_hPhd_oYYAPkURdiLui543HivQHZdQJZGCtiixk3MULAPOuuoIK2bOh4h7z032-WxDpxwEsQMId3o7wuEtbEcxlvRArt7l7ELtF0-2Hqdrx0MhI8_GAQ4MoJGqLx53M6tE1aP7uMNjVR9hsKnZiLG2WOBw6FPf4w3XOfLvdQh3-Lyz72Iejg",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://brunhild.challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/i/a6a6e1fadc64c07b/CkWA9TR8zgCNFa4z5xOKYK2SaL5FJm68hyaW14Y4nmpRkEUiTbJqLsdPHaojHfCG0nfPD4B5MpXPNjum_oOjkLyC9JoBNtSfF-at5BHrCE5Vcc7TDZ0TFRyj3XsXRKbFcQ",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/78ab6798-7960-45f9-8cd8-64dffebb26d5",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/ci/a6a6e1fadc64c07b/1797352749770/CqcI8gpK1MP2_ynHv9RTTXsCXbbzGsTcF1odamLGXPCL_k97rUQoYPgDwvi8BPA_FH1gojMjmwpVIUd56BwlsCFaLQCX0VOPFdCyNsB3FJ_FX6M0olZL8q0m4vQ8GxLsRxdib3DzZo97A08R2bhp7EifwtOdpk8ppVV49mUliqxLgUm5IZDCkSlCmepe6HhdR09OwtJdQHgHdrJny3xukHcW4WHT47vF2cHXIUANG0rdGrHeqAnbUvtqFDi3KIFwHDqt4AE-J053uu9LWCW6X8JtCnhN_Yfq3UkVXzTm5YFLUZQveM-g-LgZSG0593LXR2S7i_1CuXaWaVy9Md3CLp5JeJiCgzbwyfEuszhO1SbCstmuzX2U8trCHQfAg6DZP_qzInyLKMq0mn1roQwkavwOR7XvN-V9C_kZE2vrl-kInxtDSSd1uzwkLRyJc5HsBYbJQ3pN7O84B-UnnjF3fGFcHISIIzW7U6r1qZCe_kXLUB8RUygtVTyxwXweYg2tFknOHEjeYQJ9LSL6nbXRLxqs5kn0MoRzk7jxw0anYfYqFxtz_cwGgNoeeUAsAZxNDjK2uTnjfwke8bdLJg-MzzUy",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/78ab6798-7960-45f9-8cd8-64dffebb26d5",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/3503111990:1797348913:AOO6knNK4btZBsJXdtxfFzohEq4c0QMzNVvQkbnv0r8/a6a6e1fadc64c07b/CkWA9TR8zgCNFa4z5xOKYK2SaL5FJm68hyaW14Y4nmpRkEUiTbJqLsdPHaojHfCG0nfPD4B5MpXPNjum_oOjkLyC9JoBNtSfF-at5BHrCE5Vcc7TDZ0TFRyj3XsXRKbFcQ",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/1fd488d0-1c73-493f-b834-fb6daf717c13",
+      "type": "script"
+    },
+    {
+      "error": "TimeoutError: page.goto: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://ecommerce.hostinger.com/\", waiting until \"networkidle\"\u001b[22m\n"
+    }
+  ],
+  "https://payments.hostinger.com": [
+    {
+      "method": "GET",
+      "url": "https://payments.hostinger.com/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "https://payments.hostinger.com/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "https://payments.hostinger.com/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1?ray=a6a6e27088d2fbef",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://payments.hostinger.com/864fc200-6ae3-480e-af9d-a29110093bdc",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/turnstile/v0/b/9bc446e81c12/api.js?onload=_bbddd04a69d14328817d35e9&render=explicit",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://payments.hostinger.com/cdn-cgi/challenge-platform/h/b/fo/1761718624:1797348911:_o_VoSQV0IqRxLmVhbPq1gz5ZlV_3ZSdv7CT85WFBTE/a6a6e27088d2fbef/CpDKnBQmjqIQJbQzC1Mr9Wt7zlj4ovswcR8PBtySE6_aQ4py-BusmRbhnr3WE5bGnHBoX03oA1mDWHv-opx8xSit1kye-2GE_6u8EnFwVv1eHBgEPMyhYV92Z5gLJQXS",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://payments.hostinger.com/3bce2924-de86-4da4-88b3-1e17dce9ecff",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/turnstile/f/av0/rch/5lo33/0x4AAAAAAADnPIDROrmt1Wwj/light/fbE/new/normal?lang=auto",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/eea45bd4-c7fc-4f00-85d5-7649c72972b6",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/3503111990:1797348913:AOO6knNK4btZBsJXdtxfFzohEq4c0QMzNVvQkbnv0r8/a6a6e27418c52dfc/CojGzlmX57FrgRG5rQSkFiK4V1m0kbQb_vi0XvUqav672K2DC1zdnLTqr8KkGGqngitw1is7wxebDjO6fqKfWXowXVkmaS6LAktPQAfR9BVfQOk3tNxYJ6LANuHr7Xguzg",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/9497b397-515f-4d2a-b438-a65d28c83ae6",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/pat/a6a6e27418c52dfc/1797352768977/4a7efd3e29939517ca79de1b20213c144dd466786836e7e5ebcc46c182b9c055/CgGDgS-6QtTEdcz0EjfK1nsINQP0g3gIPIFs2eiI5LOmdrsaUYLfX5jC5Rp1v8OZuYXUavtMveeUd5iFiIS-z25E9lGREiUgJgJf4VvM2CKqXKwdINrH_-CAlLDUpdz2Ho7XMgNpYQDM1kM97l-lbUQuracrZCofkZTahtRku4FF63e5JMuOzJ_g5Z_VuqzYebHeJ_75GWQTQfPl5yjZ96ZycHb0E3_Xik5oWCsxcy33BMwdvus5nNNT2fX7OCFLe5YUYpq-uK9rWDHiCVPZziG7YBd2FC6F0_OLgLjx2-fBEZHVtloN8bSTgSihvna15-wHE35PEEgkNCaJFt1skbJeYs7FR14ub0TmDDEhnWJR7eJMMfVmu3C23H0z8-1QUsbZ17ff3ZlZZppGgYW1stsZKfA26puxYgGL6exeb2iZHJfsBkNuAdDbXeMzs28Uq1p5-XW7VK2phMqtoeydfWqViXp9pkFNJZehQRyb5gj2P8CFpPhj59hMxN2rsS4YRgdpsx6MgVoKr6ge8gm_-ac2ByqVNOc2sjMjKjCyKP2gVbbftDqqW7pAly7XQiHASbvyqY8OU6FHuIkga72sL8CSW_JZDqDCDNVPSbH9CFIbdewyqa_oGvE9sHDRdEdVwjwbp74eZtJ3UBNtQNIC",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://brunhild.challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/i/a6a6e27418c52dfc/CojGzlmX57FrgRG5rQSkFiK4V1m0kbQb_vi0XvUqav672K2DC1zdnLTqr8KkGGqngitw1is7wxebDjO6fqKfWXowXVkmaS6LAktPQAfR9BVfQOk3tNxYJ6LANuHr7Xguzg",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/ci/a6a6e27418c52dfc/1797352768981/Cj-mf7Wm-2Km5Wp884zSk9ayKkivEUukCInK4Hvgmbgwbiuq7kdoIcK5rdD4RKp285ynhYLaXGVw0PRLhicxxT4pJexWKeXaD-3Bp8YwflmE-eXafpUHroCeFjQZLZg4hBaUZoxiojGAnbPEUy3BSYOItG8Qx4w_fNz7DeEyVjF0Izdh2ubk0nPbuXrWTw9W5heXdHJ_0qFFGwDaS86pVh-nHbEMogmrmPPSOaAIzKrzZAWIC7Kk2u0_UVsBq-EG8GOe0whVuXgXFUUPnDE0fKBJBDZ_OVueEaEhLF0nQga5hNuqhyQU6yAWNkZh8Xl_Bs1BOYskQNBV4fZOwG86bRmSBwt13l33eWC86z-eECR2iijcdRDNioX_a77tBIRf09zabKM1ssYVycVSqxE5mbiV9akcnnOClRceCTrbWUGyjS12iZ4AM0nariQK3g-LEZ_sYfrUrMNt5GfgsFh5rgAscMoL_ZxsQ3pETJ9jzZwLkytU3Yq8OummNHTAzHdsMNi0xUjRsIEw0ZF-CgBJewzE9RdDMRgD_jzJsttP0_1orgckzLPDl2rvmMgPFnJwnGLNPG3cUnEs4pW2LHlYNA",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/9497b397-515f-4d2a-b438-a65d28c83ae6",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/9497b397-515f-4d2a-b438-a65d28c83ae6",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/3503111990:1797348913:AOO6knNK4btZBsJXdtxfFzohEq4c0QMzNVvQkbnv0r8/a6a6e27418c52dfc/CojGzlmX57FrgRG5rQSkFiK4V1m0kbQb_vi0XvUqav672K2DC1zdnLTqr8KkGGqngitw1is7wxebDjO6fqKfWXowXVkmaS6LAktPQAfR9BVfQOk3tNxYJ6LANuHr7Xguzg",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/adf69538-f44a-488a-a03a-af17818e5b0f",
+      "type": "script"
+    },
+    {
+      "error": "TimeoutError: page.goto: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://payments.hostinger.com/\", waiting until \"networkidle\"\u001b[22m\n"
+    }
+  ],
+  "https://ai-builder.hostinger.com": [
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/assets/index-GLYLfk91.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/turnstile/v0/b/9bc446e81c12/api.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a6e2ecfa9555e9",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/cdn-cgi/challenge-platform/h/b/scripts/jsd/9bc446e81c12/main.js?ray=a6a6e2ecfa9555e9",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://ai-builder.hostinger.com/cdn-cgi/challenge-platform/h/b/jsd/oneshot/9bc446e81c12/0.37194578583944815:1797348918:QO6vdU9tMUYyL88EApyyyibX3aE9pAqGEfwQwRT1qfw/a6a6e2ecfa9555e9",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/assets/WelcomeView-C0k8-QA9.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/assets/useLinkPrefillPrompt-B9Y7ghqA.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/audio/chat-completion-sound.mp3",
+      "type": "media"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/audio/publish-completion-sound.mp3",
+      "type": "media"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/audio/voice-mode.mp3",
+      "type": "media"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.googletagmanager.com/gtm.js?id=GTM-KL4FQVG",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/api/horizons-backend/users/me",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/api/auth/api/external/v1/profile",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/api/integrations/api/direct/v2/referral-rock/member",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/api/integrations/api/direct/v2/referral-rock/campaigns",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/api/rest-hosting/v2/orders/list-with-limits",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/api/wh-api/api/v1/orders?ownership=owned",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/api/billing/api/v1/order?statuses[]=completed",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/api/resources/api/v2/resources",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://ai-builder.hostinger.com/api/global-user-store/api/v1/store",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.googletagmanager.com/gtag/js?id=G-73N1QWLEMH&cx=c&gtm=4e6ce0h2",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://ai-builder.hostinger.com/api/auth/api/external/v1/auth/refresh",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://auth.hostinger.com/login?redirectUrl=https%3A%2F%2Fai-builder.hostinger.com%2F",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "https://auth.hostinger.com/login?redirectUrl=https%3A%2F%2Fai-builder.hostinger.com%2F",
+      "type": "document"
+    },
+    {
+      "method": "POST",
+      "url": "https://pagead2.googlesyndication.com/ccm/collect?rcb=2&frm=0&apvc=1&tid=AW-858978838&en=page_view&dl=https%3A%2F%2Fai-builder.hostinger.com%2F&scrsrc=www.googletagmanager.com&rnd=1235201296.1797352790&navt=n&npa=1&ep.user_agent_fe=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F158.0.8127.88%20Safari%2F537.36&evnid=kydinibbw291797352789673&ep.iso_timestamp=2026-12-15T16%3A39%3A49.674Z&_tu=RA&gtm=45je6ce0h2v871252345za20ozb77887523zd77887523xecxf1&gcs=G100&gcd=13q3q3q3q5l1&dma_cps=-&dma=0&tag_exp=115616986~115938465~115938468~119404696~120213116~120385423~121049589~124706729~124706737&tft=1797352790110&tfd=2260&tids=AW-858978838~AW-17394968077&fmt=8",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://auth.hostinger.com/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1?ray=a6a6e2fa9d388205",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://auth.hostinger.com/4e6b47aa-0ae2-4a9d-8c5c-036a73a07bef",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/turnstile/v0/b/9bc446e81c12/api.js?onload=_448dac48030e575f7b719117&render=explicit",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://auth.hostinger.com/cdn-cgi/challenge-platform/h/b/fo/1761718624:1797348911:_o_VoSQV0IqRxLmVhbPq1gz5ZlV_3ZSdv7CT85WFBTE/a6a6e2fa9d388205/CjDwDwq7oHfEfkNZ7_IbAACoEA2xE2t5sGLJJp8Uc-7Vu9CUF7jM9gCyjrvfXKObhdlcb9OuvXtSyFXl0dV9Y5oX3U9Sp-4xPZQZstuqDT0i8xoDuVPjgrfwvaBY-9wW",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://auth.hostinger.com/2e31255a-72a2-4fd9-ac4f-30ef9a119283",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/turnstile/f/av0/rch/0rgb4/0x4AAAAAAAAjq6WYeRDKmebM/light/fbE/new/normal?lang=auto",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/83d93e27-f385-4e46-b3ac-8e75d6ab80c9",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/3503111990:1797348913:AOO6knNK4btZBsJXdtxfFzohEq4c0QMzNVvQkbnv0r8/a6a6e2fe4e63e8aa/Cnc6VZuZrHUKEm4McQaI3ITlOQfMhFHfimwPjBHkjUIVjywjZ1LvjBYvIJ2ifzV5naxKwv_2AVdcTu4UHkTVnEiSD1cNBrP3rHeA3AwYymTr3s7gRuDZ9-xOq_3gOZ5AcA",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/002257a7-7ac2-412c-90ab-92d85cf9a278",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://brunhild.challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/i/a6a6e2fe4e63e8aa/Cnc6VZuZrHUKEm4McQaI3ITlOQfMhFHfimwPjBHkjUIVjywjZ1LvjBYvIJ2ifzV5naxKwv_2AVdcTu4UHkTVnEiSD1cNBrP3rHeA3AwYymTr3s7gRuDZ9-xOq_3gOZ5AcA",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/pat/a6a6e2fe4e63e8aa/1797352791071/653867776e479aa818e0b087343fa47252804a0c184e689404e3c6a52e12caf2/CjowyLWNYQ3vp1XnVmXAduzTPTuZeyUEilIWDxuio0Ap1dwjwMjsLr7m6S_8wi-rVfEJfbwjWX9LRiHkYtq1Avx8VilVZfXwdTCDTkm_65yM7ilUdTxNM2yEKva9PyWWaH09_GldFgb610ojbHZrjYfKmpfqnaKQFgaX32TfT9RuwLpN3_VT7Tr5JrLL6fCEGhefFUd5FBThpcuxaJaSqWDRzzYO5RPnF22s7owt8uclU5jY56vS7CwEqzPAGXwA9ckKiAYLRXzxzwI1vayDqXn9yDuAiS4ad1_Py-oImaQ_bayWZW_s_OyfFP8WX0qSK2F_lzOpXAmiROQmGqEiAXjGtmf-rVmDBjPoQ-BuJKNtijFQ6Ynlj1oeQCb2ZfqwBvmI27OdBcQLpyLad4Egrt6x7sYI2jBliuSsKKlGGzEEm-pvSKF06tYfcMlTJgUezIktpYOprnQMV070ff8gprwK4S4dXUZGIsJOaj1li-FmXNK1LFAVjVdNCQ83laSWrLrG5dERy7DeWFg4eZSkqh5q9_QwCN7cJOmwrUD-4r9y-1mYPKcZgUVtYi1rvxgJDt4Huao8k4OkrSRz61pLUtmF21aL1Lptx9pnByp4_kTL_9lPj6tbjpbHjFS62P3LBtmqOKW8_hBDcwgIX3Er",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/002257a7-7ac2-412c-90ab-92d85cf9a278",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/002257a7-7ac2-412c-90ab-92d85cf9a278",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/ci/a6a6e2fe4e63e8aa/1797352791077/Cv34bWX7hqXr8LTd4aWs0ub3WB4ZKd87TojB1cba5ADQ8IN2V2uYsuYvkYB0seVHNRQa_KE8QLrl5yIj3k31AKFEEymN6j5uwogClxg4cPNT4gY2_DJ8z8S9l78nAdlDlvnH3WKpjdrqi5X18ouYYguWB6ohthHk57bi0yPlA7ai0Uo7TUXeQCBshPAf4iOYq3LKtt6ehNDfBqZ14SSipDxfKwNhapoWVy4L4YUZB5zAPUEhYJhuyoyRpaqrge4I5fAQwU83p01sbj95qJe_8VbvVEqKmlcZRBI2kqzbO91YBhg_ESsqAooaWozUNbkVbWbconJynloSuVCDgKANykNADc2aifvMx2rkydfe21wtiCFfqhma75M-DTIr_FVVzluqSoHCbUdfEgB2nRqq_OrJuftZbbZ07gx966XM1lz2YVNuonQh-mM4Vuepu7jC7avf1pyRP-yQJhDqG5qEfOujp9BRpFXUksT-q396bNXlb06Rqpmt9O2RyHPmrvyRVArdkN-tb45NCEYq9cLPpCoGLXGeeuu2nA3c_lyQb8-N29VzCjbT1UyVmuJiqahk48Um_GaGr5zB8vTUyTc",
+      "type": "image"
+    },
+    {
+      "method": "POST",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/3503111990:1797348913:AOO6knNK4btZBsJXdtxfFzohEq4c0QMzNVvQkbnv0r8/a6a6e2fe4e63e8aa/Cnc6VZuZrHUKEm4McQaI3ITlOQfMhFHfimwPjBHkjUIVjywjZ1LvjBYvIJ2ifzV5naxKwv_2AVdcTu4UHkTVnEiSD1cNBrP3rHeA3AwYymTr3s7gRuDZ9-xOq_3gOZ5AcA",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/538a729c-fa88-4bc9-a59e-8371b339c1ec",
+      "type": "script"
+    },
+    {
+      "error": "TimeoutError: page.goto: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://ai-builder.hostinger.com/\", waiting until \"networkidle\"\u001b[22m\n"
+    }
+  ],
+  "https://www.hostinger.com": [
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.googletagmanager.com/gtm.js?id=GTM-KL4FQVG",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/284f61df-b157-432b-5a61-8cdc894db700/public",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/gtag.v5.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/turnstile/v0/api.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://cdn.amplitude.com/script/82eb9b6dc70a29221070ce868d61e7d4.experiment.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://static.cloudflareinsights.com/beacon.min.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CFZumSDS.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/1620a611-f8db-4e31-36c1-2cdad60ef300/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/05631be6-c62a-4f06-bba6-ad66117edc00/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/9d199448-5b4c-49b2-df00-228560a58300/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?version=4.8.0&features=Object.hasOwn%2CArray.prototype.at",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://customer-l1i0l3fn06n7hp6n.cloudflarestream.com/bcf790878d6418ee3453906750e16cd9/downloads/default.mp4",
+      "type": "media"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/974f13b4-6b8c-4dd8-4129-3390b13f7700/w=2560,sharpen=0",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/b9c2374a-4640-412e-4361-10da212af800/sharpen=0",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/0e6430af-411b-4e81-a9f0-9be5aaaabf00/w=2560,sharpen=0",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/a0131c1a-d041-4115-29bf-973c9152d400/sharpen=0",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/a5f0eb13-fb7e-427b-f26b-9e6663f47000/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/15d2197a-8fc9-4307-489a-a01531bb6d00/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/8c7d310a-155c-4628-9a04-4359f6834d00/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/057e4a5c-4e10-4d02-c4f1-a98a2907b000/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/e932bbbb-92b5-402d-eca9-7cce15b27800/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/e339d707-2f44-4eeb-3cc5-1b71918e7700/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://customer-l1i0l3fn06n7hp6n.cloudflarestream.com/bcf790878d6418ee3453906750e16cd9/dl/default.mp4?p=eyJ0eXBlIjoiZG93bmxvYWRzIiwidmlkZW9JRCI6ImJjZjc5MDg3OGQ2NDE4ZWUzNDUzOTA2NzUwZTE2Y2Q5Iiwib3duZXJJRCI6NDk2NTc1NCwiY3JlYXRvcklEIjoiIiwiZG93bmxvYWRUeXBlIjoiZGVmYXVsdCIsInN0b3JhZ2VQcm92aWRlciI6NCwiZHVyYXRpb25TZWNzIjo4LCJyZXNvbHV0aW9uIjoiNzIwIiwidG90YWxCeXRlU2l6ZSI6NjAwNzUwfQ&s=ccOUw5lkfMK8wozDvW3DqsKwA8KoFybCpwMLwoLDrxIYBCvDr2slw5DDrsOHw5nDiA",
+      "type": "media"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/turnstile/v0/b/9bc446e81c12/api.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/COiEfhsA.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/OXDhMGeg.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BbXv3uP_.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/nAtbZIrT.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CWeqzrA1.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/D9VB5E4P.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/qqPtvKVS.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BaRPPtdR.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/sU98nOAV.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DZ75Asv4.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BwtCuC0V.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CWWo8ilS.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/bSDM2yF_.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/PbxBkCAy.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CRzLMJPS.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/ChCcuiLM.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BR-_2VHb.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DMmibNXv.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/9WtzfqCZ.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/FusAEAxo.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/C3cmUuWF.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Lj_7VMo4.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/YhcdCGa0.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/6WArxSL1.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Cd2GY3By.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/iQiq6pCP.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CZCLbCT4.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/D5ZmYGMs.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DOLDn_5U.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Dv0yI0Ws.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Bx3Yuov1.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DNcER2SL.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Ca-lcOFS.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/uGXnD2kL.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Cs-fzdiu.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Dee0qTNg.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DfT52ADA.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/UmLh7MSM.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/D52492v_.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DTmp45Ki.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DJrvnlpA.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/FrASEK2h.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/8gIQSnR9.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CsqyhumG.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/2JeGFrMt.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CZy3Blz2.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/GjQnHiqv.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/aJwzjbgh.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/mx4IdTAc.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/hE4X6tDZ.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BrHj1HXB.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DGduTu2M.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/ULvzXtDk.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DQzk_rfr.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/bWN5LmiS.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Bx-y6Xxc.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/GsYMjnlL.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Bk1JvBh_.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DoRfhlCK.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BpuRPCnp.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/nJDmaiGm.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DMRgDavm.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CqKxTlUC.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/COVqd5do.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/plqTiTrr.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CeUdC8xz.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/ideguZw3.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BQ16V_L8.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/D8cG57M7.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/9dXxASwl.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/57QfK62z.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CCA1eqSo.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/HWZ4pAnJ.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/C9J4wRkK.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CNPSdjO7.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Dg_Bxw1Q.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DKY8Q52W.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/yr_lBZCr.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Cv_K3ekM.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BoJLKUz8.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/D9udjxDm.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/B5D5pj0V.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CRPRAPJp.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/as-Y04x4.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/9Yowl2hk.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/0oxIgnoL.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BhC1EHQ4.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BgP29UHn.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Cs0rMjWp.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Dchpi5DI.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CU3xIzKo.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BMqsw-ap.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/6wiKnw9K.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/78bKnZtJ.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Cq5411Ds.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CzRMlbVR.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BSjXd90R.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Y8pxZKFC.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CckD6rUA.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BfgOERUP.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/B-pXUeQ6.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DaJv9IP9.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/ByWTmIfr.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DpyKTBMp.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Bx-_rP76.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BpzCJz9n.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BNshkSQw.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a6e369eddcdab8",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://cloudflareinsights.com/cdn-cgi/rum",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/challenge-platform/h/b/scripts/jsd/9bc446e81c12/main.js?ray=a6a6e369eddcdab8",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/B8GXoJYm.js",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://www.hostinger.com/cdn-cgi/challenge-platform/h/b/jsd/oneshot/9bc446e81c12/0.37194578583944815:1797348918:QO6vdU9tMUYyL88EApyyyibX3aE9pAqGEfwQwRT1qfw/a6a6e369eddcdab8",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_i18n/b3a19af6/us/messages.json",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://sr-client-cfg.amplitude.com/config/82eb9b6dc70a29221070ce868d61e7d4?config_group=browser",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DhH6bon_.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DPck2CIN.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/De2GlQWf.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BYS8OHt8.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CSmTdeMV.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DRQEZNVy.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/B_9M3EcK.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DsBdImnJ.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CWBFUkPb.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DmlRFJ8A.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/C5-NX_h3.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/HzX3aoe5.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DQq4jmZf.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BMCfGQFX.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://sr-client-cfg.amplitude.com/config/82eb9b6dc70a29221070ce868d61e7d4?config_group=browser",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "url": "https://frontend-event-api.hostingerapp.com/2/httpapi",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BMwpV7W4.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Eczki6lO.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/ChhxQPRk.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BavDyvYE.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Y5iw-4OT.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/C5NG1XQC.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Ds1gh-BC.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/YTYREReJ.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/D_3rZjxz.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/1620a611-f8db-4e31-36c1-2cdad60ef300/w=1280,sharpen=1",
+      "type": "other"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/05631be6-c62a-4f06-bba6-ad66117edc00/w=1280,sharpen=1",
+      "type": "other"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/9d199448-5b4c-49b2-df00-228560a58300/w=1280,sharpen=1",
+      "type": "other"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/a5f0eb13-fb7e-427b-f26b-9e6663f47000/w=1280,sharpen=1",
+      "type": "other"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/8c7d310a-155c-4628-9a04-4359f6834d00/w=1280,sharpen=1",
+      "type": "other"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/057e4a5c-4e10-4d02-c4f1-a98a2907b000/w=1280,sharpen=1",
+      "type": "other"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/e932bbbb-92b5-402d-eca9-7cce15b27800/w=1280,sharpen=1",
+      "type": "other"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/e339d707-2f44-4eeb-3cc5-1b71918e7700/w=1280,sharpen=1",
+      "type": "other"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/Dd_F9PaH.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/DDWtfE0N.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BnUbHuIC.js",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://frontend-event-api.hostingerapp.com/2/httpapi",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/BQo3Hv9S.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/CxOaRt2U.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/fc26c161-2638-446a-b289-903649f2c800/sharpen=0",
+      "type": "image"
+    },
+    {
+      "method": "POST",
+      "url": "https://www.hostinger.com/api-proxy/api/auth/state",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "url": "https://www.hostinger.com/api-proxy/api/products/get-by-slugs",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/d5b4724e-7d8c-426a-007a-fda91ed10300/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/e97ac341-2614-4ec9-64fe-da4fe5fe7c00/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/136ecd06-85da-4f65-3bdc-4eb9ba5a1b00/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/ae84a2f1-a007-4a07-b273-f1aa047c1100/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/b6adbd89-5d98-4d91-02bf-5d0034fdb500/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/8cb85498-32db-4a64-205b-2268e8901900/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/8bfbdbfe-12c0-4814-f8d4-0bd80a085a00/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/da72aa02-6062-4715-98b7-b9b7d637ae00/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/9cea027c-be4a-494a-67a4-51a267197400/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/7158478b-6182-4464-6e50-b6e441c05a00/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/2cd7ac91-0505-4b6b-ebf9-c57ba29b2100/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/207524e8-79f3-45d7-9e68-ec2ed32b6d00/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/6fb2716b-cc5e-46da-5f1a-1485eac25600/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/49d658bc-ca72-415f-4a7e-d4a3a6055300/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/b72a9df9-3032-49c6-ece7-2708cb143400/w=48,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "POST",
+      "url": "https://frontend-event-api.hostingerapp.com/2/httpapi",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://widget.trustpilot.com/trustboxes/5419b6ffb0d04a076446a9af/index.html?templateId=5419b6ffb0d04a076446a9af&businessunitId=580cbf960000ff0005966f44",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.googletagmanager.com/gtag/js?id=G-73N1QWLEMH&cx=c&gtm=4e6cb1",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://cdn.amplitude.com/libs/analytics-browser-gtm-wrapper-2.45.8.min.js.br",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://static.hotjar.com/c/hotjar-1037863.js?sv=7",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://widget.trustpilot.com/trustboxes/5419b6ffb0d04a076446a9af/main.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/3fc114d2-0a8c-4dc0-ddc7-f83749a96d00/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/23b03a1a-fca0-45b4-7e1e-32734d6e4600/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/6259433b-a36d-4590-557d-a5693c6ba600/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.googletagmanager.com/gtag/js?id=AW-779066021&cx=c&gtm=4e6cb1",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://bat.bing.com/bat.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.redditstatic.com/ads/pixel.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://bzrcdn.openai.com/sdk/oaiq.min.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://s.pinimg.com/ct/core.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=CJ67GBJC77U5K7SP5G20&lib=ttq",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://rum.hostinger.com/rum.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://d34r8q7sht0t9k.cloudfront.net/tag.js",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://www.hostinger.com/metrics/g/collect?v=2&tid=G-73N1QWLEMH&gtm=45je6cb1v871252345z877887523za20gzb77887523zd77887523xf1&_p=1797352810168&_gaz=1&gcs=G111&gcd=13t3t3t3t5l1&npa=0&dma=0&ecid=173840265&_eu=EAAAAGAC&_fplc=0&cid=853063875.1797352812&ec_mode=a&frm=0&ir=1&pscdl=noapi&rcb=4&sr=1280x720&uaa=x86&uab=64&uafvl=Chromium%3B158.0.8127.88%7CNot.A%252FBrand%3B24.0.0.0%7CHeadlessChrome%3B158.0.8127.88&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=en-us&gaf=2&_s=1&tag_exp=115938466~115938468~118131809~119404696~120213116~120385422~121049589~123322201~124706729~124706737&dl=https%3A%2F%2Fwww.hostinger.com%2F&dr=&dp=%2F&sid=1797352811&sct=1&seg=0&dt=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&_tu=RA&en=page_view&_fv=1&_nsi=1&_ss=1&ep.conversion_linker=true&ep.device_id=2ba5cc07-d578-487d-8aab-b5052841040b&ep.persistence_hash=d29ae888b7087a5a0883f6b180a25a4f4c11a675fab1a5b506bcf1085394f017&ep.user_agent_fe=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F158.0.8127.88%20Safari%2F537.36&evnid=f9pcoloho6b1797352811435&ep.iso_timestamp=2026-12-15T16%3A40%3A11.457Z&ep.consent=statistics%2Cadvertising&ep.brand=www.hostinger.com&ep.user_agent=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F158.0.8127.88%20Safari%2F537.36&tfd=3800",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "url": "https://stats.g.doubleclick.net/g/collect?v=2&tid=G-73N1QWLEMH&cid=853063875.1797352812&gtm=45je6cb1v871252345z877887523za20gzb77887523zd77887523xf1&rcb=4&aip=1&dma=0&gcs=G111&gcd=13t3t3t3t5l1&npa=0&frm=0&tag_exp=115938466~115938468~118131809~119404696~120213116~120385422~121049589~123322201~124706729~124706737",
+      "type": "ping"
+    },
+    {
+      "method": "GET",
+      "url": "https://googleads.g.doubleclick.net/pagead/viewthroughconversion/858978838/?random=1797352811727&cv=11&fst=1797352811727&bg=ffffff&guid=ON&async=1&gtm=45je6cb1v871252345z877887523za20gzb77887523zd77887523xeaxf1&gcd=13t3t3t3t5l1&dma=0&tag_exp=115938466~115938468~118131809~119404696~120213116~120385422~121049589~123322201~124706729~124706737&u_w=1280&u_h=720&url=https%3A%2F%2Fwww.hostinger.com%2F&rcb=4&frm=0&tiba=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&evnid=f9pcoloho6b1797352811435&hn=www.googleadservices.com&rdp=1&npa=0&pscdl=noapi&auid=2104321580.1797352812&uaa=x86&uab=64&uafvl=Chromium%3B158.0.8127.88%7CNot.A%252FBrand%3B24.0.0.0%7CHeadlessChrome%3B158.0.8127.88&uamb=0&uam=&uap=Linux&uapv=&uaw=0&_tu=TAI&ept=9&rfmt=3&fmt=4",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://www.google.com/rmkt/collect/858978838/?random=1797352811727&cv=11&fst=1797352811727&fmt=8&bg=ffffff&guid=ON&async=1&gtm=45je6cb1v871252345z877887523za20gzb77887523zd77887523xeaxf1&gcd=13t3t3t3t5l1&dma=0&tag_exp=115938466~115938468~118131809~119404696~120213116~120385422~121049589~123322201~124706729~124706737&u_w=1280&u_h=720&url=https%3A%2F%2Fwww.hostinger.com%2F&rcb=4&frm=0&tiba=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&evnid=f9pcoloho6b1797352811435&hn=www.googleadservices.com&rdp=1&npa=0&pscdl=noapi&auid=2104321580.1797352812&uaa=x86&uab=64&uafvl=Chromium%3B158.0.8127.88%7CNot.A%252FBrand%3B24.0.0.0%7CHeadlessChrome%3B158.0.8127.88&uamb=0&uam=&uap=Linux&uapv=&uaw=0&_tu=TAI&ept=68&gcp=5",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "url": "https://www.google.com/ccm/collect?rcb=4&frm=0&apvc=1&auid=2104321580.1797352812&dt=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&tid=AW-858978838&en=page_view&dl=https%3A%2F%2Fwww.hostinger.com%2F&scrsrc=www.googletagmanager.com&rnd=160408130.1797352812&navt=n&npa=0&ep.device_id=2ba5cc07-d578-487d-8aab-b5052841040b&ep.persistence_hash=d29ae888b7087a5a0883f6b180a25a4f4c11a675fab1a5b506bcf1085394f017&ep.user_agent_fe=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F158.0.8127.88%20Safari%2F537.36&evnid=f9pcoloho6b1797352811435&ep.iso_timestamp=2026-12-15T16%3A40%3A11.435Z&ep.consent=statistics%2Cadvertising&sdl=W3sibiI6IldlYiBob3N0aW5nIiwiYiI6Ikhvc3RpbmdlciIsIm8iOlt7InAiOjIuOTksImN1IjoiVVNEIiwiYSI6MX0seyJwIjozLjk5LCJjdSI6IlVTRCIsImEiOjF9LHsicCI6Ny45OSwiY3UiOiJVU0QiLCJhIjoxfV19XQ&_tu=RA&gtm=45je6cb1v871252345za20ozb77887523zd77887523xecxf1&gcs=G111&gcd=13t3t3t3t5l1&dma=0&tag_exp=115938466~115938468~118131809~119404696~120213116~120385422~121049589~123322201~124706729~124706737&tft=1797352811734&tfd=3817&tids=AW-858978838~AW-17394968077&fmt=8",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "url": "https://ad.doubleclick.net/ccm/s/collect?auid=2104321580.1797352812&gtm=45je6cb1v871252345za20ozb77887523zd77887523xecxf1&fmt=8",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "url": "https://www.google.com/ccm/collect?rcb=4&frm=0&apvc=0&ae=g&auid=2104321580.1797352812&dt=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&tid=AW-858978838&dl=https%3A%2F%2Fwww.hostinger.com%2F&scrsrc=www.googletagmanager.com&rnd=160408130.1797352812&navt=n&npa=0&_tu=TAI&gtm=45je6cb1v871252345z877887523za20gzb77887523zd77887523xeaxf1&gcs=G111&gcd=13t3t3t3t5l1&dma=0&tag_exp=115938466~115938468~118131809~119404696~120213116~120385422~121049589~123322201~124706729~124706737&tft=1797352811735&tfd=3818&tids=AW-858978838&fmt=8",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://connect.facebook.net/en_US/fbevents.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/metrics/g/collect?v=2&tid=G-73N1QWLEMH&gtm=45je6cb1v871252345z877887523za20gzb77887523zd77887523xf1&_p=1797352810168&gcs=G111&gcd=13t3t3t3t5l1&npa=0&dma=0&ecid=173840265&_eu=EAAAAGQ&_fplc=0&cid=853063875.1797352812&frm=0&ir=1&pscdl=noapi&rcb=4&sr=1280x720&uaa=x86&uab=64&uafvl=Chromium%3B158.0.8127.88%7CNot.A%252FBrand%3B24.0.0.0%7CHeadlessChrome%3B158.0.8127.88&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=en-us&ur=&sst.rnd=160408130.1797352812&sst.gch=0&sst.tft=1797352810168&sst.lpc=28413605&sst.navt=n&sst.ude=1&sst.sw_exp=1&gaf=2&_s=2&tag_exp=115938466~115938468~118131809~119404696~120213116~120385422~121049589~123322201~124706729~124706737&sid=1797352811&sct=1&seg=0&dl=https%3A%2F%2Fwww.hostinger.com%2F&dt=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&_tu=RA&en=capi&gap.sstd=1&ep.conversion_linker=true&ep.device_id=2ba5cc07-d578-487d-8aab-b5052841040b&ep.persistence_hash=d29ae888b7087a5a0883f6b180a25a4f4c11a675fab1a5b506bcf1085394f017&ep.user_agent_fe=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F158.0.8127.88%20Safari%2F537.36&evnid=1797353709371_179735316170651&ep.iso_timestamp=2026-12-15T16%3A40%3A11.435Z&ep.consent=statistics%2Cadvertising&ep.fb_event_name=PageView&_et=43&tfd=3856&richsstsse",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/metrics/_/service_worker/6c10/sw_iframe.html?origin=https%3A%2F%2Fwww.hostinger.com&1p=1&path=%2Fmetrics",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "https://pixel-config.reddit.com/pixels/a2_fruhal47zqai/config",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "url": "https://alb.reddit.com/rp?id=a2_fruhal47zqai&event=PageVisit",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://cdn.amplitude.com/libs/analytics-browser-gtm-2.45.8-min.js.gz",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://static.hotjar.com/uxa/056aee425951c.js",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://frontend-event-api.hostingerapp.com/2/httpapi",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://bzrcdn.openai.com/pixel-config/v1/Vyfa1F4JyfjMUcXqfV1ZvD.json",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://connect.facebook.net/signals/config/233182517365050?v=2.9.447&r=stable&domain=www.hostinger.com&hme=d6c5a4e4680060267c61deaa4a2a9b115029cdb5fe4e639a58139dbb8d8fe0ff&ex_mb=________________________________4AAAgAAAOQAAGAIAAHAAAAAAAAeAAoAAQSA",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://bat.bing.com/p/action/25052732.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.googletagmanager.com/gtag/destination?id=AW-743689991&cx=c&gtm=4e6cb1",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://googleads.g.doubleclick.net/pagead/viewthroughconversion/779066021/?random=1797352812005&cv=11&fst=1797352812005&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45be6cb1v9136194967za20ozb77887523zd77887523xecxf1&gcd=13t3t3t3t5l1&dma=0&tag_exp=115938466~115938468~118131809~120213116~120385423~123322201~124706729~124706737&u_w=1280&u_h=720&url=https%3A%2F%2Fwww.hostinger.com%2F&rcb=19&frm=0&tiba=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=2104321580.1797352812&uaa=x86&uab=64&uafvl=Chromium%3B158.0.8127.88%7CNot.A%252FBrand%3B24.0.0.0%7CHeadlessChrome%3B158.0.8127.88&uamb=0&uam=&uap=Linux&uapv=&uaw=0&data=event%3Dgtag.config&ept=9&rfmt=3&fmt=4",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://www.google.com/rmkt/collect/779066021/?random=1797352812005&cv=11&fst=1797352812005&fmt=8&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45be6cb1v9136194967za20ozb77887523zd77887523xecxf1&gcd=13t3t3t3t5l1&dma=0&tag_exp=115938466~115938468~118131809~120213116~120385423~123322201~124706729~124706737&u_w=1280&u_h=720&url=https%3A%2F%2Fwww.hostinger.com%2F&rcb=19&frm=0&tiba=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=2104321580.1797352812&uaa=x86&uab=64&uafvl=Chromium%3B158.0.8127.88%7CNot.A%252FBrand%3B24.0.0.0%7CHeadlessChrome%3B158.0.8127.88&uamb=0&uam=&uap=Linux&uapv=&uaw=0&data=event%3Dgtag.config&ept=68&gcp=5",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "url": "https://www.google.com/ccm/collect?rcb=19&frm=0&apvc=0&auid=2104321580.1797352812&dt=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&tid=AW-779066021&en=page_view&dl=https%3A%2F%2Fwww.hostinger.com%2F&scrsrc=www.googletagmanager.com&rnd=160408130.1797352812&navt=n&npa=0&sdl=W3sibiI6IldlYiBob3N0aW5nIiwiYiI6Ikhvc3RpbmdlciIsIm8iOlt7InAiOjIuOTksImN1IjoiVVNEIiwiYSI6MX0seyJwIjozLjk5LCJjdSI6IlVTRCIsImEiOjF9LHsicCI6Ny45OSwiY3UiOiJVU0QiLCJhIjoxfV19XQ&gtm=45be6cb1v9136194967za20ozb77887523zd77887523xecxf1&gcs=G111&gcd=13t3t3t3t5l1&dma=0&tag_exp=115938466~115938468~118131809~120213116~120385423~123322201~124706729~124706737&tft=1797352812047&tfd=4130&tids=AW-779066021&fmt=8",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://analytics.tiktok.com/i18n/pixel/static/main.MWNmOTJiZGY5MQ.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://s.pinimg.com/ct/lib/main.5a387687.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://widget.trustpilot.com/trustbox-data/5419b6ffb0d04a076446a9af?businessUnitId=580cbf960000ff0005966f44&locale=en-US",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://widget.trustpilot.com/trustbox-data/5419b6ffb0d04a076446a9af?businessUnitId=580cbf960000ff0005966f44&locale=en-US",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://widget.trustpilot.com/trustbox-data/5419b6ffb0d04a076446a9af?businessUnitId=580cbf960000ff0005966f44&locale=en-US",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://widget.trustpilot.com/trustbox-data/5419b6ffb0d04a076446a9af?businessUnitId=580cbf960000ff0005966f44&locale=en-US",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://widget.trustpilot.com/stats/TrustboxImpression?v-4041a4be=&locale=en-US&styleHeight=24px&styleWidth=100%25&theme=dark&stars=4%2C5&reviewLanguages=en&url=https%3A%2F%2Fwww.hostinger.com%2F&referrer=&userAgent=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F158.0.8127.88%20Safari%2F537.36&language=en-US&platform=Linux%20x86_64&nosettings=1&businessUnitId=580cbf960000ff0005966f44&widgetId=5419b6ffb0d04a076446a9af",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://static.hotjar.com/releases/15.289.0/es2019/1300354-29834c4c.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://ipv4.pdscrb.com/",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://sr-client-cfg.eu.amplitude.com/config/7b36054124d41e08680f3f614d72f02a?config_group=browser",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://bat.bing.com/p/insights/t/25052732",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://bat.bing.com/action/0?ti=25052732&tm=gtm002&Ver=2&mid=f776d55b-eed2-498a-9afd-e8ac5b3dce8a&bo=1&sid=3285e180f8a611f1a3b16bb228f3b047&vid=32860b00f8a611f1ab6773e9f5be333d&vids=1&msclkid=N&clxid=N&pi=0&lg=en-US&sw=1280&sh=720&sc=24&nwd=1&tl=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&p=https%3A%2F%2Fwww.hostinger.com%2F&r=&lt=1727&evt=pageLoad&sv=2&cdb=AQAS&rn=731768",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://googleads.g.doubleclick.net/pagead/viewthroughconversion/743689991/?random=1797352812190&cv=11&fst=1797352812190&bg=ffffff&guid=ON&async=1&gtm=45be6cb1v9136195093z877887523za20gzb77887523zd77887523xeaxf1&gcd=13t3t3t3t5l1&dma=0&tag_exp=115616986~115938466~115938468~118131809~120213116~120385422~123322201~124706729~124706737~124896445&u_w=1280&u_h=720&url=https%3A%2F%2Fwww.hostinger.com%2F&rcb=19&frm=0&tiba=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&hn=www.googleadservices.com&rdp=1&npa=0&pscdl=noapi&auid=2104321580.1797352812&uaa=x86&uab=64&uafvl=Chromium%3B158.0.8127.88%7CNot.A%252FBrand%3B24.0.0.0%7CHeadlessChrome%3B158.0.8127.88&uamb=0&uam=&uap=Linux&uapv=&uaw=0&_tu=CAI&ept=9&rfmt=3&fmt=4",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://www.google.com/rmkt/collect/743689991/?random=1797352812190&cv=11&fst=1797352812190&fmt=8&bg=ffffff&guid=ON&async=1&gtm=45be6cb1v9136195093z877887523za20gzb77887523zd77887523xeaxf1&gcd=13t3t3t3t5l1&dma=0&tag_exp=115616986~115938466~115938468~118131809~120213116~120385422~123322201~124706729~124706737~124896445&u_w=1280&u_h=720&url=https%3A%2F%2Fwww.hostinger.com%2F&rcb=19&frm=0&tiba=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&hn=www.googleadservices.com&rdp=1&npa=0&pscdl=noapi&auid=2104321580.1797352812&uaa=x86&uab=64&uafvl=Chromium%3B158.0.8127.88%7CNot.A%252FBrand%3B24.0.0.0%7CHeadlessChrome%3B158.0.8127.88&uamb=0&uam=&uap=Linux&uapv=&uaw=0&_tu=CAI&ept=68&gcp=5",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "url": "https://www.google.com/ccm/collect?rcb=19&frm=0&apvc=0&ae=g&auid=2104321580.1797352812&dt=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&tid=AW-743689991&dl=https%3A%2F%2Fwww.hostinger.com%2F&scrsrc=www.googletagmanager.com&rnd=160408130.1797352812&navt=n&npa=0&_tu=CAI&gtm=45be6cb1v9136195093z877887523za20gzb77887523zd77887523xeaxf1&gcs=G111&gcd=13t3t3t3t5l1&dma=0&tag_exp=115616986~115938466~115938468~118131809~120213116~120385422~123322201~124706729~124706737~124896445&tft=1797352812205&tfd=4289&tids=AW-743689991&fmt=8",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "url": "https://frontend-event-api.hostingerapp.com/2/httpapi",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://bat.bing.com/p/insights/s/0.8.78",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://ct.pinterest.com/user/?tid=2612723250591&pd=%7B%22np%22%3A%22gtm%22%2C%22gtm_version%22%3A%22legacy%22%7D&cb=1797352812264&dep=2%2CPAGE_LOAD",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://ct.pinterest.com/user/?event=pagevisit&ed=%7B%22np%22%3A%22gtm%22%2C%22gtm_version%22%3A%22legacy%22%2C%22event_id%22%3A%22pv_f9pcoloho6b1797352811435%22%7D&tid=2612723250591&cb=1797352812265&dep=5%2CEVENT_TAGS_ABSENT",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.google.com/pagead/1p-user-list/779066021/?random=1797352812005&cv=11&fst=1797350400000&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45be6cb1v9136194967za20ozb77887523zd77887523xecxf1&gcd=13t3t3t3t5l1&dma=0&tag_exp=115938466~115938468~118131809~120213116~120385423~123322201~124706729~124706737&u_w=1280&u_h=720&url=https%3A%2F%2Fwww.hostinger.com%2F&rcb=19&frm=0&tiba=Hostinger%3A%20AI-Powered%20Platform%20for%20Your%20Business%20Growth&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=2104321580.1797352812&uaa=x86&uab=64&uafvl=Chromium%3B158.0.8127.88%7CNot.A%252FBrand%3B24.0.0.0%7CHeadlessChrome%3B158.0.8127.88&uamb=0&uam=&uap=Linux&uapv=&uaw=0&data=event%3Dgtag.config&ept=9&rfmt=3&fmt=3&is_vtc=1&cid=CAQS-QEAogo4dSfB-xr-8EI8BVKQfXMMKHxykwaslIbovbem8mW4DR-gaP8J4cfSkODtjFud6Yn7Lrr4ojmUsIYq7x4pAUAGmOySvFOtf55978QogwlfWMwH5xYyL6e5zRiIOgDxJUZE0M4mpvK-BPzwhw39tEpG6_e3CH-Qqpo1Z8g8BKeBq1SYsofCdLVIky05H3EoJdz2a20nEpxsAGuSlvA1872R7eCrGPMzI_ATtCldi4AZShGJei3_fdeqGbUVpZ0yHpjqXo2QU6AfpCHZGVGuRc6hpsskfc_XbK8Ick8Lk3N2R7WcMOX94ajI_TSnovnRtXizfSBtSxM&random=911874035&rmt_tld=0&ipr=y",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://ct.pinterest.com/v3/?tid=2612723250591&pd=%7B%22np%22%3A%22gtm%22%2C%22gtm_version%22%3A%22legacy%22%7D&event=init&ad=%7B%22loc%22%3A%22https%3A%2F%2Fwww.hostinger.com%2F%22%2C%22ref%22%3A%22%22%2C%22if%22%3Afalse%2C%22sh%22%3A720%2C%22sw%22%3A1280%2C%22mh%22%3A%225a387687%22%2C%22is_eu%22%3Atrue%2C%22architecture%22%3A%22x86%22%2C%22bitness%22%3A%2264%22%2C%22brands%22%3A%5B%7B%22brand%22%3A%22Chromium%22%2C%22version%22%3A%22158%22%7D%2C%7B%22brand%22%3A%22Not.A%2FBrand%22%2C%22version%22%3A%2224%22%7D%2C%7B%22brand%22%3A%22HeadlessChrome%22%2C%22version%22%3A%22158%22%7D%5D%2C%22mobile%22%3Afalse%2C%22model%22%3A%22%22%2C%22platform%22%3A%22Linux%22%2C%22platformVersion%22%3A%22%22%2C%22uaFullVersion%22%3A%22158.0.8127.88%22%7D&cb=1797352812274",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://verifi.pdscrb.com/tag?action=view&user_id=a0b39afd-d523-4e87-af2f-652067990d58&advertiser=hostinger&referrer=_&session_referrer=_&session_landing_url=https%3A%2F%2Fwww.hostinger.com%2F&device_id=2ba5cc07-d578-487d-8aab-b5052841040b&first_visited_at=1797352812088&stid=&ipv4=160.79.106.132&ipv6=&url=https%3A%2F%2Fwww.hostinger.com%2F&event_url=https%3A%2F%2Fwww.hostinger.com%2F&source=js-tag+v1.2.6&cachebust=1797352812275&meta=%7B%22product_name%22%3A%22Web+hosting%22%2C%22product_brand%22%3A%22Hostinger%22%2C%22product_description%22%3A%22Hostinger+is+an+AI-powered+platform+to+build%2C+run%2C+and+grow+your+business+online%3A+AI+Builder%2C+web+hosting%2C+domains%2C+and+email+in+one+place.%22%7D",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://analytics.tiktok.com/i18n/pixel/static/identify_14b81ed9.js",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://analytics-ipv6.tiktokw.us/ipv6/enrich_ipv6",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "url": "https://analytics.tiktok.com/api/v2/pixel",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "url": "https://analytics.tiktok.com/api/v2/pixel",
+      "type": "ping"
+    },
+    {
+      "method": "GET",
+      "url": "https://content.hotjar.io/cs/tag/settings/056aee425951c.json?r=1997058",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://ct.pinterest.com/v3/?event=pagevisit&ed=%7B%22np%22%3A%22gtm%22%2C%22gtm_version%22%3A%22legacy%22%2C%22event_id%22%3A%22pv_f9pcoloho6b1797352811435%22%7D&tid=2612723250591&cb=1797352812353&dep=5%2CEVENT_TAGS_ABSENT&pd=%7B%22np%22%3A%22gtm%22%2C%22gtm_version%22%3A%22legacy%22%7D&ad=%7B%22loc%22%3A%22https%3A%2F%2Fwww.hostinger.com%2F%22%2C%22ref%22%3A%22%22%2C%22if%22%3Afalse%2C%22sh%22%3A720%2C%22sw%22%3A1280%2C%22mh%22%3A%225a387687%22%2C%22is_eu%22%3Afalse%2C%22is_restricted_region%22%3Afalse%2C%22architecture%22%3A%22x86%22%2C%22bitness%22%3A%2264%22%2C%22brands%22%3A%5B%7B%22brand%22%3A%22Chromium%22%2C%22version%22%3A%22158%22%7D%2C%7B%22brand%22%3A%22Not.A%2FBrand%22%2C%22version%22%3A%2224%22%7D%2C%7B%22brand%22%3A%22HeadlessChrome%22%2C%22version%22%3A%22158%22%7D%5D%2C%22mobile%22%3Afalse%2C%22model%22%3A%22%22%2C%22platform%22%3A%22Linux%22%2C%22platformVersion%22%3A%22%22%2C%22uaFullVersion%22%3A%22158.0.8127.88%22%7D",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://ct.pinterest.com/ct.html",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "https://a6.pinterest.com/pcv/v1/",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "url": "https://frontend-event-api.hostingerapp.com/2/httpapi",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://rum-data.hostinger.com/10.bin",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "url": "https://bat.bing.com/p/insights/c/q",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://rum-cam.hostinger.com/10.bin",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "url": "https://frontend-event-api.hostingerapp.com/2/httpapi",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "url": "https://bzr.openai.com/v1/sdk/events?pid=Vyfa1F4JyfjMUcXqfV1ZvD&st=oaiq-web&sv=0.1.105&t=1797352813189&ec=3",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/_nuxt/C10Bwl5f.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://rum-asc.hostinger.com/10.bin",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://accounts.google.com/gsi/client",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://accounts.google.com/gsi/style",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "url": "https://accounts.google.com/gsi/status?client_id=743766160104-j6l4neavvhvk4epnqslend3ed48gelhv.apps.googleusercontent.com&cas=SKzSTeJngsUUsu%2F9PgF3kK92R51vfn4Pvs61DJ39t48&bs=GeGiWFYlkbrfXSXb0I0yiqJreez7Qp74iV3K7jet9Vc",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "https://google.com/.well-known/web-identity",
+      "type": "other"
+    },
+    {
+      "method": "GET",
+      "url": "https://accounts.google.com/gsi/fedcm/config/passive.json",
+      "type": "other"
+    },
+    {
+      "method": "GET",
+      "url": "https://rum-san.hostinger.com/10.bin",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://accounts.google.com/gsi/fedcm/listaccounts",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "url": "https://rum.hostinger.com/hcdn-cgi/report",
+      "type": "ping"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/8d7a2895-25bc-427f-2f0d-8213a61dce00/sharpen=0",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/beb0d4ba-0e75-4bf1-bce3-2b2f8ecea400/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/f45178c0-1c47-42b8-01d9-a09498e9f400/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/fabb82d8-0157-4d20-c0c8-52f02ada8700/sharpen=0",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/225bbee6-be8a-45c0-d020-eec58d23a900/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/6cd8faaa-9cd4-47a8-5785-fe1b10a2ad00/sharpen=0",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/0fd981f9-e3e0-41fe-6e74-71187c394a00/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/6d1fd721-00fb-4e66-c88a-1bcc437b6f00/w=1280,sharpen=1",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.hostinger.com/cdn-cgi/imagedelivery/LqiWLm-3MGbYHtFuUbcBtA/fc26c161-2638-446a-b289-903649f2c800/sharpen=0",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "url": "https://frontend-event-api.hostingerapp.com/2/httpapi",
+      "type": "fetch"
+    }
+  ],
+  "https://hpanel.hostinger.com": [
+    {
+      "method": "GET",
+      "url": "https://hpanel.hostinger.com/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "https://hpanel.hostinger.com/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "https://hpanel.hostinger.com/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1?ray=a6a6e3a1981194ef",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://hpanel.hostinger.com/cea5afce-4949-489d-9266-c8c1cc724760",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/turnstile/v0/b/9bc446e81c12/api.js?onload=_40f2349ebd5c590db6497aa8&render=explicit",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://hpanel.hostinger.com/cdn-cgi/challenge-platform/h/b/fo/1761718624:1797348911:_o_VoSQV0IqRxLmVhbPq1gz5ZlV_3ZSdv7CT85WFBTE/a6a6e3a1981194ef/ClWEtxnChXNMdBVz4Iks8euhNF6jEjgs2g0zyTqK4k5qjxxPRfNdBMqDzBRidEu0qfunoRc7rJxFoHTLRiq7tW-htNzqaJWokxpOdqWmqHNvJ4mQDkAXexDh1vYJQhx0",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://hpanel.hostinger.com/81116a00-45ee-4656-b1ec-3a484d095cca",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/turnstile/f/av0/rch/cplc8/0x4AAAAAAADnPIDROrmt1Wwj/light/fbE/new/normal?lang=auto",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/31f98640-29c4-42d5-9d7b-134cf229bc85",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/3503111990:1797348913:AOO6knNK4btZBsJXdtxfFzohEq4c0QMzNVvQkbnv0r8/a6a6e3a4e8d5da52/Cpz3X6ckwmbuUkj4u30lk01E47wgEacFEFXpQCTpkoPAbPVtmM_wf9wO-Vin2_h2mim7SuL2iYG0W7uLRMM_6l9QWZcILdSmoS9KKUgJdm-ng7yKDQ8np-3ofNz-izSiMA",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/997a9df4-7b9e-4319-a1e4-2d2f56ddb108",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/pat/a6a6e3a4e8d5da52/1797352817726/d29c686275906c213e57e694f7b3e8a3c65d5412771f9b960af34e742135a02d/CicReXmx7I9s_w9ExLqe2asE4hJKI4F2uzmfdC6fYDtoqv8UPZPgVaQq_B-T6dLdM-MCFZ430Dd8hJF1BXBzKlAbXtrAZWp7zXjCIcIRT7PmZeIA-23t52c_EuDUKsFVrvX-_62XFouQ8ZWH8Pg6smdr3Pk1VuJ1Z85GXM1lTAyvbB5p_KpMUYzXAkPKxGs51B7iOeb4XIhUA9RLJExAweFGbW5y8ubRPXfRBmY7GPHB3P6Lsm4nCQUehjeCMN-rtoN7tvWqch4qioFk8jDbUl-L9MYXVHyX4zegRUuoUtx0M6ils2C5CJLy43EyCnfoNN2UC3yZPZG7DOxEXWrjHPDlorRF0xE6x9ovNYKfsxvIex5Eq9ic1JC3D5K4_un8OjvNvpUdut50eLxyx4fpt5D7kTBXMDtvhbUIN6_bLR5Udat8QKAnLB-NXi-NpwKoU2Lf3S1zNxouwniOkiFWpZQT5G88yO2cgJcadUzvCjnyBnj7fdyjcRr78vEtcov84rBN_FN67FGiRh28-Yuz2lKPcWhRgDD5D8A7rqgmhsjJeDJBi2Hg57EcwXWSCv-Tr75VA0rrgXK1lDCc2gyXAfMZv9357hAJd65mpB1FUriLmHqKz_UXSCElYx2C-fF6yigEDgp5FfGDR1sPEBtu-A",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "https://brunhild.challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/i/a6a6e3a4e8d5da52/Cpz3X6ckwmbuUkj4u30lk01E47wgEacFEFXpQCTpkoPAbPVtmM_wf9wO-Vin2_h2mim7SuL2iYG0W7uLRMM_6l9QWZcILdSmoS9KKUgJdm-ng7yKDQ8np-3ofNz-izSiMA",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/997a9df4-7b9e-4319-a1e4-2d2f56ddb108",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/ci/a6a6e3a4e8d5da52/1797352817727/CqErDovEDshgL0NGGo1Ofh-nECVA7TEG0VvJKU53CP6GmXkf4Gs3vAGUm8ZXHVbWdNJ0vtbOGCFYoQ0fhFy2S0doOsWvwOeiHWvn0xCu3jrB9HLg7o6Q86ukmOhAFibCZ2O5vsXFbT6kNP3YH092YCiv3HG73u4eJaUxLSm3nqMRfo7uD_f4mhcbqzpAH2lACjzJDVZkf2oDuN5xVR5jjeBDonvIi608hZxSK1Z35__OXWA2vqTl9IM0yLxgzMnnXuy7DyCslTN-FJ_deOJhOppby6iMfICxhtW3Zg6mAds31dryhUACHCudQvXmGXgOVnzo8DzmFjJOWNiauPSxjPmDmjHtT_CrWeXZOOgtb0AnLWVZ2fI5KLkspJxiCWdCcv7Af5b1T3KFfYdS_-If0FJW5kREGdalS-rcO2ljtOS8dbZyIlSmMcLfQmfgbOXRBYQK5h1sMO5W5yXikqpXcP8Wam14MIEt_lFLWdD7nG7352MFCEr-CfJmrJ8faH6Wf8E8N1ew8JI-E7-f6s7Z2eXwRLrpBVGP3jdYZzNiZAnsEyCxzNTb3X5YZqnouc0GsomG1gPMM8Y7qvPhWNhW",
+      "type": "image"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/997a9df4-7b9e-4319-a1e4-2d2f56ddb108",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/3503111990:1797348913:AOO6knNK4btZBsJXdtxfFzohEq4c0QMzNVvQkbnv0r8/a6a6e3a4e8d5da52/Cpz3X6ckwmbuUkj4u30lk01E47wgEacFEFXpQCTpkoPAbPVtmM_wf9wO-Vin2_h2mim7SuL2iYG0W7uLRMM_6l9QWZcILdSmoS9KKUgJdm-ng7yKDQ8np-3ofNz-izSiMA",
+      "type": "xhr"
+    },
+    {
+      "method": "GET",
+      "url": "blob:https://challenges.cloudflare.com/16d38923-d2f9-4899-83a4-b36ae64405ef",
+      "type": "script"
+    },
+    {
+      "error": "TimeoutError: page.goto: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://hpanel.hostinger.com/\", waiting until \"networkidle\"\u001b[22m\n"
+    }
+  ]
+}
