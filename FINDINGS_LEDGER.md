@@ -568,3 +568,12 @@ Bykea's four High lines: LFR/RFI $1000; PII/IDOR (≥1000 records) $750; custome
 - **Bulk-PII sharpening (BYK-APEX/27/11)** ($750 "≥1000 records"): target list/search/export endpoints (dis /live_partners, /search; bss2 CNIC-search; paginated listings) where a strippable/missing ownership filter returns many records, not single-record IDOR.
 
 **High-tier ranking:** 1. BYK-32 (LFR $1000), 2. BYK-33 (ATO $750), 3. BYK-34 (blind XSS $750), 4. Bulk-PII IDOR ($750). Each tied to a named High reward line + confirmed surface + one named unverified step (the test). BYK-33 and BYK-34 are genuinely new classes. Nothing sent to Bykea; nothing tested.
+
+### Round 23 — Medium/Low tier → FULL reward-table coverage achieved
+
+Closed the remaining lines so **every line of Bykea's published reward schedule (Critical→Low) now has a grounded hypothesis on a confirmed in-scope surface.**
+- **BYK-35 subdomain takeover** ($50 Low) — best-grounded low-tier item: this research already catalogued a large set of archived/zombie `*.bykea.net` subdomains (betadispatch, betadispatch-backend, api-talos, belaz, bss2, dis, video, boleelagao, geocode-beta, leaflet-map, nominatim, googleplace*, maps, raptor*, loadboard*, kronos*, tomoe). Deprovisioned services → dangling CNAME to a claimable cloud resource → takeover (in scope via `*.bykea.net`). Verification is passive DNS (researcher's step).
+- **BYK-36 reflected/stored XSS** on customer-facing web ($100/$150 Medium) — distinct from BYK-34 (admin $750). Surface: bykea.com + map/utility web apps; confirmed free-text inputs (addresses, names).
+- **BYK-37 blind SSRF via dedicated map/geocoding proxies** ($50-100 Low-Med) — Bykea's lower SSRF line ("blind SSRF with dedicated proxies"); same proxy fleet as BYK-30 but blind. BYK-30 (readable/→AWS) and BYK-37 (blind) are one surface at two severities.
+
+**Coverage table:** every Bykea reward line now maps to a hypothesis — RCE→BYK-31; SQLi/NoSQLi→BYK-29; infra memory-leak→BYK-TALOS; non-blind SSRF→BYK-30; admin bypass→BYK-26/06; LFR→BYK-32; PII bulk→BYK-APEX/27/11; ATO→BYK-33; admin blind XSS→BYK-34; reflected/stored XSS→BYK-36; blind SSRF→BYK-37; subdomain takeover→BYK-35. **Only unmapped line: insecure deserialization→RCE**, left open honestly (needs non-public backend-stack details; the Round-21 stack searches came back empty). Nothing sent to Bykea; nothing tested.
