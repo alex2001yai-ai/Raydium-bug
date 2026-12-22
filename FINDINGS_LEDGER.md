@@ -415,3 +415,17 @@ Correcting last round's prediction: the Wayback CDX URL index (queried against t
 **Upgrades:** BYK-07 goes from one named example (video.bykea.net) to **six** named historical instances — confirmed orphaned subdomains exist repeatedly and at least one disclosed Critical came from the class → premise rises to High confidence. BYK-20 gains concrete named *beta* infra (betadispatch) beyond the `*test*` wildcard.
 
 **Running total: 27 generated, 24 clear Critical/High.** Top tier: BYK-06, BYK-03, BYK-24, BYK-25, **BYK-27**, **BYK-26**, BYK-07 (six named instances), BYK-19, BYK-20, BYK-11, BYK-23, BYK-08, BYK-13. Corrected trajectory note: the Wayback index was an untapped vein; likely one or two more public indexes (passive DNS, other CT aggregators, code-host dorking) remain, each maybe good for another named surface, after which OSINT bottoms out against the testing boundary.
+
+### Round 13 — a verification round: one alarming lead killed, one real refinement kept
+
+Mostly pruning — the discipline that makes the other hypotheses trustworthy.
+
+**DROPPED: `/.env` and `/.git/config` on www.bykea.com.** The bykea.com archive index contained both (the two most valuable things a web pentester can find). Before writing them up, checked archived HTTP **status codes only** (not contents — same line held on the Postman Environments): **both returned 301 redirects** (captured 2023-10-31), i.e. a scanner probed and the server correctly redirected rather than serving the file. Evidence *against* exposure. Non-findings, dropped. Lesson recorded: don't trust a Wayback index hit on a dotfile as exposure — check `statuscode` first.
+
+**PARKED (not counted): `/bykea-loan`.** Archive showed the path, but a targeted search found no public evidence Bykea ever launched a loan/credit product. A marketing URL with no product is no basis for a hypothesis — parked as unconfirmed.
+
+**BYK-28 — Per-ride insurance opt-in integrity (NEW, confirmed product).** Unlike `/bykea-loan`, the `/bykea-sure` path maps to a real product: Bykea's in-ride insurance opt-in (SLIC "Ride Protection Plan" 2021, payout up to PKR 400,000; EFU Life In-Ride Takaful 2022). Distinct from BYK-15 (Corporate Carpool) — this is the mass per-ride flow. Two angles: (a) opt-in-fee ↔ coverage binding (coverage without payment, or back-dated onto a trip); (b) claim eligibility (manipulate the Bykea-side trip/opt-in data the insurer relies on → insurance fraud). **High severity, Low-Medium confidence** — product/payout confirmed, opt-in/claim implementation unknown, and settlement sits partly with the insurer so the cleanly-in-scope piece is the Bykea-side opt-in/fee/eligibility data.
+
+**No broader map on bss2/api-talos:** deeper Wayback queries returned only the known `/cnic-search` path on bss2 and only root on api-talos — BYK-27/BYK-07 unchanged, stated so the absence isn't mistaken for an unchecked gap.
+
+**Running total: 28 generated, 25 clear Critical/High.** `/bykea-loan` explicitly not counted. Two dropped non-findings (`.env`, `.git`) recorded for transparency. Top tier unchanged from Round 12. This round removed a tempting false lead rather than adding surface — the correct behavior when a lead fails verification.
