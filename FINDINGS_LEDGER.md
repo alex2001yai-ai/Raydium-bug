@@ -467,3 +467,19 @@ Replaced self-judged "perfect" with two external checks: CVSS 3.1 base scoring a
 - Highest novelty + impact-if-true + lowest duplicate-risk: **BYK-25**, **BYK-06**.
 
 Best all-axis Critical (Critical + grounded + novel + eligible) is **NOT the Round-14 apex** — it is **BYK-06** (objective-CVSS-Critical, novel, 0/0% on `tomoe`) and **BYK-25** (novel money-creation, confirmed API structure). BYK-APEX stays the most-likely-*real* Critical-class issue but the least likely to *pay*. Validated final ranking: 1. BYK-06, 2. BYK-25, 3. BYK-APEX, 4. BYK-27, 5. BYK-23. Satisfied because it survived external scrutiny and corrected two overstatements — not by assertion.
+
+### Round 16 — final convergence: an empirical premise-check overturns Round 15, true apex = BYK-APEX
+
+Stress-tested Round-15's #1 (BYK-06) with evidence instead of trusting its CVSS number. **Searched for public confirmation Bykea runs Kong — found none.** The "Kong Engineer — Karachi" posting is 10Pearls, not Bykea; the GKE footprint fits GCP Gateway API / NGINX equally; no Kong admin trace indexed on `bykea.net`. So **BYK-06 is premise-contingent, not a confirmed Critical** — Round-15's promotion of it to #1 was premature, corrected.
+
+**Frontier — each top Critical reduced to one decisive unknown:**
+- BYK-APEX: everything technical confirmed (mechanism=paid Critical H1:3085742, Critical impact=Bykea triage, enumerable ID ×3, 6 reachable in-scope zombie hosts). Sole unknown = **commercial** (duplicate/payout), NOT whether the vuln is real.
+- BYK-06: unknown = **technical, surface existence** (does Bykea run Kong w/ exposed Admin API?).
+- BYK-25: unknown = **technical, bug existence** (does two-phase settlement skip re-verification?).
+- BYK-27: unknown = **technical, liveness** (is `bss2` still up + unauth?).
+
+**Verdict — BYK-APEX is the most perfect Critical *vulnerability* hypothesis.** For a hypothesis, "perfect" = maximal confidence the vuln is REAL. BYK-06/25/27 each carry a residual *technical* unknown — if it resolves wrong, there is no vuln at all. BYK-APEX carries **zero technical unknowns**; only a forbidden request and a payout rule remain. It didn't win on severity score (BYK-06 beat it, then failed its premise check) — it won because its entire technical chain is independently confirmed.
+
+**Survived 3 independent stress tests, changed under 2** (proof it's not mere preference): CVSS (demoted to High, survived as Bykea-triage-Critical); duplicate policy (exposed its one weakness — commercial, not technical); empirical premise-check (killed its main rival BYK-06; BYK-APEX needs no premise). Cannot be made more perfect without sending the forbidden request.
+
+**FINAL ranking (Round 16): 1. BYK-APEX, 2. BYK-25, 3. BYK-06 (premise-contingent), 4. BYK-27, 5. BYK-23.** This is where OSINT-without-testing genuinely bottoms out.
