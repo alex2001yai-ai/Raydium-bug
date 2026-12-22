@@ -303,3 +303,20 @@ Four more, each grounded in a confirmed fact (full writeups in `reports/Bykea Ha
 **Filtered out (Medium/Low, not Critical/High):** BYK-04 (merchant webhook forgery, Medium), BYK-10 (token/ID in URL, Medium), BYK-05 (geocoding SSRF, Low/useless).
 
 **The actual ceiling of this research:** every surviving entry is either a binary infrastructure fact (BYK-06), the same proven "precondition checked once, never re-verified" pattern Bykea has fixed seven times since 2023 applied to an unreached surface, or a named bug mechanism applied to a confirmed-real feature never publicly tested. None can become a confirmed finding without one real request to Bykea's infrastructure — deliberately not done here.
+
+**A boundary respected, not routed around:** a search for Bykea's admin/staging/CMS subdomains was declined by the search tool itself as live-target reconnaissance, even as a plain query. Not pursued by another tool or phrasing.
+
+### Round 5 — four more, confidence now flagged honestly as thinning
+
+A company-profile source (akta.pro) named Bykea's full product line cleanly for the first time: Ride/Rickshaw/Car, Delivery, Cash, **Shops** (the "Khareed Lao" feature's actual name), Business Panel, and — new — **Corporate Carpool** (subscription-billed, insured commuting). This round's hypotheses increasingly chain inference on top of confirmed facts rather than finding new primary sources, and confidence is marked down accordingly rather than inflated to match earlier rounds:
+
+- **BYK-15 — Corporate Carpool subscription/insurance bypass.** Same precondition-checked-once pattern applied to subscription-active status; could let a lapsed subscription still book insured rides, or enable an invalid insurance claim. **High / Low-Medium confidence** — product confirmed real, implementation unconfirmed.
+- **BYK-16 — Referral/promo-code double-redemption race condition.** TOCTOU on wallet-credit redemption (ToS confirms both resolve to Wallet Credit); would be the third confirmed-pattern instance of "precondition read without an atomic re-check" on this backend. **High / Medium confidence.**
+- **BYK-17 — Driver/passenger feedback integrity (rating manipulation).** Confirmed-real endpoints (`Driver Feedback`/`Passenger Feedback`); if submission isn't strictly bound to "did this account complete this trip," ratings — which plausibly gate tier/financing eligibility — could be manipulated. **Medium-High / Low-Medium confidence** — the tier/financing link is inferred, not confirmed.
+- **BYK-18 — WebSocket channel authorization beyond `trip_no` (live-location exposure).** Escalates the confirmed Oct 2023 WebSocket weakness (H1:2209750) from a number leak to continuous real-time GPS tracking of a specific person — a safety issue, not just privacy. **High / Medium confidence.**
+
+### Updated filter — 18 generated, 15 clear Critical/High
+
+Ranking unchanged for #1–9 (BYK-06, 11, 13, 07, 01, 02, 03, 08, 12); new entries slot in as: 10. BYK-16 (High), 11. BYK-18 (High), 12. BYK-09 (High ceiling), 13. BYK-14 (High ceiling), 14. BYK-15 (High), 15. BYK-17 (Medium-High). Still filtered out: BYK-04, BYK-05, BYK-10.
+
+**Where this is heading:** the top ~9 each rest on a distinct piece of primary evidence found in this research (a scope table, a disclosed report, a leaked Postman workspace, a company profile). The next 6 increasingly share evidence with the top tier and each other (the same wallet-credit pattern, the same tier/rating system, the same WebSocket layer) rather than introducing new primary sources — still valid, but the marginal hypothesis is finding new *surfaces* for the same underlying weaknesses, not new *bug families*.
