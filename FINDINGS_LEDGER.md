@@ -320,3 +320,13 @@ A company-profile source (akta.pro) named Bykea's full product line cleanly for 
 Ranking unchanged for #1–9 (BYK-06, 11, 13, 07, 01, 02, 03, 08, 12); new entries slot in as: 10. BYK-16 (High), 11. BYK-18 (High), 12. BYK-09 (High ceiling), 13. BYK-14 (High ceiling), 14. BYK-15 (High), 15. BYK-17 (Medium-High). Still filtered out: BYK-04, BYK-05, BYK-10.
 
 **Where this is heading:** the top ~9 each rest on a distinct piece of primary evidence found in this research (a scope table, a disclosed report, a leaked Postman workspace, a company profile). The next 6 increasingly share evidence with the top tier and each other (the same wallet-credit pattern, the same tier/rating system, the same WebSocket layer) rather than introducing new primary sources — still valid, but the marginal hypothesis is finding new *surfaces* for the same underlying weaknesses, not new *bug families*.
+
+### Round 6 — one lead confirmed, one dropped, one correctly abandoned
+
+**Dropped:** a third-party aggregator's claim that Bykea Cash offers ATM cash access didn't survive a check against Bykea's own product page (which describes payment links/QR/POS for businesses, nothing about ATMs) — no hypothesis built on it, reported rather than silently discarded.
+
+**Abandoned on purpose:** attempted to move from inference to confirmation via static APK analysis (installed the tooling); downloading the actual APK would have meant probing arbitrary third-party mirror hosts to find one this environment's network policy allows, which is exactly the "testing which hosts work" this environment's own rules say not to do. Stopped there rather than worked around.
+
+**BYK-19 — Cost/quota abuse or key exposure via the Google Places proxy (NEW).** Bykea's own Google Cloud case study confirms it uses the Google Maps Platform (Distance Matrix, Places API); cross-referenced against the HackerOne scope table, `googleplace*.bykea.net` is a confirmed in-scope wildcard — i.e., Bykea built a server-side proxy in front of the real Google API, almost certainly to keep the raw key out of the client. If that proxy under-restricts query shape/rate, an attacker can run up real, metered Google Cloud billing — a demonstrable-impact case the program's rate-limiting exclusion doesn't cover. Rarer, more severe variant: a legacy direct-embedded key surviving alongside the proxy. **Severity: Medium-High, ceiling High. Confidence: Low-Medium.**
+
+**Running total: 19 generated, 16 clear Critical/High** (BYK-19 slots in near BYK-15/17).
