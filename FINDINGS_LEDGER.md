@@ -330,3 +330,17 @@ Ranking unchanged for #1–9 (BYK-06, 11, 13, 07, 01, 02, 03, 08, 12); new entri
 **BYK-19 — Cost/quota abuse or key exposure via the Google Places proxy (NEW).** Bykea's own Google Cloud case study confirms it uses the Google Maps Platform (Distance Matrix, Places API); cross-referenced against the HackerOne scope table, `googleplace*.bykea.net` is a confirmed in-scope wildcard — i.e., Bykea built a server-side proxy in front of the real Google API, almost certainly to keep the raw key out of the client. If that proxy under-restricts query shape/rate, an attacker can run up real, metered Google Cloud billing — a demonstrable-impact case the program's rate-limiting exclusion doesn't cover. Rarer, more severe variant: a legacy direct-embedded key surviving alongside the proxy. **Severity: Medium-High, ceiling High. Confidence: Low-Medium.**
 
 **Running total: 19 generated, 16 clear Critical/High** (BYK-19 slots in near BYK-15/17).
+
+### Round 7 — raising the truth bar: exposure-weighted re-ranking, one real gap filled
+
+Asked to make hypotheses *more likely true*, not just more numerous. Strongest available lever: Bykea's own scope table gives a real, citable resolved-report count per asset — an actual base rate for how picked-over each surface is, not a guess.
+
+**Four named assets sit at a confirmed zero resolved reports** despite high exposure or sensitivity: `tomoe.bykea.net` (Kong gateway, all mobile traffic — targeted by BYK-06), `kronos*.bykea.net` (invoicing/financial ops — BYK-03), `googleplace*.bykea.net` (Google Places proxy — BYK-19), and `*test*.bykea.net` (test/staging wildcard — previously untargeted, the one real gap this exposed). Those four get a genuine confidence bump; they're not just plausible, they're plausible *and* confirmed-unscrutinized.
+
+**One asset, `api.bykea.net`, has already produced 15 resolved reports (13%)** — meaning BYK-01, BYK-02, and BYK-08, which all route through it, get *tempered*, not dropped: the mechanism argument still holds (the disclosed titles don't show the specific gap as already fixed), but "this is unfound territory" is a weaker claim there than it looked in Round 1.
+
+**`bykea.com` (WordPress marketing site) has the second-highest finding count of any asset (17, 15%) and still has no hypothesis targeting it** — deliberately: it sits in Bykea's own lower bounty tier, so its findings skew Low/Medium. Noted so the omission reads as a reasoned decision, not a miss.
+
+**BYK-20 — Weaker controls on the `*test*.bykea.net` staging wildcard (NEW).** Confirmed facts: in-scope, Critical max severity, zero resolved reports, and the only row in the whole 16-asset scope table with no stack-tag/description metadata listed at all. Mechanism: staging environments running production-equivalent code with weaker protections (debug mode, weak test credentials, unmirrored WAF rules, real data copied in) is one of the best-evidenced bug classes in web security generally — not Bykea-specific speculation — and Bykea's own willingness to relax controls for testing (its hardcoded-OTP policy for the main apps) shows the same institutional habit exists. **Severity: High, ceiling Critical. Confidence: Medium** — strong general pattern, thin asset-specific evidence.
+
+**Running total: 20 generated, 17 clear Critical/High.** Re-ranked: the zero-history quartet (BYK-06, BYK-03, BYK-19, BYK-20) now leads, ahead of mechanism-strength-only reasoning for the tempered trio (BYK-01, BYK-02, BYK-08).
