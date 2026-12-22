@@ -482,4 +482,25 @@ Stress-tested Round-15's #1 (BYK-06) with evidence instead of trusting its CVSS 
 
 **Survived 3 independent stress tests, changed under 2** (proof it's not mere preference): CVSS (demoted to High, survived as Bykea-triage-Critical); duplicate policy (exposed its one weakness — commercial, not technical); empirical premise-check (killed its main rival BYK-06; BYK-APEX needs no premise). Cannot be made more perfect without sending the forbidden request.
 
-**FINAL ranking (Round 16): 1. BYK-APEX, 2. BYK-25, 3. BYK-06 (premise-contingent), 4. BYK-27, 5. BYK-23.** This is where OSINT-without-testing genuinely bottoms out.
+**FINAL ranking (Round 16): 1. BYK-APEX, 2. BYK-25, 3. BYK-06 (premise-contingent), 4. BYK-27, 5. BYK-23.** This is where OSINT-without-testing genuinely bottoms out. ⚠️ **SEVERITY SUPERSEDED BY ROUND 17.**
+
+### Round 17 — primary-source severity check demolishes the Round-16 apex (the real result)
+
+Went back to the actual HackerOne report pages instead of the Vulners mirror and my own memory. Two load-bearing claims failed; a new report settles severity.
+
+**Correction 1:** "paid Critical" precedent (H1:3085742) is unsupported — the HackerOne page shows a bounty but **no Critical label**; Vulners heuristic says "High." Retracted (same faulty memory that first mislabeled it a "file-upload" bug).
+
+**Correction 2 — decisive:** New report **H1:2867022** (hackerone.com/reports/2867022) is the closest match to BYK-APEX — `/acknowledged_the_offer` + `/accept` fail to validate `trip_id` ownership → trip hijack + passenger/driver PII. Its timeline: **"Bykea staff updated the severity from low to MEDIUM."** The word "critical" in the summary is prose, not the rating. **Bykea triages this exact class Medium.**
+
+**Severity reality (primary sources):** H1:2867022 = Medium (confirmed); H1:3085742 = bounty, severity not shown (Vulners "High"); H1:2374730, H1:2209750 = Vulners "Medium." **No disclosed Bykea report was triaged Critical.** The IDOR/BAC/PII class tops out Medium–High.
+
+**Consequence:** BYK-APEX, BYK-27, BYK-11 are **Medium**, not Critical — my Round-14→16 "Critical apex" framing was wrong on the exact axis the goal is about. "Zero technical unknowns" also retracted (zombie hosts' liveness never checked; bss2 is one of them).
+
+**Re-derivation — genuine Critical requires impact above PII-read** (money/infra/full-ATO):
+- **BYK-25** (doorstep cash → value creation): Critical impact class by construction, confirmed API structure (svc 29 Cash-To-Bank iban+amount), novel. One technical unknown (does settlement skip re-verification) + forbidden test. **Most perfect *Critical* available.**
+- **BYK-23** (webhook forgery → money): novel, systemic, Critical financial impact.
+- **BYK-06** (Kong admin): highest ceiling, premise (Kong) unconfirmed.
+
+**Root-cause insight:** on this program evidence and severity are inversely related — the best-evidenced class (IDOR→PII) is only Medium, while every Critical-impact class rests on more inference because **no Critical precedent exists to anchor it.** A hypothesis cannot be both severity-confirmed-Critical and existence-confirmed here; the public evidence to confirm Critical severity does not exist. That structural fact is more valuable than any single hypothesis.
+
+**FINAL Round 17 ranking.** Critical tier (impact class above PII; no Critical precedent exists for any): 1. BYK-25, 2. BYK-23, 3. BYK-06 (premise-contingent). Medium tier (Bykea triages this class Medium): 4. BYK-APEX/BYK-27/BYK-11. Satisfied as the honest ceiling: grounded in Bykea's actual triage ratings, corrects two of my own false claims, and isolates why a confirmed-Critical can't be had here.
