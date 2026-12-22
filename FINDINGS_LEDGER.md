@@ -232,3 +232,45 @@ Each now maps to an **exact, already-paid bug on this program**, not a generical
 7. **BYK-05** — Geocoding SSRF — **Low/useless**, unchanged
 
 **Still none confirmed Critical by live testing** — BYK-06 and BYK-07 are named mechanism classes with public documented precedent (a CVE pattern; Bykea's own paid bounty), not confirmed findings. Verifying them is the next step, within the program's own rules, and was deliberately not done here.
+
+### Round 3 — real endpoint structure from a publicly exposed Postman workspace
+
+A public (Postman API Network, no Bykea system touched) workspace for Bykea's internal APIs surfaced real collection/service structure not visible in Rounds 1–2: a second undocumented internal service codename, **`Emporos`** (alongside `talos`, which this collection confirms is a major, high-frequency host — not just the forgotten corner behind the Apr-2025 Critical disclosure); a full ride-lifecycle endpoint chain (Create → Partner Counter Offer → Accept → Arrive → Start → Finish → Feedback); a standalone `Update Wallet` endpoint and a separate `Reward Points` system; and one fully-visible request showing the passenger's **session token and user ID passed as URL query parameters** on a high-frequency GET endpoint. One further step — opening the workspace's saved Environments to check for leaked real credential values — was blocked by this session's own safety guardrail as a potential unauthorized-access action and was not pursued by another route; if a hunter finds live credentials there, the correct action is to report the exposure, not use it.
+
+### BYK-08 — Fare-integrity gap not uniformly fixed across ride-type/service-code variants (NEW)
+| Field | Value |
+|---|---|
+| **Severity (assessed)** | **High** |
+| **Mechanism** | Booking-creation trusts a prior/resubmitted fare value without full server-side re-computation — the exact class already paid out once (H1:2861888, Nov 2024, "ability to increase any customer-offered fare") |
+| **Why this severity** | The exposed collection shows `Fare Estimation` and `Create Booking` as separate calls, with multiple independently-numbered booking-creation endpoints per ride type/service code (Ride/23, Rickshaw/70, Car-Mini/44 **and** a separately-numbered Car-Mini/45) — a textbook setup for a point-fix that didn't propagate to its siblings, matching Bykea's demonstrated one-at-a-time remediation history |
+| **Confidence** | Medium-High |
+
+### BYK-09 — "Partner Counter Offer" missing the bid-floor check fixed on `customer_bid` (NEW)
+| Field | Value |
+|---|---|
+| **Severity (assessed)** | **Medium-High** |
+| **Mechanism** | Business-logic / insufficient input validation on the driver-side counter-offer amount — direct sibling of H1:3328343 (Sep 2025), which fixed only the customer-side bid |
+| **Why this severity** | Fare-gouging via an unbounded counter-offer, or a near-zero counter enabling ride-completion-bonus/rating abuse without real payment; endpoint's existence is now confirmed, the shared-gap is the open question |
+| **Confidence** | Medium |
+
+### BYK-10 — Session token and user ID as URL query parameters on high-frequency endpoints (NEW)
+| Field | Value |
+|---|---|
+| **Severity (assessed)** | **Medium, ceiling High** if a concrete Referer-leak chain is demonstrated |
+| **Mechanism** | CWE-598-class token leakage via URL — distinct from HackerOne's excluded "sensitive data in URL protected by TLS" (in-transit only); the live vector is post-TLS: CDN/WAF/proxy access logs, crash-reporter auto-capture, or Referer-header leak to a third-party resource loaded in the same session |
+| **Why this severity** | Confirmed from a real exposed request (`getFareEstimation?...&_id={{passenger_id}}&token_id={{passenger_token}}...`); age/currency of this exact request definition is unconfirmed |
+| **Confidence** | Medium |
+
+### Updated full ranking (Round 3 — supersedes Round 2 ordering)
+1. **BYK-06** — Kong Admin API exposure — Critical ceiling
+2. **BYK-07** — Sibling orphaned endpoints (now incl. **Emporos** as strongest candidate) — High-Critical
+3. **BYK-08** — Fare-integrity gap across ride-type variants — High
+4. **BYK-01** — Cross-role wallet crediting — High
+5. **BYK-02** — "Bill to Company" cross-tenant IDOR — High
+6. **BYK-03** — B-Fleet / `kronos*` IDOR — High ceiling
+7. **BYK-09** — Partner Counter Offer bid-validation gap — Medium-High
+8. **BYK-10** — Token/ID in URL query parameters — Medium (ceiling High)
+9. **BYK-04** — Merchant webhook forgery — Medium
+10. **BYK-05** — Geocoding SSRF — Low/useless
+
+**Scope-boundary caution:** a sandbox host, `sandbox-raptor.bykea.dev`, referenced in third-party docs, sits on the `.dev` TLD — **outside** the `*.bykea.net` wildcard that defines this program's scope. Not a target; flagged so it isn't mistaken for one.
