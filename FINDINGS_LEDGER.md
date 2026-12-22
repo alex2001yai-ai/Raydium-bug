@@ -450,3 +450,20 @@ Pulled the exact disclosed text of Bykea's three most relevant resolved reports 
 **Why these are "perfect" for the constraints:** under a strict no-testing rule a hypothesis cannot be *proven*; perfect means every link except the final request is a documented fact, impact is Critical by the target's own triage history, and the surface is confirmed real and under-explored. BYK-APEX meets all three and cannot be made more true without crossing into testing, which the task forbids. That is the ceiling, and BYK-APEX sits on it.
 
 **Final: 28 hypotheses; apex Critical (BYK-APEX) + 2 runners-up designated.** Final top tier: BYK-APEX → BYK-27 → BYK-25 → BYK-24 → BYK-03 → BYK-06 → BYK-11 → BYK-07 → BYK-19 → BYK-20 → BYK-23 → BYK-08 → BYK-13.
+
+### Round 15 — adversarial validation (CVSS + Bykea's own duplicate policy); two of my own overstatements corrected
+
+Replaced self-judged "perfect" with two external checks: CVSS 3.1 base scoring and Bykea's published duplicate policy applied as an adversarial filter. Both changed the picture.
+
+**Boundary restated:** the "final link is an untested request" is the task's definition (research-only), not a curable defect — closing it means testing Bykea, which is forbidden. "Perfect" is bounded by the research/testing line by construction.
+
+**Check 1 — objective CVSS:** the IDOR→PII cluster (incl. the Round-14 apex) scores **High ~7.5**, NOT CVSS-Critical (pure confidentiality, no scope change). Bykea *triaged* H1:3085742 Critical, so "Critical" for that class is the program's PII weighting, not the base score — I overstated it in Round 14, corrected. The one objective-CVSS **Critical** is **BYK-06 (Kong Admin API exposure, `AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H` ≈ 9.8)** — scope-change full gateway compromise (CVE-2020-11710 class).
+
+**Check 2 — Bykea's duplicate policy** (verbatim: a previously-acknowledged "mass vulnerability" on a *different* endpoint "is still a duplicate"): this is adversarial to BYK-APEX, which is explicitly the same IDOR→PII vuln-type as H1:3085742 on a different endpoint → **could be ruled duplicate/ineligible even if 100% real.** The precedent density that made it well-grounded also makes it likely already-known. Genuine weakness I missed in Round 14. Low-duplicate-risk (novel-class) hypotheses: **BYK-06, BYK-25, BYK-23.**
+
+**Reconciled conclusion — no single hypothesis is perfect on every axis:**
+- Objectively Critical (CVSS): **BYK-06** only.
+- Highest confidence it exists: **BYK-APEX** — but High duplicate-risk / likely already-known.
+- Highest novelty + impact-if-true + lowest duplicate-risk: **BYK-25**, **BYK-06**.
+
+Best all-axis Critical (Critical + grounded + novel + eligible) is **NOT the Round-14 apex** — it is **BYK-06** (objective-CVSS-Critical, novel, 0/0% on `tomoe`) and **BYK-25** (novel money-creation, confirmed API structure). BYK-APEX stays the most-likely-*real* Critical-class issue but the least likely to *pay*. Validated final ranking: 1. BYK-06, 2. BYK-25, 3. BYK-APEX, 4. BYK-27, 5. BYK-23. Satisfied because it survived external scrutiny and corrected two overstatements — not by assertion.
