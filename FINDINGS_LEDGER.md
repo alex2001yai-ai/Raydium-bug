@@ -129,3 +129,63 @@ value bug.
 `creator_fee_share` account is bound by Anchor `seeds=[CREATOR_FEE_SHARE_SEED, creator, amm_config]`
 (collect_creator_fee.rs:90, permissionless:97) with `creator`/`amm_config` pinned to the pool. The PDA
 address is therefore uniquely determined by the pool; an arbitrary share account cannot be substituted.
+
+---
+
+## Bykea HackerOne Program — Vulnerability Hypotheses (separate target — unconfirmed, research-only)
+
+**This section tracks a different target than the rest of this ledger** (the rest of this document audits the deployed Raydium CPMM Solana program; this section is OSINT-only reconnaissance on Bykea's public HackerOne bug bounty program — a Pakistani ride-hailing/delivery company, unrelated attack surface). Status for every entry below is **Hypothesis (Unconfirmed)** — no testing, no account creation, and no PoC code exists for any entry; nothing here has been verified against a live system. Full sourcing: `reports/Bykea HackerOne vulnerability hypotheses.md` and `research_notes/Bykea HackerOne vulnerability hypotheses/`.
+
+Program context: hackerone.com/bykea, 16 in-scope assets (2 Android apps, 1 iOS app, core API/auth/invoicing microservices, a separately-tiered geocoding/mapping cluster). Program's own 90-day rolling bounty averages: Low $50, Medium $125, High $300, Critical too rare to average.
+
+### BYK-01 — Cross-role wallet crediting via `pay.bykea.com` (Customer/Partner toggle)
+
+| Field | Value |
+|---|---|
+| **Severity (assessed)** | **High** — potentially Critical if confirmed to allow direct unauthorized fund access to another account; floor is Medium if impact turns out limited to a stuck/misrouted top-up rather than exploitable crediting. |
+| **Status** | Hypothesis (Unconfirmed) |
+| **Mechanism** | Broken access control / cross-client (customer vs. partner) enforcement inconsistency on a standalone Raast top-up web page outside both native apps |
+| **Why this severity** | Falls directly in Bykea's own named "Digital Wallet Security" area of interest ("unauthorized fund access"); financial-impact wallet bugs are the type this program's own reward table pays highest for; anecdotal partner-app reviews describing uncredited/auto-refunded top-ups are consistent with (not proof of) a role-confusion or race bug on this exact rail |
+| **Confidence** | Medium — strong reachability/recency evidence; mechanism inferred from page design, not observed |
+
+### BYK-02 — Cross-tenant IDOR on "Bill to Company" corporate billing
+
+| Field | Value |
+|---|---|
+| **Severity (assessed)** | **High** — direct financial fraud (billing rides to a company you're not enrolled in) plus potential cross-company data exposure via reconciliation views |
+| **Status** | Hypothesis (Unconfirmed) |
+| **Mechanism** | Broken access control / IDOR across a tenant (company) boundary |
+| **Why this severity** | Matches this program's own disclosed precedent class (IDOR/business-logic failures on booking endpoints, e.g. `/acknowledged_the_offer`, `/accept`) applied to a brand-new, self-labeled "latest feature"; combines financial and business-data impact |
+| **Confidence** | Medium — strong recency signal (newest named feature); requires corporate enrollment to verify, which limits how many researchers would have already tested it |
+
+### BYK-03 — B-Fleet loan disbursement / `kronos*` IDOR
+
+| Field | Value |
+|---|---|
+| **Severity (assessed)** | **High** if disbursement logic allows double-crediting or unauthorized wallet credit; **Medium** if limited to viewing (not modifying) another driver's loan/lease record |
+| **Status** | Hypothesis (Unconfirmed) |
+| **Mechanism** | Business-logic validation failure in loan-to-wallet disbursement, or IDOR on `kronos*.bykea.net` (invoicing/financial-ops microservice) |
+| **Why this severity** | Direct financial value-transfer surface (loan proceeds → wallet); `kronos*` has **zero** resolved reports in program history despite being in scope since 2024 — a genuinely untested asset; program has repeat precedent for business-logic validation failures (batch-booking, rental-bid flows) |
+| **Confidence** | Low-Medium — recency (active hiring) and reachability are solid; exact disbursement validation logic is unobserved |
+
+### BYK-04 — Merchant Open API v2 webhook payment-callback authentication
+
+| Field | Value |
+|---|---|
+| **Severity (assessed)** | **Medium** — impact *would* be High/Critical (forged payment/delivery confirmations = value extraction) if the weak-auth callback design is still current, but confidence is too low to rate higher without first re-verifying the live API |
+| **Status** | Hypothesis (Unconfirmed) — weakest-evidenced of the four |
+| **Mechanism** | Payment/booking-status callback forgery (webhook trusted without signature/HMAC verification in the only documentation found) |
+| **Why this severity** | Only sourced from ~2021-era documentation; no 2025–2026 confirmation that the shared-username/password callback model is still in production. Treat the *mechanism* as High-impact but the *hypothesis itself* as Medium pending a currency check |
+| **Confidence** | Low — most likely of the four to be stale or already remediated |
+
+### BYK-05 — SSRF via geocoding/mapping cluster (considered, not promoted to a full hypothesis)
+
+| Field | Value |
+|---|---|
+| **Severity (assessed)** | **Low / effectively useless as currently evidenced** |
+| **Status** | Not written up as a full hypothesis in the report — no recency evidence found to support it |
+| **Mechanism** | SSRF via a URL-fetch/geocoding feature (class only, not evidenced) |
+| **Why this severity** | Sits in the program's own lower bounty tier (pays $0 at Low / $350–600 at Critical vs. $2,000–5,000 on the core API/wallet tier) — Bykea's own severity model treats this cluster as lower-value; no dated evidence it changed in the last 2–6 months |
+| **Confidence** | Very low — included only so it isn't re-proposed later without new evidence |
+
+**Severity ranking summary:** BYK-01, BYK-02, BYK-03 → **High** (ceiling Critical for BYK-01/03 pending confirmation; BYK-03 floors to Medium if it turns out view-only). BYK-04 → **Medium** (high potential impact, low confidence/currency — verify before investing time). BYK-05 → **Low/useless** as it stands. **None are rated Critical outright** — that would require live confirmation, which this research deliberately did not perform.
