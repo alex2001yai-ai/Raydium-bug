@@ -274,3 +274,32 @@ A public (Postman API Network, no Bykea system touched) workspace for Bykea's in
 10. **BYK-05** — Geocoding SSRF — Low/useless
 
 **Scope-boundary caution:** a sandbox host, `sandbox-raptor.bykea.dev`, referenced in third-party docs, sits on the `.dev` TLD — **outside** the `*.bykea.net` wildcard that defines this program's scope. Not a target; flagged so it isn't mistaken for one.
+
+### Round 4 — four more hypotheses, then a hard Critical/High filter
+
+Four more, each grounded in a confirmed fact (full writeups in `reports/Bykea HackerOne vulnerability hypotheses.md`, "ROUND 4"):
+
+- **BYK-11 — Driver KYC document storage IDOR (CNIC, selfie, license, bike registration).** Partner onboarding requires uploading these documents in-app (confirmed via a public walkthrough). If document retrieval uses guessable/sequential IDs rather than owner-scoped tokens, this is the same bug *class* that already paid a Critical bounty once (`/talos/api/v1/files/upload`, Apr 2025), applied to a far more sensitive payload (national ID + biometric selfie). **Severity: Critical. Confidence: Medium.**
+- **BYK-12 — Partner tier-restriction bypass, generalized beyond wallet balance.** The disclosed Bronze-Partner-Wallet bypass proves tier-gated actions exist and can be bypassed by chaining endpoints; no evidence any *other* tier gate (batch-booking eligibility, higher-value rides, B-Fleet financing eligibility) was audited after that one fix. **Severity: High. Confidence: Medium.**
+- **BYK-13 — Payment-partner deep-link/callback forgery on app-switch return.** Bykea's own policy explicitly carves "exploiting malformed Intents/deep links for sensitive data leakage" back into scope — a direct signal of concern. If the app trusts a deep-link return from an Easypaisa/JazzCash/Raast app-switch to show payment-confirmed UI before an authoritative server check, that's client-side payment-confirmation forgery. **Severity: Critical ceiling / High. Confidence: Medium.**
+- **BYK-14 — Ban evasion via CNIC re-registration under a new phone number.** If bans are enforced by phone/account ID without cross-checking CNIC at re-registration, a banned partner could return under a new SIM. **Severity: High ceiling / Medium-High. Confidence: Low-Medium.**
+
+### THE FILTER — Critical/High only, 14 generated → 11 pass
+
+| Rank | ID | Hypothesis | Severity |
+|---|---|---|---|
+| 1 | BYK-06 | Kong Admin API exposure | **Critical** |
+| 2 | BYK-11 | Driver KYC document IDOR | **Critical** |
+| 3 | BYK-13 | Deep-link payment-callback forgery | **Critical ceiling/High** |
+| 4 | BYK-07 | Sibling orphaned endpoints (incl. Emporos) | **Critical ceiling/High** |
+| 5 | BYK-01 | Cross-role wallet crediting | **High** |
+| 6 | BYK-02 | "Bill to Company" cross-tenant IDOR | **High** |
+| 7 | BYK-03 | B-Fleet / `kronos*` IDOR | **High ceiling** |
+| 8 | BYK-08 | Fare-integrity gap across ride-type variants | **High** |
+| 9 | BYK-12 | Partner tier-restriction bypass, generalized | **High** |
+| 10 | BYK-09 | Partner Counter Offer bid gap | **High ceiling/Medium-High** |
+| 11 | BYK-14 | CNIC ban-evasion re-registration | **High ceiling/Medium-High** |
+
+**Filtered out (Medium/Low, not Critical/High):** BYK-04 (merchant webhook forgery, Medium), BYK-10 (token/ID in URL, Medium), BYK-05 (geocoding SSRF, Low/useless).
+
+**The actual ceiling of this research:** every surviving entry is either a binary infrastructure fact (BYK-06), the same proven "precondition checked once, never re-verified" pattern Bykea has fixed seven times since 2023 applied to an unreached surface, or a named bug mechanism applied to a confirmed-real feature never publicly tested. None can become a confirmed finding without one real request to Bykea's infrastructure — deliberately not done here.
