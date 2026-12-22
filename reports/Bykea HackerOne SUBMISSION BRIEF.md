@@ -15,10 +15,10 @@
 
 ### BYK-TALOS — Residual server-memory disclosure on a talos file-pipeline sibling path
 - **Bykea line / bounty:** "Server-side information disclosure (memory leaks) of infrastructure data" → **High–Critical, up to max ($5000)**.
-- **Surface:** the talos file service, `api-talos.bykea.net` / `*.bykea.net` (top reward band). The one publicly-known endpoint is **`/talos/api/v1/files/upload`**.
+- **Surface (endpoints recovered by static APK analysis of the in-scope apps):** the talos base host (set from remote config under prefs key `"talos"`; `*.bykea.net`, top reward band) serves a matched file pair — upload `POST /talos/api/v1/files/upload` (the disclosed Critical) and its retrieval sibling **`GET /talos/api/v1/show/content?entity_type=…&file_name=…&user_type=…`** (same `UploadGetFileResponse` type, same base URL).
 - **Hypothesis:** H1 **#3228011** (disclosed, paid, **Critical**) proved that the talos pipeline staged uploads on the server before S3 and leaked **chunks of server memory into the uploaded files**. The hypothesis is that a **sibling path of the same pipeline** (a different upload type, a download/serve path, or a processing step) still exhibits the same residual-memory behavior after the disclosed instance was patched.
 - **Evidence:** #3228011 (mechanism + Critical triage, identical service); talos confirmed in scope (`api-talos.bykea.net`); residual-memory/staged-file class (CWE-200/201/212).
-- **Verification step (human):** exercise a talos file path *other than* the patched `/files/upload` and inspect the returned/stored bytes for non-zeroed residual memory (stray ASCII, other requests' data, non-image padding).
+- **Verification step (human):** exercise `GET /talos/api/v1/show/content` (the retrieval sibling) and inspect the returned bytes for non-zeroed residual memory (stray ASCII, other requests' data, non-image padding); then the other upload flows (`api/v2/trips/upload-cnic`, `api/v2/driver/update/selfie`, `api/v1/driver/support-chat/media`, `uploadCarImageFile` which trusts a client `@Url` + `x-api-key`).
 - **Why it's the apex:** severity is confirmed **twice independently** — the disclosed Critical report *and* Bykea's reward table — on a confirmed in-scope max-band surface. The only unknown is which sibling path, recoverable via APK static analysis (no testing) or the live test.
 - **Duplicate caution:** must be a genuinely distinct endpoint from `/files/upload`; lead with the distinct path + the infrastructure-disclosure impact.
 
@@ -46,7 +46,7 @@
 
 ### BYK-26 / BYK-06 — Admin/support or gateway interface authentication bypass
 - **Bykea line / bounty:** "Admin/support interface authentication bypass with full access" → **Critical, $1200**.
-- **Surface:** `dis.bykea.net` (plain-HTTP dispatch back-office; archived routes `/addpartner`, `/update`, `/live_partners`, `/search`, `/attendance`, `/print`); `tomoe.bykea.net` (top-band, 0 resolved reports, Kong-gateway candidate — **note: Bykea running Kong is unconfirmed**).
+- **Surface:** `dis.bykea.net` (plain-HTTP dispatch back-office; archived routes `/addpartner`, `/update`, `/live_partners`, `/search`, `/attendance`, `/print`); **APK-recovered admin routes reachable from the mobile API** — `api/v1/admin/ad-categories`, **`api/v1/admin/ad-categories-backoffice`**, `api/v1/admin/ad-categories2`, `api/v1/admin/cities`; `tomoe.bykea.net` — static analysis confirms it as the hardcoded **`TRUSTED_HOST`** (`FollowupInterceptor`), i.e. an active privileged authenticated backend, not a zombie (Kong-gateway angle still unconfirmed).
 - **Hypothesis:** an admin/dispatch surface reachable without authentication, or a gateway admin API (e.g. Kong Admin, CVE-2020-11710) exposed unauthenticated.
 - **Verification step (human):** check liveness and auth posture at the **status-code level first**; confirm whether any unauthenticated admin/gateway function is exposed before anything further.
 - **Caveat:** liveness of these archived/zero-report hosts is unconfirmed; this is premise-contingent.
@@ -55,11 +55,11 @@
 
 ## HIGH TIER (Bykea's table caps these below Critical)
 
-### BYK-32 — LFR / path traversal on the talos file service — **$1000** (top High line)
-"Local file access and manipulation (LFR, RFI) without jail/sandbox/chroot/file-type restrictions." Surface: talos + any file-serve/download endpoint. Hypothesis: path traversal in a filename/key/path parameter reads arbitrary server files. Verify: supply a traversal path to a download/serve endpoint lacking canonicalization/allow-list.
+### BYK-32 — LFR / path traversal (and IDOR) on `/talos/api/v1/show/content` — **$1000 / $750**
+"Local file access and manipulation (LFR, RFI) without jail/sandbox/chroot/file-type restrictions." **APK-recovered endpoint: `GET /talos/api/v1/show/content?entity_type=…&file_name=…&user_type=…`** — it returns a server file selected by the client-supplied `file_name`. Hypothesis: path traversal via `file_name` → arbitrary file read ($1000 LFR line); and the `user_type`/`entity_type`/`file_name` trio is an **IDOR** to fetch another user's uploaded document — CNIC, license, selfie → cross-user PII ($750). Verify: supply a traversal sequence in `file_name`, and another user's identifiers in the type params, on an endpoint that appears to lack canonicalization/ownership checks.
 
 ### BYK-33 — Customer/driver account takeover — **$750**
-Surface: `raptor.bykea.net/v2/authenticate/customer`, the OTP login/reset flows, both apps. Grounded in the confirmed **4-digit OTP** (10⁴ space) and the confirmed **token-in-URL (CWE-598)** pattern (`?_id=&token_id=`); Bykea's security.txt keeps ATO-capable rate-limiting **in scope**. Vectors (conceptual): OTP brute-force (weak lockout), OTP leakage in an API response, reset identifier-confusion, token leakage via logs/`Referer`. Verify: whether OTP-verify/reset enforces lockout and binds the OTP to the correct identifier.
+Surface: `raptor.bykea.net/v2/authenticate/customer` + **APK-recovered OTP/auth endpoints** — driver: `api/v1/driver/otp/generate`, `api/v1/driver/otp/verify`, `api/v1/driver/signup/otp/verify`, `api/v1/driver/offline/ride/otp`, `api/v1/common/relogin`, `api/v1/common/authenticators`; customer: `api/v1/users/register`, `/verifyUser`, `/relogin`, `/checkUser`. Grounded in the confirmed **4-digit OTP** (10⁴ space) and the confirmed **token-in-URL (CWE-598)** pattern (`?_id=&token_id=`); Bykea's security.txt keeps ATO-capable rate-limiting **in scope**. (A `GET api/v2/csrf/token` exists in both apps — also test anti-CSRF posture.) Vectors (conceptual): OTP brute-force (weak lockout), OTP leakage in an API response, reset identifier-confusion, token leakage via logs/`Referer`. Verify: whether OTP-verify/reset enforces lockout and binds the OTP to the correct identifier.
 
 ### BYK-34 — Stored/blind XSS in the dispatch/support back-office — **$750**
 "Admin/support interface blind XSS." Surface: `dis.bykea.net` console. Attacker-controlled fields that flow into it: free-text **pickup/dropoff addresses** (per H1 **#2374730**), names, vehicle/profile fields, support-chat text. Hypothesis: a script-bearing field value is stored, then executes in a dispatcher/agent's privileged session. Verify: whether the console output-encodes these fields (and whether it is reachable — liveness archived-only).

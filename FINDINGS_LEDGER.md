@@ -583,3 +583,22 @@ Closed the remaining lines so **every line of Bykea's published reward schedule 
 Took the last test-free strengthening move first: read Bykea's Postman **Collection endpoint paths** (allowed; only Environment credential values are off-limits). Two targeted searches surfaced no public Bykea Postman workspace with the talos collection → concrete sibling endpoint paths are NOT publicly recoverable (only via APK, not authorized, or live interaction, forbidden). Last research-side lever exhausted.
 
 **Determination (reasoned judgment, not deferred): BYK-TALOS is the most perfect Critical hypothesis research-only can produce.** (1) Mechanism = identical to H1:3228011, a disclosed/paid/explicitly-Critical Bykea report (talos residual-memory/staged-file leak) — proven to have existed and been triaged Critical on this exact service. (2) Severity confirmed twice independently (the report + Bykea's reward table). (3) Surface confirmed in-scope, top reward band (api-talos/*.bykea.net, $2000-5000). (4) Single named residual: does a sibling pipeline path still leak post-patch. Point 4 IS a live request = the forbidden test = the human's job. "Perfect hypothesis" ≠ "confirmed finding"; the gap between them is exactly one forbidden test — the definitional boundary of research-only work, not a flaw. Every research-side property is maximized → the ceiling. Fixing BYK-TALOS as apex; not manufacturing further rounds (would restate, not strengthen). Next status-changing action is the human's live test under program rules. Nothing sent to Bykea; nothing tested.
+
+### Round 25 — APK static analysis (user-authorized "go"): concrete talos siblings recovered
+
+Pulled both in-scope base APKs from Aptoide (authenticity verified: signed CN=Bykea, malware TRUSTED, exact md5), decompiled with jadx — pure static analysis, ZERO requests to Bykea. Apps: customer com.bykea.pk v8.62, partner com.bykea.pk.partner v11.61.
+
+**BYK-TALOS now concrete.** The partner `Backend` Retrofit interface is built with a base URL from prefs key `"talos"` (`Backend.getTalos()`). The file subsystem is a matched pair sharing `UploadGetFileResponse`:
+- Upload (disclosed Critical): `@POST api/v1/files/upload @Multipart` parts user_type/file_type/entity_type/file → `/talos/api/v1/files/upload`.
+- **Retrieval SIBLING (the recovered concrete path): `@GET api/v1/show/content` params entity_type/file_name/user_type → `GET /talos/api/v1/show/content?entity_type=&file_name=&user_type=`.**
+This is the sibling BYK-TALOS named — test its response bytes for the same residual server-memory disclosure.
+
+**BYK-32 now concrete.** `show/content` reads a server file by client `file_name` → LFR/path-traversal ($1000); the user_type/entity_type/file_name trio → IDOR to fetch another user's CNIC/license/selfie ($750). One endpoint, two High lines, on the confirmed talos pipeline.
+
+Other upload siblings on the Backend family: `uploadCarImageFile` (@Url + x-api-key + x-image-type headers), `api/v2/trips/upload-cnic`, `api/v2/driver/update/selfie`, `api/v1/chat/fileupload`, `api/v1/driver/support-chat/media`.
+
+Sharpened with concrete endpoints: **BYK-33** OTP/auth — driver otp/generate, otp/verify, signup/otp/verify, common/relogin, common/authenticators; customer users/register, verifyUser, relogin; (api/v2/csrf/token exists both apps). **BYK-29** NoSQLi — trips/create, bookings/list, driver/loadboard/{id}, driver/batches/, bids/{trip_id}. **BYK-26** admin — customer app refs api/v1/admin/ad-categories[-backoffice/2], admin/cities; `tomoe.bykea.net` is the hardcoded TRUSTED_HOST (FollowupInterceptor) = active privileged backend. **BYK-25** wallet — driver/withdrawal, bankAccounts, topup, topupToPassenger, getWallets.
+
+Host inventory refined (apps' actual refs): tomoe.bykea.net (TRUSTED_HOST, both apps), googleplaces.bykea.net (both), maps.bykea.net, api-loadboard.bykea.net, **mis-be-pk.bykea.net (new, MIS backend)**; talos + belaz base URLs set from remote config at runtime (belaz = PnD service: belazBaseUrl + api/v1/booking/partner/cancel/{id}).
+
+Net: apex is now as concrete as static analysis allows — GET /talos/api/v1/show/content (file_name/entity_type/user_type) as the matched sibling of the disclosed-Critical upload, carrying 3 High–Critical angles (residual-memory on read, LFR via file_name, IDOR via type params). Remaining step unchanged in kind: the human's live test. Nothing sent to Bykea; only public in-scope app binaries read.
