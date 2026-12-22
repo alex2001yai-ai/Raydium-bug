@@ -188,4 +188,47 @@ Program context: hackerone.com/bykea, 16 in-scope assets (2 Android apps, 1 iOS 
 | **Why this severity** | Sits in the program's own lower bounty tier (pays $0 at Low / $350–600 at Critical vs. $2,000–5,000 on the core API/wallet tier) — Bykea's own severity model treats this cluster as lower-value; no dated evidence it changed in the last 2–6 months |
 | **Confidence** | Very low — included only so it isn't re-proposed later without new evidence |
 
-**Severity ranking summary:** BYK-01, BYK-02, BYK-03 → **High** (ceiling Critical for BYK-01/03 pending confirmation; BYK-03 floors to Medium if it turns out view-only). BYK-04 → **Medium** (high potential impact, low confidence/currency — verify before investing time). BYK-05 → **Low/useless** as it stands. **None are rated Critical outright** — that would require live confirmation, which this research deliberately did not perform.
+**Severity ranking summary (Round 1):** BYK-01, BYK-02, BYK-03 → **High** (ceiling Critical for BYK-01/03 pending confirmation; BYK-03 floors to Medium if it turns out view-only). BYK-04 → **Medium** (high potential impact, low confidence/currency — verify before investing time). BYK-05 → **Low/useless** as it stands.
+
+### Round 2 — precedent deep-dive strengthens the set
+
+A follow-up pass pulled the actual disclosed-report titles/mechanisms from Bykea's HackerOne history (HackerOne report pages + the Vulners.com H1 mirror), not just the Hacktivity feed's bare "resolved" entries. Nine confirmed incidents now anchor this section (full table and citations in `reports/Bykea HackerOne vulnerability hypotheses.md`, "ROUND 2"): a Sep 2020 full-database compromise; a Nov 2020/Jan 2021 unauthenticated 400M-record Elasticsearch exposure (PII, GPS, unencrypted employee credentials, Easypaisa/JazzCash payment records); and seven dated 2023–2025 HackerOne reports — WebSocket `trip_no` disclosure (Oct 2023), booking/bid IDOR (~Feb 2024), fare-manipulation BAC (Nov 2024), a Critical orphaned-endpoint leak at `/talos/api/v1/files/upload` (Apr 2025), a MongoDB schema/log leak via an unauthenticated endpoint (Jul 2025), a batch-booking cancellation/lock flaw (Aug 2025), and a rental-trip bid-floor validation gap (Sep 2025) — plus an undated Bronze-Partner-Wallet negative-balance bypass via chaining three backend endpoints. **The common root cause across 7 of 9: a precondition is checked once, early or in isolation, and never re-verified at the step that actually moves money or state** — confirmed as recently as September 2025.
+
+### BYK-06 — Kong Admin API exposure on `tomoe.bykea.net` (NEW)
+
+| Field | Value |
+|---|---|
+| **Severity (assessed)** | **Critical if present** — full control of routes/plugins/auth for 100% of mobile traffic through Bykea's single API gateway |
+| **Status** | Hypothesis (Unconfirmed) — not checked against the live host |
+| **Mechanism** | Admin-API exposure: Kong's control-plane API defaults to port 8001/8444 with no authentication unless explicitly bound to localhost/RBAC — the pattern behind CVE-2020-11710 and widely documented industry-wide (Shodan-indexed in the thousands), almost always inherited from Kong's own Docker-Hub example config |
+| **Why this severity** | `tomoe.bykea.net` is explicitly named in scope as the Kong gateway for *all* mobile traffic, yet has **zero** resolved reports despite being in scope since Sep 2024 — essentially unexamined; if the admin port is reachable, impact is total (modify live routes, install malicious plugins, extract consumer credentials, disable auth) |
+| **Confidence** | Low-Medium — binary environment fact, not graded; near-zero cost to check (a single request to a named port), maximal payoff if true |
+
+### BYK-07 — Sibling orphaned/legacy internal endpoints beyond `/talos/api/v1/files/upload` (NEW)
+
+| Field | Value |
+|---|---|
+| **Severity (assessed)** | **High-to-Critical** — matches the exact rating of the precedent it's modeled on |
+| **Status** | Hypothesis (Unconfirmed) |
+| **Mechanism** | Missing authentication / improper access control on a decommissioned-but-still-routed internal endpoint |
+| **Why this severity** | A Critical bounty was already paid in Apr 2025 for exactly this class at `/talos/api/v1/files/upload` — an internal namespace ("talos") absent from Bykea's own five publicly-named microservices, proving the real backend is larger than what's disclosed; a second, different-root-cause-but-same-family bug (MongoDB schema leak) was paid 3 months later (Jul 2025), showing no systemic sweep followed the first fix. Discoverable non-invasively via static extraction of hardcoded route strings from the customer/partner APKs — no live testing required to generate candidates |
+| **Confidence** | Medium — pattern is strongly evidenced by Bykea's own paid history; locating the specific sibling endpoint takes static-analysis effort, not luck |
+
+### Confidence upgrades to BYK-01 / BYK-02 / BYK-03
+
+Each now maps to an **exact, already-paid bug on this program**, not a generically-inferred pattern:
+- **BYK-01** (wallet crediting, `pay.bykea.com`) ↔ Bronze-Partner-Wallet-restriction bypass (same family: a wallet precondition checked once, not re-verified at the money-moving step). Confidence → **Medium-High**.
+- **BYK-02** ("Bill to Company" cross-tenant IDOR) ↔ Nov 2024 fare-manipulation BAC + Aug 2025 batch-booking-cancellation flaw (same family: a monetary/state parameter trusted without re-verifying the requester's relationship to it). Confidence → **Medium-High**.
+- **BYK-03** (B-Fleet / `kronos*` IDOR) ↔ Bronze-Partner-Wallet bypass, applied to a financial product built by a team hired in the last 4 months, i.e. after every disclosed report above — no equivalent public fix exists yet for this newer code. Confidence → **Medium-High**.
+
+### Updated severity ranking (Round 2 — supersedes Round 1 ordering)
+
+1. **BYK-06** — Kong Admin API exposure — **Critical ceiling**, near-zero cost to check, zero prior researcher attention
+2. **BYK-07** — Sibling orphaned endpoints — **High-Critical**, matches an exact prior Critical bounty
+3. **BYK-01** — Cross-role wallet crediting — **High**, matched to real precedent
+4. **BYK-02** — "Bill to Company" cross-tenant IDOR — **High**, matched to real precedent
+5. **BYK-03** — B-Fleet / `kronos*` IDOR — **High ceiling**, matched to real precedent, newest code
+6. **BYK-04** — Merchant webhook forgery — **Medium**, unchanged
+7. **BYK-05** — Geocoding SSRF — **Low/useless**, unchanged
+
+**Still none confirmed Critical by live testing** — BYK-06 and BYK-07 are named mechanism classes with public documented precedent (a CVE pattern; Bykea's own paid bounty), not confirmed findings. Verifying them is the next step, within the program's own rules, and was deliberately not done here.
