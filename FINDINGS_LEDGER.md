@@ -344,3 +344,18 @@ Asked to make hypotheses *more likely true*, not just more numerous. Strongest a
 **BYK-20 — Weaker controls on the `*test*.bykea.net` staging wildcard (NEW).** Confirmed facts: in-scope, Critical max severity, zero resolved reports, and the only row in the whole 16-asset scope table with no stack-tag/description metadata listed at all. Mechanism: staging environments running production-equivalent code with weaker protections (debug mode, weak test credentials, unmirrored WAF rules, real data copied in) is one of the best-evidenced bug classes in web security generally — not Bykea-specific speculation — and Bykea's own willingness to relax controls for testing (its hardcoded-OTP policy for the main apps) shows the same institutional habit exists. **Severity: High, ceiling Critical. Confidence: Medium** — strong general pattern, thin asset-specific evidence.
 
 **Running total: 20 generated, 17 clear Critical/High.** Re-ranked: the zero-history quartet (BYK-06, BYK-03, BYK-19, BYK-20) now leads, ahead of mechanism-strength-only reasoning for the tempered trio (BYK-01, BYK-02, BYK-08).
+
+### Round 8 — a hard, citable asymmetry between Bykea's own two apps
+
+Pulled both apps' current live store listings. One fact is not inference or precedent-match but a direct contradiction between two declarations Bykea itself published:
+
+- Customer app (`com.bykea.pk`) Play "Data safety": **"Data is encrypted in transit."**
+- Driver app (`com.bykea.pk.partner`) Play "Data safety": **"Data isn't encrypted"** (collects Messages, App activity, App info/performance).
+
+Both apps are current (customer app updated Dec 16 2026; iOS v1.0.222), so not stale listings.
+
+**BYK-21 — Driver app may transmit sensitive data without transport encryption (NEW).** The driver app carries the platform's most sensitive payloads — wallet/top-ups, invoicing (`kronos*`), and the KYC docs from BYK-11 — yet its own publisher declares it does *not* encrypt data, while the less-sensitive customer app declares that it does. That internal asymmetry (same company, two apps, opposite declarations, weaker one holds more sensitive data, and it's the less-scrutinized app at 3% of resolved reports) is the signal. Cleartext transmission of wallet/KYC/location is squarely in scope — the opposite of the program's "sensitive data protected by TLS" exclusion. **Severity: High, ceiling Critical. Confidence: Medium**, with the explicit caveat that Play "Data safety" labels are self-declarations, often inaccurate, and modern Android blocks cleartext by default — so this needs a researcher to capture the driver app's actual traffic before it's more than a hypothesis.
+
+**Strengthens BYK-18:** customer reviews (iOS + Android) confirm the app has no ride-share/track-sharing feature — live tracking is booker-only *by design* — so an authorization gap on the live-location channel breaks an intended safety boundary, raising BYK-18's severity ceiling (confidence unchanged).
+
+**Running total: 21 generated, 18 clear Critical/High.** BYK-21 ranks 5–6, below the confirmed-zero-asset quartet, ahead of the precedent-generalization hypotheses.
