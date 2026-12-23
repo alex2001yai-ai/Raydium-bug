@@ -23,12 +23,22 @@ body**, not derived from the Bearer token:
   asset that principal can act on; also takes an optional `tenantId` query parameter.
 - `POST .../access/v2/search/principals` — inverse: given `{action, assetId}`, returns every
   principal who can act on that asset.
+- **`POST .../access/v2/directory/query?directoryId=<UUID>`** — DirectoryQuery, the highest-
+  priority test of the four. Same client-supplied `principal`, plus `query{action,assetId}`
+  and an arbitrary `context` object, plus the same optional `tenantId`. Its documented
+  response includes a `records` array shaped like
+  `{"app_id":256,"role_id":1885,"role_name":"GlobalAdmin","permissions":[{"permission_id":1,"permission_name":"manage_users"}]}`
+  — this endpoint returns actual role/permission records, not just an allow/deny decision.
 
-Test whether a Bearer token for one integration can query a `principal.id`/`tenantId` other
-than the one it was actually configured to represent. If so, that's org-wide access-graph
-enumeration at minimum (see `CrowdStrike HackerOne vulnerability hypotheses.md`, CS-APEX, for
-the full reasoning and severity mapping). Prioritize this over the generic hypothesis seeds
-below — it's a precise, single-pass/fail test, not a speculative angle.
+Test whether a Bearer token for one integration can query a `principal.id`/`directoryId`/
+`tenantId` other than the one it was actually configured to represent. On DirectoryQuery
+specifically, that means: can you learn another employee's real role and permissions (e.g.,
+confirm who holds `GlobalAdmin`)? That's a concrete privileged-user map handed to anyone
+holding one valid integration token, not just abstract access-graph enumeration — see
+`CrowdStrike HackerOne vulnerability hypotheses.md`, CS-APEX, for the full reasoning and
+severity mapping. Prioritize DirectoryQuery, then search/assets and search/principals, over
+the generic hypothesis seeds below — these are precise, single-pass/fail tests, not
+speculative angles.
 
 ---
 
