@@ -13,6 +13,23 @@ Corporate Tools currently has far more under-hunted Critical-tier surface (sever
 zero-report hosts vs. six here). CrowdStrike pays more per Critical ($10,000 flat vs.
 Corporate Tools' $2,000–5,000), so it's still worth working — just after.
 
+**Sharpest lead on this program, confirmed from SGNL's own public API docs
+(`developer.sgnl.ai`, "SGNL Public API v2.0.0"), not just inference:** the Access API's core
+endpoints take the principal being evaluated as a **client-supplied field in the JSON
+body**, not derived from the Bearer token:
+- `POST https://<clientName>.sgnlapis.cloud/access/v2/evaluations` — body
+  `{"principal":{"id":"...","ipAddress":"...","deviceId":"..."},"queries":[{"action":"...","assetId":"..."}]}`.
+- `POST .../access/v2/search/assets` — same client-supplied `principal.id`, returns every
+  asset that principal can act on; also takes an optional `tenantId` query parameter.
+- `POST .../access/v2/search/principals` — inverse: given `{action, assetId}`, returns every
+  principal who can act on that asset.
+
+Test whether a Bearer token for one integration can query a `principal.id`/`tenantId` other
+than the one it was actually configured to represent. If so, that's org-wide access-graph
+enumeration at minimum (see `CrowdStrike HackerOne vulnerability hypotheses.md`, CS-APEX, for
+the full reasoning and severity mapping). Prioritize this over the generic hypothesis seeds
+below — it's a precise, single-pass/fail test, not a speculative angle.
+
 ---
 
 ## Ground truth (fetched live, December 2026)
@@ -114,9 +131,21 @@ telemetry pipeline, added within the last day). Work those before the 85-report
 `*.crowdstrike.com` wildcard. Max severity is Critical everywhere in scope.
 
 === HYPOTHESIS SEEDS BY ASSET CLASS ===
-- sgnl.* (identity/runtime-access-control SaaS): auth bypass in the policy-evaluation API;
-  tenant isolation IDOR (a cross-tenant leak in an access-decision path is severe and
-  on-theme); JWT/OAuth token scope or validation flaws; admin console exposure.
+- sgnl.* — PRIORITY TEST, confirmed from SGNL's own public API docs (developer.sgnl.ai):
+  `POST https://<clientName>.sgnlapis.cloud/access/v2/evaluations` and `.../access/v2/search/assets`
+  take `principal.id` (and `search/assets` also takes `tenantId`) as plain fields in the
+  JSON request body, authenticated only by a Bearer token. Using one of your own SGNL
+  integration tokens, test whether you can supply a `principal.id`/`tenantId` other than the
+  one that token's integration was actually configured to represent, and still get a real
+  decision back from `/evaluations` or a real asset list back from `/search/assets`. Also
+  test `.../access/v2/search/principals` (`{action, assetId}` only, no principal field in
+  the documented schema at all) for the same scoping question. If token scope isn't enforced
+  on these fields, you can enumerate another principal's/tenant's entire access graph. This
+  is a precise, single-pass/fail test — treat it as higher priority than the generic seeds
+  below.
+- sgnl.* (generic, lower priority than the above): auth bypass in the policy-evaluation API
+  beyond the scoping question; JWT/OAuth token scope or validation flaws; admin console
+  exposure.
 - onum.* (telemetry pipeline SaaS): SSRF via data-source/destination configuration (check
   whether arbitrary-URL targets are validated against internal/cloud-metadata ranges); tenant
   isolation IDOR on pipeline configs/streamed data; injection in query/transform syntax;
