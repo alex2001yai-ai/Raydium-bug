@@ -3,329 +3,351 @@
 <head>
 <meta charset="utf-8">
 <title>Snowman Sunday</title>
-<meta name="claude:search" content="A cozy winter browser game about building snowmen. Roll a snowball through fresh snow to grow it, hide from the sun under trees, stack three balls dropped by robins, then decorate with scarves, hats and carrots. Finished snowmen live on a peach-pink hill and visit each other. Casual, cute, touch or mouse.">
+<meta name="claude:search" content="A cozy top-down pixel art winter game. Walk a snowy valley, scoop up snowballs and push them to make them grow, stack three into a snowman, dress it with hats and scarves you find, and build snowmen for the neighbours who ask. Blue and cream snow, log cabin, pines, day and night. Touch, mouse or keyboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light;--ink:#3b2150;--red:#d92b3a;--cream:#fff8f0}
+:root{color-scheme:light;--ink:#33253f;--cream:#f4f2e4;--wood:#6b4a3a;--navy:#3d4f94;--red:#c9415a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;overflow:hidden;background:#ffc9b0;color:var(--ink);font:500 17px/1.4 Grandstander,"Comic Sans MS",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
-canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+body{margin:0;overflow:hidden;background:#b9d0e5;color:var(--ink);font:400 18px/1.3 "Pixelify Sans",ui-monospace,monospace;-webkit-user-select:none;user-select:none}
+canvas{image-rendering:pixelated}
+#c{position:fixed;left:0;top:0;touch-action:none}
 [hidden]{display:none!important}
-h1{position:fixed;top:clamp(16px,4vh,40px);left:0;right:0;margin:0;padding:0 64px;text-align:center;font-size:clamp(34px,8vw,60px);line-height:1;font-weight:800;pointer-events:none}
-button{font:700 18px/1 inherit;font-family:inherit;color:var(--ink);background:var(--cream);border:0;border-radius:16px;min-height:48px;padding:6px 18px 2px;cursor:pointer;box-shadow:0 4px 0 #c9a6b8;touch-action:manipulation}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #c9a6b8}
-button:disabled{opacity:.55;cursor:default}
-button.go{background:var(--red);color:#fff;box-shadow:0 4px 0 #8f1630;font-size:20px;min-height:56px;padding-inline:26px}
-button.go:active{box-shadow:0 1px 0 #8f1630}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#mute{position:fixed;top:12px;right:12px;width:48px;padding:0;z-index:3;display:grid;place-items:center}
-#mute svg{width:24px;height:24px}
-.foot{position:fixed;left:0;right:0;bottom:20px;display:flex;gap:12px;justify-content:center;align-items:center;padding:0 16px;pointer-events:none;flex-wrap:wrap}
-.foot>*{pointer-events:auto}
-#hud{position:fixed;top:12px;left:12px;right:72px;display:flex;gap:12px;align-items:center;pointer-events:none}
-#hud canvas{width:64px;height:92px;flex:none;background:#ffd9c7;border-radius:16px}
-#say{margin:0;background:var(--ink);color:#fff;border-radius:16px;padding:10px 16px 7px;font-weight:700;max-width:30ch}
-#say.hot{background:#ffd34d;color:var(--ink)}
-#deco{position:fixed;left:0;right:0;bottom:0;background:var(--ink);padding:12px 16px 16px}
-#tray{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 12px;max-width:980px;margin:auto}
-#tray button{position:relative;flex:none;width:72px;height:72px;padding:0;background:#fff;box-shadow:none;touch-action:pan-x}
-#tray canvas{width:72px;height:72px;display:block;pointer-events:none}
-#tray span{position:absolute;right:6px;bottom:3px;font-size:14px}
-#tray p{color:#fff;margin:24px auto}
-#done{display:flex;gap:10px;max-width:980px;margin:auto}
-#name{flex:1;font:700 18px inherit;font-family:inherit;font-size:18px;border:0;border-radius:16px;padding:4px 16px 0;background:#fff;color:var(--ink);min-height:52px}
-#done .go{min-height:52px;font-size:18px;padding-inline:18px;flex:none}
-.page{position:fixed;top:50%;width:48px;padding:0;display:grid;place-items:center}.page svg{width:22px;height:22px}#prev{left:12px}#next{right:12px}
-#card{position:fixed;left:50%;top:clamp(84px,17vh,140px);transform:translateX(-50%);width:min(420px,calc(100% - 32px));background:var(--cream);border-radius:24px;padding:22px 22px 18px;box-shadow:0 8px 0 #c9a6b8;z-index:4}
-#card h2{margin:0 0 6px;font-size:28px;line-height:1.1;overflow-wrap:anywhere}
-#card p{margin:0 0 16px}
-#card div{display:flex;gap:8px;flex-wrap:wrap}
-#card button{background:#ffd9c7;box-shadow:none}
+button{font:600 18px/1.1 "Pixelify Sans",ui-monospace,monospace;color:var(--ink);background:var(--cream);border:3px solid var(--ink);border-radius:0;min-height:48px;padding:6px 14px;cursor:pointer;box-shadow:inset -3px -3px 0 #cfd3d6;touch-action:manipulation}
+button:active{box-shadow:inset 3px 3px 0 #cfd3d6}
+:focus-visible{outline:3px solid #ffd773;outline-offset:2px}
+#act{position:fixed;right:16px;bottom:24px;min-width:128px;min-height:68px;font-size:21px;background:var(--red);color:#fff;box-shadow:inset -4px -4px 0 #8f2946}
+#act:active{box-shadow:inset 4px 4px 0 #8f2946}
+#act.off{background:#8795b5;box-shadow:inset -4px -4px 0 #6a789b}
+#task{position:fixed;left:12px;top:12px;max-width:min(300px,calc(100% - 140px));background:var(--wood);color:#fff;border:3px solid var(--ink);box-shadow:inset 0 3px 0 #8a6350,inset 0 -3px 0 #523629;padding:9px 12px 10px;margin:0;pointer-events:none;line-height:1.2}
+#dial{position:fixed;right:12px;top:12px;width:108px;height:108px;pointer-events:none}
+#dial canvas{width:108px;height:108px;display:block}
+#dial b,#dial span{position:absolute;left:0;right:0;text-align:center;line-height:1}
+#dial b{top:50px;font-size:17px;color:var(--ink)}#dial span{top:73px;font-size:14px;color:#fff}
+#mute{position:fixed;right:12px;top:126px;width:48px;padding:0;display:grid;place-items:center}
+#mute canvas{width:28px;height:28px}
+#tip{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;background:var(--ink);color:#fff;padding:9px 14px;text-align:center;pointer-events:none}
+#talk{position:fixed;width:min(270px,calc(100% - 24px));background:var(--cream);padding:18px 16px 12px;border-radius:14px;box-shadow:0 4px 0 #a9b6c4;cursor:pointer}
+#talk b{position:absolute;top:-14px;left:14px;background:var(--navy);color:#fff;padding:3px 12px 4px;border-radius:9px;font-weight:600}
+#talk p{margin:0}
+#dress{position:fixed;inset:0;margin:auto;width:min(560px,calc(100% - 24px));height:max-content;max-height:calc(100% - 24px);overflow-y:auto;background:var(--cream);border:4px solid var(--ink);box-shadow:0 0 0 4px var(--wood),0 0 0 8px var(--ink);padding:14px;display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px}
+#big{width:100%;aspect-ratio:1/1.25;display:block;background:#8bb5de;border:3px solid var(--ink)}
+#tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;align-content:start}
+#tray button{padding:0;aspect-ratio:1;display:grid;place-items:center;background:#dbe6ec;box-shadow:none}
+#tray button[aria-pressed=true]{background:#ffd773}
+#tray canvas{width:44px;height:44px}
+#dress form{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+#name{flex:1 1 150px;font:600 18px "Pixelify Sans",ui-monospace,monospace;border:3px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);min-height:48px;padding:0 12px}
+#dress .go{background:var(--red);color:#fff;box-shadow:inset -3px -3px 0 #8f2946}
+@media(max-width:460px){#dress{grid-template-columns:1fr}#big{aspect-ratio:1.7}#tray{grid-template-columns:repeat(5,minmax(0,1fr))}#name{flex-basis:100%}#form button{flex:1}}
+@media(max-height:560px){#big{aspect-ratio:1.2}}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Snowman Sunday game area"></canvas>
-<h1 id="title">Snowman Sunday</h1>
-<button id="mute" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h4l5 4v-13l-5 4z" fill="currentColor"/><path id="wav" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
-<div id="hud" hidden><canvas id="plan" width="128" height="184" aria-hidden="true"></canvas><p id="say" role="status"></p></div>
-<div class="foot" id="home"><button class="go" id="start">Roll a snowman</button><button id="meet">Meet them</button></div>
-<button class="page" id="prev" aria-label="Newer snowmen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><button class="page" id="next" aria-label="Older snowmen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
-<div class="foot" id="act" hidden><button id="quit">Back to hill</button><button class="go" id="main">That's big enough</button></div>
-<div id="deco" hidden><div id="tray"></div><form id="done"><input id="name" maxlength="22" autocomplete="off" aria-label="Snowman's name"><button class="go">Put on the hill</button></form></div>
-<section id="card" hidden aria-live="polite"><h2 id="cname"></h2><p id="cstory"></p><div><button id="cnext">Next one</button><button id="cmelt">Let it melt</button><button id="cclose">Close</button></div></section>
+<canvas id="c" aria-label="Snowy valley seen from above"></canvas>
+<p id="task" role="status"></p>
+<div id="dial"><canvas id="dc" width="54" height="54"></canvas><b id="clock"></b><span id="day"></span></div>
+<button id="mute" aria-label="Sound" aria-pressed="true"><canvas id="mc" width="14" height="14"></canvas></button>
+<p id="tip" hidden></p>
+<div id="talk" role="status" hidden><b id="who"></b><p id="line"></p></div>
+<button id="act">Make snowball</button>
+<section id="dress" aria-label="Dress the snowman" hidden><canvas id="big"></canvas><div id="tray"></div><form id="form"><input id="name" maxlength="20" autocomplete="off" aria-label="Snowman's name"><button type="button" id="knock">Knock down</button><button class="go">Done</button></form></section>
 <script>
 {
-const $=i=>document.getElementById(i), cv=$('c'), g=cv.getContext('2d');
+const $=i=>document.getElementById(i),TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot,F=Math.floor,R=Math.round;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const rnd=(a=1,b=0)=>b+Math.random()*(a-b), pick=a=>a[Math.random()*a.length|0], clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), TAU=Math.PI*2;
-const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const INK='#3b2150',SHADE='#c3b4e6';
-let w=0,h=0,T=0,phase='hill',parts=[],page=0,talk=null,sel=-1;
+let seed=7;const sr=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};   // fixed seed: the valley is always the same valley
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const C={cream:'#eef1e6',light:'#dbe6ec',mid:'#b9d0e5',deep:'#8bb5de',blue:'#6a97cc',ink:'#33253f',pine:'#34523f',dark:'#26323a',wood:'#6b4a3a',wood2:'#523629',gold:'#8f6f3f'};
+const P=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w|0,h|0)};
+const disc=(g,c,cx,cy,rx,ry=rx)=>{g.fillStyle=c;for(let y=-Math.ceil(ry);y<=ry;y++){const q=1-(y/(ry+.3))**2;if(q>0){const w=R(rx*Math.sqrt(q));g.fillRect(R(cx)-w,R(cy)+y,w*2+1,1)}}};
+const seg=(g,c,x0,y0,x1,y1)=>{g.fillStyle=c;const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0||1;for(let i=0;i<=n;i++)g.fillRect(R(x0+(x1-x0)*i/n),R(y0+(y1-y0)*i/n),1,1)};
+function outline(c,col=C.ink){const g=c.getContext('2d'),w=c.width,h=c.height,d=g.getImageData(0,0,w,h).data,a=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[(y*w+x)*4+3]>0;g.fillStyle=col;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!a(x,y)&&(a(x-1,y)||a(x+1,y)||a(x,y-1)||a(x,y+1)))g.fillRect(x,y,1,1);return c}
 
-/* ---------- saving: two copies, each checked before use ---------- */
-const KEY='snowman-sunday-v1';
-const num=v=>typeof v==='number'&&isFinite(v);
-const okMan=m=>!!m&&Array.isArray(m.r)&&m.r.length===3&&m.r.every(v=>num(v)&&v>5&&v<90)&&Array.isArray(m.o)&&m.o.length===3&&m.o.every(num)&&Array.isArray(m.items)&&m.items.every(i=>i&&ITEMS[i.k]&&num(i.x)&&num(i.y)&&num(i.s)&&num(i.c));
-function load(){for(const k of[KEY,KEY+'-backup'])try{const d=JSON.parse(localStorage.getItem(k));if(d&&Array.isArray(d.men))return{men:d.men.filter(okMan),cur:d.cur,phase:d.phase,mute:!!d.mute}}catch(e){}return null}
-const pack=()=>({men,cur,phase,mute});
-function save(){try{const old=localStorage.getItem(KEY);if(old)localStorage.setItem(KEY+'-backup',old);localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}}
-
-/* ---------- sound ---------- */
+/* ================= sound ================= */
 let mute=false,ac;
-function tone(f,d=.12,type='sine',v=.12,to=f){if(mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(a).connect(ac.destination);o.start();o.stop(n+d)}catch(e){}}
-const sfx={crunch:()=>tone(rnd(190,130),.05,'triangle',.05,90),get:()=>{tone(660,.1);setTimeout(()=>tone(990,.16),80)},bump:()=>tone(120,.18,'square',.06,60),plop:()=>tone(240,.22,'sine',.2,80),pop:()=>tone(420,.08,'sine',.12,640),yay:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.2,'triangle',.1),i*95))};
+function tone(f,d=.12,type='square',v=.05,to=f){if(mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(a).connect(ac.destination);o.start();o.stop(n+d)}catch(e){}}
+const seq=(a,t=90)=>a.forEach((f,i)=>setTimeout(()=>tone(f,.16),i*t));
+const sfx={step:()=>tone(150+Math.random()*50,.04,'triangle',.05,90),get:()=>seq([660,990]),scoop:()=>tone(200,.14,'triangle',.14,420),stack:()=>tone(260,.2,'triangle',.18,90),no:()=>tone(150,.14,'square',.04,110),yay:()=>seq([523,659,784,1047]),talk:()=>tone(330+Math.random()*120,.06,'square',.03),pop:()=>tone(440,.07,'square',.04,620)};
 
-/* ---------- drawing helpers ---------- */
-const circ=(g,x,y,r,f)=>{g.beginPath();g.arc(x,y,Math.max(0,r),0,TAU);g.fillStyle=f;g.fill()};
-const ell=(g,x,y,a,b,f,rot=0)=>{g.beginPath();g.ellipse(x,y,a,b,rot,0,TAU);g.fillStyle=f;g.fill()};
-const path=(g,d,f,s,lw=2)=>{const p=new Path2D(d);if(f){g.fillStyle=f;g.fill(p)}if(s){g.strokeStyle=s;g.lineWidth=lw;g.lineCap=g.lineJoin='round';g.stroke(p)}};
-function ball(g,x,y,r,specks){
-  g.save();g.beginPath();g.arc(x,y,r,0,TAU);g.clip();
-  g.fillStyle=SHADE;g.fillRect(x-r,y-r,2*r,2*r);
-  circ(g,x-r*.16,y-r*.2,r*1.02,'#ece3f7');circ(g,x-r*.26,y-r*.32,r*.88,'#fffdfa');
-  if(specks)for(const s of specks)if(s.z>.1)ell(g,x+s.x*r*.94,y+s.y*r*.94,r*s.q*(.4+s.z*.6),r*s.q*.6,s.g?'#7fa98a':'#dccff0',s.a);
-  g.restore();
-}
-/* Every item is drawn for a ball of radius 30, origin at its anchor. */
-const CLOTH=['#d92b3a','#f2a91c','#1f8a8c','#8b4fc4'],DARK=['#a01830','#c97a10','#136468','#643398'];
-const ITEMS={
-  coal:{n:'coal',d:(g)=>{circ(g,0,0,3.9,'#2a1b38');circ(g,-1.2,-1.3,1.1,'#8d7da3')}},
-  carrot:{n:'carrot nose',d:g=>{path(g,'M-3-5Q-6 0-3 5Q10 4 23 1Q10-5-3-5Z','#f47a1f');path(g,'M-4 2Q-4 4-3 5Q10 4 23 1Q10 1-4 2Z','#c9540f');path(g,'M4-4l1 3M10-2.6l1 2.4','','#c9540f',1.3)}},
-  twig:{n:'twig arm',flip:1,d:g=>path(g,'M-5 3Q12-1 36-15M20-6L27-20M26-10L39-7','','#6b3f2a',3.6)},
-  scarf:{n:'scarf',cloth:1,d:(g,c)=>{path(g,'M9 3L22 1L27 31L14 33Z',DARK[c]);path(g,'M15 32l0 5M19.500 32l.500 5M24 31l1 5','',DARK[c],2);path(g,'M-25-6Q0 7 25-6Q29 2 25 7Q0 19-25 7Q-29 2-25-6Z',CLOTH[c]);path(g,'M-15-1l-1 11M-2 1.500l0 12M12 0l1 11','','#fff8f0',2.600)}},
-  hat:{n:'top hat',d:g=>{path(g,'M-15 0L-17-31Q0-36 17-31L15 0Z','#40285a');path(g,'M6-33Q13-33 17-31L15 0L7 1Z','#2b183f');path(g,'M-15.500-9Q0-4 15.500-9L15 0Q0 4-15 0Z','#d92b3a');path(g,'M-26-1Q0 7 26-1Q27 5 20 6Q0 10-20 6Q-27 5-26-1Z','#40285a')}},
-  beanie:{n:'woolly hat',cloth:1,d:(g,c)=>{path(g,'M-23 0Q-23-29 0-30Q23-29 23 0Z',CLOTH[c]);path(g,'M8-28Q23-24 23 0L13 0Q16-18 8-28Z',DARK[c]);path(g,'M-25-5Q0 2 25-5L25 4Q0 11-25 4Z','#fff8f0');circ(g,0,-33,8,'#fff8f0');circ(g,2,-31,5,'#e6d8f0')}},
-  bucket:{n:'tin bucket',d:g=>{path(g,'M-21 2L-14-29Q0-33 14-29L21 2Q0 8-21 2Z','#2f9da0');path(g,'M7-31Q12-30 14-29L21 2Q16 4 11 4.500Z','#1b6d73');path(g,'M-22 0Q0 7 22 0','','#8fdad4',4);path(g,'M-20 0Q-34 22-6 15','','#5b4570',2)}},
-  shades:{n:'sunglasses',d:g=>{path(g,'M-21-5Q0-8 21-5L19 4Q16 9 10 8Q4 8 2-1L-2-1Q-4 8-10 8Q-16 9-19 4Z','#2a1b38');path(g,'M-15-2l5 6M7-2l5 6','','#ff8fa6',2.400)}},
-  holly:{n:'holly',d:g=>{path(g,'M0 0Q-5-9-11-6Q-13-12-20-9Q-19-3-22 0Q-15 2-14 6Q-7 6 0 0Z','#2b7a4b');path(g,'M0 0Q5-9 11-6Q13-12 20-9Q19-3 22 0Q15 2 14 6Q7 6 0 0Z','#1d5c3a');circ(g,-3,2,4,'#d92b3a');circ(g,4,3,4,'#d92b3a');circ(g,0,-3,4,'#f0515c')}},
-  mitten:{n:'mitten',cloth:1,flip:1,d:(g,c)=>{path(g,'M-8 8L-9-6Q-8-19 2-18Q10-17 9-7Q15-13 18-8Q19-2 9 4L8 8Z',CLOTH[c]);path(g,'M-10 7L10 7L10 14L-10 14Z','#fff8f0');path(g,'M-10 13L10 13','','#d9c6e4',2)}},
-  robin:{n:'robin',flip:1,d:g=>robin(g,0,-9,1,0)},
-  cone:{n:'pinecone',d:g=>{ell(g,0,0,9,12,'#6b3f2a');path(g,'M-8-4Q-3 1 0-4Q3 1 8-4M-9 2Q-4 7 0 2Q4 7 9 2M-5-9Q0-5 5-9M-6 8Q0 12 6 8','','#b57a4d',2)}}
-};
-const FINDS=['scarf','hat','beanie','bucket','shades','holly','mitten','robin','cone','scarf','mitten','beanie'];
-function robin(g,x,y,s,flap){g.save();g.translate(x,y);g.scale(s,s);path(g,'M-9 3L-22 7L-19 0Z','#5b3a34');ell(g,0,0,12,10.500,'#7a5044');ell(g,4,2.500,8,8,'#ea5b2a');ell(g,3,6.500,5,3.500,'#fff3e6');path(g,'M12-3L18-1L12 1Z','#f2a91c');circ(g,7,-4,1.700,'#2a1b38');g.save();g.translate(-3,-1);g.rotate(flap);path(g,'M3-3Q-12-9-16 3Q-6 8 3 4Z','#5b3a34');g.restore();g.restore()}
-function item(g,k,x,y,s,c=0,flip=0){g.save();g.translate(x,y);g.scale(flip?-s:s,s);ITEMS[k].d(g,c);g.restore()}
+/* ================= the valley ================= */
+const W=640,H=800,PATH=[[[300,196],[318,232],[296,280],[330,330],[318,390],[262,440],[250,500],[232,556]],[[318,390],[380,416],[430,408],[478,430]],[[330,330],[322,196]],[[262,440],[330,520],[400,590],[392,680],[330,740]]];
+const POND={x:142,y:560,a:62,b:38};
+const HOME={x:246,y:88,w:108,h:92},SHED={x:388,y:118,w:46,h:52},IGLOO={x:500,y:374,w:46,h:34};
+const solids=[{x:HOME.x+7,y:HOME.y+48,w:94,h:42},{x:SHED.x+2,y:SHED.y+24,w:42,h:28},{x:IGLOO.x+1,y:IGLOO.y+10,w:44,h:24}];   // boxes
+const posts=[];                                                                                             // circles {x,y,r}
+const lat=Array.from({length:4096},sr),vn=(x,y)=>{const i=F(x),j=F(y),u=x-i,v=y-j,s=u*u*(3-2*u),t=v*v*(3-2*v),q=(a,b)=>lat[((a&63)+(b&63)*64)];return(q(i,j)*(1-s)+q(i+1,j)*s)*(1-t)+(q(i,j+1)*(1-s)+q(i+1,j+1)*s)*t};
+const pathDist=(x,y)=>{let m=1e9;for(const p of PATH)for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,d]=p[i],k=clamp(((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2),0,1),q=hyp(x-a-(c-a)*k,y-b-(d-b)*k);if(q<m)m=q}return m};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const land=mk(W,H),shade=mk(W,H),trail=mk(W,H),bare=new Uint8Array(W*H),snow=new Uint8Array(W*H).fill(255);
+const inPond=(x,y,m=0)=>((x-POND.x)/(POND.a+m))**2+((y-POND.y)/(POND.b+m))**2<1;
+{const g=land.getContext('2d'),I=g.createImageData(W,H),D=I.data,col=[C.cream,C.light,C.mid,C.deep].map(rgb),ice=['#a8cbe8','#97bfe3','#c9e0ef'].map(rgb);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const jag=vn(x/3,y/2+50)*.09,e=Math.min(x,W-x,y*.8,(H-y)),v=vn((x+y*.7)/74,(y-x*.45)/50)*.62+vn((x+y)/20,(y-x*.5)/11)*.24+jag-Math.max(0,.3-e/230);
+  let b=v>.4?0:v>.33?1:v>.16?2:3;const p=pathDist(x+vn(x/9,y/9)*5-2,y);if(p<5)b=p<3.4?1:2;
+  let c=col[b];if(inPond(x,y,4+vn(x/5,y/5)*3)){c=col[3];bare[y*W+x]=1}if(inPond(x,y)){const s=vn((x+y)/16,(y-x)/60);c=ice[s>.66?2:s>.38?0:1]}
+  const i=(y*W+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}
+ g.putImageData(I,0,0);
+ for(let i=0;i<9;i++){const x=POND.x-45+sr()*80,y=POND.y-22+sr()*40;seg(g,'#e4f1f5',x,y,x+6+sr()*9,y-3-sr()*4)}
+ disc(g,C.blue,POND.x+34,POND.y+4,8,5);disc(g,'#2f4c80',POND.x+34,POND.y+5,6,3);
+ for(let i=0;i<120;i++){const x=20+sr()*600,y=60+sr()*700;if(pathDist(x,y)<12||inPond(x,y,10))continue;if(i%3){for(let k=0;k<3+sr()*3;k++)P(g,k%2?C.pine:C.dark,x+k*2,y-sr()*4,1,2+sr()*2)}else{P(g,C.light,x,y,7,1);P(g,C.mid,x+1,y+1,6,1);P(g,C.mid,x+5,y-1,2,2)}}
+ for(const s of solids)for(let y=s.y;y<s.y+s.h;y++)for(let x=s.x;x<s.x+s.w;x++)bare[y*W+x]=1}
 
-/* ---------- snowman geometry ---------- */
-function joints(m,n=3){const p=[[0,-m.r[0]*.93]];for(let i=1;i<n;i++){const d=(m.r[i-1]+m.r[i])*.8,dx=m.o[i];p.push([p[i-1][0]+dx,p[i-1][1]-Math.sqrt(Math.max(d*d-dx*dx,1))])}return p}
-const tall=m=>2*.85*(m.r[0]+m.r[1]+m.r[2])+20;
-function man(g,m,x,y,k,n=3,sq=0){
-  g.save();g.translate(x,y);ell(g,m.r[0]*k*.45,m.r[0]*k*.02,m.r[0]*k*1.25,m.r[0]*k*.22,'rgba(110,80,170,.3)');
-  g.scale(k*(1+sq),k*(1-sq));
-  const p=joints(m,n);
-  for(const i of m.items)if(i.k==='twig')item(g,i.k,i.x,i.y,i.s,i.c,i.x<0);
-  for(let i=0;i<n;i++){if(i){g.save();g.beginPath();g.arc(p[i-1][0],p[i-1][1],m.r[i-1],0,TAU);g.clip();ell(g,p[i][0]+m.r[i]*.08,p[i][1]+m.r[i]*.98,m.r[i]*.85,m.r[i]*.24,'rgba(120,90,185,.35)');g.restore()}ball(g,p[i][0],p[i][1],m.r[i])}
-  for(const i of m.items)if(i.k!=='twig')item(g,i.k,i.x,i.y,i.s,i.c,ITEMS[i.k].flip&&i.x<0);
-  g.restore();
-}
-/* where an item lands when tapped rather than dragged */
-function slot(m,k){const p=joints(m),[R0,R1,R2]=m.r,n=m.items.filter(i=>i.k===k).length,H=p[2],M=p[1],B=p[0];
-  if(k==='coal')return n<2?[H[0]+(n?.36:-.36)*R2,H[1]-.2*R2]:[M[0],M[1]+((n-2)%3-1)*.38*R1+.12*R1];
-  if(k==='twig')return[M[0]+(n%2?-1:1)*R1*.86,M[1]-R1*.15];
-  if(k==='mitten')return[M[0]+(n%2?-1:1)*R1*1.5,M[1]-R1*.7];
-  return{carrot:[H[0]+.02*R2,H[1]+.12*R2],scarf:[H[0],H[1]+.88*R2],hat:[H[0],H[1]-.78*R2],beanie:[H[0],H[1]-.62*R2],bucket:[H[0],H[1]-.76*R2],shades:[H[0],H[1]-.16*R2],holly:[M[0]-.4*R1,M[1]-.35*R1],robin:[M[0]+.72*R1,M[1]-.66*R1],cone:[B[0],B[1]-.1*R0]}[k]}
-function fit(m,k,x,y){const p=joints(m);let b=0,bd=1e9;p.forEach((q,i)=>{const d=Math.hypot(x-q[0],y-q[1])/m.r[i];if(d<bd){bd=d;b=i}});const worn=['scarf','hat','beanie','bucket','shades'].includes(k);return{s:clamp((worn?m.r[2]:m.r[b])/30,.5,2.2),d:bd}}
+/* pines: snowy tiers with dark needles showing at the hems */
+const PINES=Array.from({length:9},(_,n)=>{const h=40+n*3+(sr()*6|0),hw=11+n*.8,c=mk(40,h+6),g=c.getContext('2d'),tier=7+n%3;P(g,C.wood2,18,h-1,4,6);P(g,C.wood,18,h-1,2,6);
+ for(let y=0;y<h;y++){const t=(y%tier)/tier,w=1+(y/h)**.85*hw*(.58+.5*t);for(let x=-Math.ceil(w+2);x<=w+2;x++){if(Math.abs(x)>w+(sr()-.6)*2.4)continue;const s=x/w+.35*t+(sr()-.5)*.55;let k=s<.12?C.cream:s<.5?C.light:s<.85?C.mid:C.deep;const hem=t>.62;if(hem&&sr()<.42)k=sr()<.55?C.dark:C.pine;else if(!hem&&sr()<.035)k=C.pine;P(g,k,20+x,y,1,1);if(hem&&sr()<.13)P(g,sr()<.5?C.dark:C.pine,20+x,y,2,2)}}
+ return{c,h:h+4}});
+const trees=[];
+/* lamps, benches and lost things that no tree may cover */
+const KEEP=[[338,206],[272,300],[346,398],[466,410],[238,520],[386,600],[236,196],[372,196],[346,352],[446,172],[212,546],[356,262],[196,330],[470,300],[380,500],[210,660],[440,660],[540,560]];
+const clearOf=(x,y)=>KEEP.every(k=>Math.abs(x-k[0])>24||y<k[1]-12||y>k[1]+52)&&pathDist(x,y)>20&&!inPond(x,y,24)&&hyp(x-300,y-140)>112&&hyp(x-411,y-150)>52&&hyp(x-520,y-410)>74&&hyp(x-320,y-270)>58&&hyp(x-245,y-560)>66;
+for(let i=0;i<900;i++){const x=6+sr()*(W-12),y=34+sr()*(H-30),e=Math.min(x,W-x,(y-30)*.9,(H-y)*.9);if(e>74*(.45+vn(x/50,y/50))&&i<840)continue;if(!clearOf(x,y)||trees.some(t=>hyp(t.x-x,(t.y-y)*1.3)<(e<60?13:44)))continue;trees.push({x:R(x),y:R(y),p:PINES[sr()*9|0]})}
+for(let i=0,n=0;i<400&&n<20;i++){const x=70+sr()*500,y=90+sr()*630;if(clearOf(x,y)&&!trees.some(t=>hyp(t.x-x,t.y-y)<46)){trees.push({x:R(x),y:R(y),p:PINES[sr()*9|0]});n++}}
+trees.forEach(t=>posts.push({x:t.x,y:t.y,r:4.5}));
+{const g=shade.getContext('2d'),sh='#5b8fcb',tri=(x,y,l)=>{for(let i=0;i<l;i++){const w=(1-i/l)*9*(1+.35*(i%6)/6);P(g,sh,x+i,y-i*.42-w*.5,1,w)}};
+ for(const t of trees)tri(t.x-3,t.y+1,t.p.h*.95);
+ for(const s of[HOME,SHED,IGLOO])for(let i=0;i<26;i++)P(g,sh,s.x+s.w-8+i,s.y+s.h*.55-i*.4,1,s.h*.42);
+ P(g,sh,HOME.x+4,HOME.y+HOME.h-3,104,5)}
 
-/* ---------- the hill, used behind three of the four scenes ---------- */
-const flakes=Array.from({length:70},()=>({x:rnd(),y:rnd(),r:rnd(3.2,1.2),v:rnd(.06,.025)}));
-const hor=()=>h*.5;
-function tree(g,x,y,s,far){const a=far?'#8fa9b8':'#2f7a68',b=far?'#7a93ab':'#1f5a55';g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#6b3f2a';g.fillRect(-5,-14,10,16);
-  for(const[t,wd,ht]of[[-10,38,48],[-38,31,42],[-64,22,36]]){path(g,`M${-wd} ${t}Q0 ${t+10} ${wd} ${t}Q8 ${t-ht*.6} 0 ${t-ht}Q-8 ${t-ht*.6} ${-wd} ${t}Z`,a);path(g,`M6 ${t+4.500}Q24 ${t+5} ${wd} ${t}Q8 ${t-ht*.6} 0 ${t-ht}Q10 ${t-ht*.4} 6 ${t+4.500}Z`,b);path(g,`M0 ${t-ht}Q-8 ${t-ht*.6} ${-wd*.62} ${t-ht*.28}Q${-wd*.3} ${t-ht*.32} ${-wd*.12} ${t-ht*.46}Q${wd*.1} ${t-ht*.3} ${wd*.3} ${t-ht*.5}Q4 ${t-ht*.8} 0 ${t-ht}Z`,far?'#ffe9e4':'#fffdfa')}
-  g.restore()}
-function house(g,x,y,s,c){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#8a4a5e';g.fillRect(12,-58,9,20);g.fillStyle=c;g.fillRect(-25,-30,50,32);g.fillStyle='rgba(59,33,80,.22)';g.fillRect(8,-30,17,32);path(g,'M-32-27L-3-56Q0-59 3-56L32-27Q30-21 25-25L0-47L-25-25Q-30-21-32-27Z','#fffdfa');path(g,'M-22-27L0-47L22-27Z',c);g.fillStyle='#ffe27a';g.fillRect(-17,-21,12,12);g.fillRect(10,-21,10,12);g.fillStyle='#5b2c46';g.fillRect(-2,-15,9,17);g.restore()}
-function hill(y0,amp,f,ph,col){g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+20;x+=20)g.lineTo(x,y0+Math.sin(x/w*f+ph)*amp);g.lineTo(w+20,h);g.fillStyle=col;g.fill()}
-function scene(){
-  let s=g.createLinearGradient(0,0,0,h*.62);s.addColorStop(0,'#ff9d96');s.addColorStop(1,'#ffe0b8');g.fillStyle=s;g.fillRect(0,0,w,h);
-  const q=clamp(Math.min(w,h)/620,.6,1.5),H=hor();
-  circ(g,w*.8,h*.3,54*q,'#fff0c4');
-  hill(H-50*q,24*q,5,1,'#f3b9c6');hill(H-22*q,18*q,7,3,'#dcb4dd');
-  for(const[x,d,z]of[[.06,-14,.7],[.12,-10,.9],[.36,-6,.65],[.71,-12,.8],[.93,-8,.95]])tree(g,w*x,H+d*q,z*q*.8,1);
-  house(g,w*.23,H+6*q,q,'#e8695f');house(g,w*.5,H+4*q,q*.85,'#f0a13c');house(g,w*.62,H+8*q,q*1.05,'#5a9ea6');
-  hill(H+12*q,9*q,6,4.4,'#f3e6f6');hill(h*.63,14*q,4,.6,'#fff4ec');hill(h*.8,12*q,5,2.4,'#fffdfa');
-  tree(g,w*.015,h*.75,1.5*q);tree(g,w*.985,h*.72,1.35*q);
-}
-function snowfall(dt){if(calm)return;g.fillStyle='rgba(255,255,255,.9)';for(const f of flakes){f.y+=f.v*dt;f.x+=Math.sin(T+f.v*300)*.0004;if(f.y>1.02){f.y=-.02;f.x=rnd()}g.beginPath();g.arc(f.x*w,f.y*h,f.r,0,TAU);g.fill()}}
-function puff(x,y,n,c='#fffdfa',sp=150){for(let i=0;i<n;i++){const a=rnd(TAU);parts.push({x,y,vx:Math.cos(a)*rnd(sp),vy:Math.sin(a)*rnd(sp)-60,r:rnd(7,2.500),l:rnd(.7,.35),c})}}
-function drawParts(dt){parts=parts.filter(p=>(p.l-=dt)>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt;circ(g,p.x,p.y,p.r*clamp(p.l*3,0,1),p.c)}}
+/* buildings */
+function roofed(w,h,rh,wall,line,o){const c=mk(w,h+6),g=c.getContext('2d');
+ P(g,wall,5,rh,w-10,h-rh);for(let y=rh+4;y<h;y+=5){P(g,line,5,y,w-10,1);for(let x=5+(y*7%17);x<w-6;x+=19)P(g,line,x,y-4,1,4)}P(g,'rgba(51,37,63,.28)',5,rh,w-10,5);
+ for(let y=6;y<rh+2;y++){const q=R((rh+2-y)*.34);P(g,y>rh-5?C.light:C.cream,q,y,w-q*2,1);P(g,C.mid,w-q-5,y,5,1);P(g,C.light,w-q-9,y,4,1)}
+ for(let x=14;x<w-10;x+=20)for(let y=12;y<rh-2;y++)if((y+x)%7<5)P(g,C.light,x+R((w/2-x)*(rh-y)*.008),y,1,1);
+ P(g,C.mid,8,5,w-16,1);P(g,C.ink,2,rh+2,w-4,2);for(let x=2;x<w-3;x+=2+(x*5%3)){const l=1+(x*13%7);P(g,C.cream,x,rh+1,2,l);P(g,C.light,x,rh+1+l,1,1)}
+ o(g);return outline(c)}
+const win=(g,x,y)=>{P(g,C.ink,x-1,y-1,16,14);P(g,'#ffd773',x,y,14,12);P(g,'#fff0b8',x+1,y+1,5,4);P(g,C.wood2,x+6,y,2,12);P(g,C.wood2,x,y+5,14,2);P(g,C.cream,x-2,y+12,18,2)};
+const cabin=roofed(HOME.w,HOME.h-6,46,C.wood,C.wood2,g=>{
+ P(g,'#8a4a4a',78,2,11,15);P(g,'#6d3640',85,2,4,15);P(g,C.cream,76,0,15,3);
+ win(g,17,57);win(g,83,57);P(g,C.ink,48,53,20,26);P(g,'#4a2f2a',50,55,16,24);P(g,'#5e3c33',52,57,5,20);P(g,'#ffd773',55,58,6,5);disc(g,C.pine,58,66,4);disc(g,'#4a2f2a',58,66,1.5);P(g,'#d2455a',57,69,3,2);P(g,'#e9c25a',63,68,1,2);
+ P(g,C.gold,5,78,98,8);for(let x=5;x<103;x+=5)P(g,'#6e5230',x,78,1,8);P(g,'#a9854c',5,78,98,1);P(g,C.cream,5,77,30,2);P(g,C.cream,80,77,23,2);P(g,'#a9854c',48,80,20,6);P(g,'#6e5230',48,83,20,1);
+ 'x'.repeat(16).split('').forEach((_,i)=>{const y=51+(i%4===1||i%4===2?1:0);P(g,['#e2556a','#ffd773','#6fd0a0','#7ab6ff'][i%4],8+i*6,y,2,2)})});
+const shed=roofed(SHED.w,SHED.h-5,24,'#b07a4c','#8a5a38',g=>{P(g,'#6e4630',14,28,18,19);P(g,'#c08a58',15,29,16,18);P(g,'#8a5a38',22,29,2,18);P(g,'#6e4630',15,36,16,1);P(g,C.ink,26,38,2,2)});
+const igloo=(()=>{const c=mk(IGLOO.w,IGLOO.h+2),g=c.getContext('2d');for(let y=0;y<33;y++){const w=R(21*Math.sqrt(1-((33-y)/34)**2));P(g,C.cream,23-w,y+1,w*2,1);P(g,C.light,23+w*.35,y+1,w*.65,1);P(g,C.mid,23+w*.72,y+1,w*.28,1)}
+ for(let y=6;y<33;y+=6){const w=R(21*Math.sqrt(1-((33-y)/34)**2));P(g,C.mid,23-w,y,w*2,1);for(let x=23-w+(y%12?5:10);x<23+w;x+=10)P(g,C.mid,x,y,1,6)}
+ disc(g,C.light,22,30,11,12);disc(g,C.blue,22,31,8,10);disc(g,'#2c2742',22,32,6,8);P(g,C.light,8,34,30,2);return outline(c,C.blue)})();
+/* small props: [x, y of the feet, canvas] */
+const prop=(w,h,f)=>{const c=mk(w,h);f(c.getContext('2d'));return outline(c)};
+const lamp=prop(11,30,g=>{P(g,'#4a4560',5,9,2,19);P(g,'#4a4560',3,27,6,2);P(g,'#ffd773',3,4,6,6);P(g,'#fff0b8',4,5,2,2);P(g,'#4a4560',2,3,8,1);P(g,C.cream,3,1,6,2)});
+const mail=prop(14,18,g=>{P(g,C.wood,6,9,2,8);P(g,'#c9415a',2,4,10,6);P(g,'#8f2946',9,4,3,6);P(g,C.cream,2,2,10,2);P(g,'#ffd773',4,6,2,2)});
+const bench=prop(30,16,g=>{P(g,C.gold,2,3,26,2);P(g,C.gold,2,6,26,2);P(g,'#a9854c',2,9,26,3);P(g,C.wood2,4,12,2,3);P(g,C.wood2,24,12,2,3);P(g,C.cream,3,1,9,2);P(g,C.cream,18,8,8,2)});
+const sign=prop(28,24,g=>{P(g,C.wood2,13,10,3,13);P(g,'#3f7a5c',2,3,24,9);P(g,'#2f5f4a',2,10,24,2);P(g,C.cream,2,1,24,2);for(let x=5;x<20;x+=4)P(g,'#dfeed8',x,6,3,2);P(g,'#dfeed8',21,5,2,4);});
+const logs=prop(24,16,g=>{for(const[x,y]of[[5,11],[12,11],[19,11],[8,5],[15,5]]){disc(g,C.wood,x,y,3);disc(g,'#c79a63',x,y,2);P(g,C.wood,x,y,1,1)}P(g,C.cream,5,1,14,2)});
+const crate=prop(16,14,g=>{P(g,'#3f86a8',1,4,14,9);P(g,'#2f6584',1,9,14,4);P(g,C.cream,1,2,14,3);P(g,'#8fc3da',3,7,4,1)});
+const props=[[338,206,lamp],[272,300,lamp],[346,398,lamp],[466,410,lamp],[238,520,lamp],[386,600,lamp],[236,196,mail],[372,196,bench],[346,352,sign],[446,172,logs],[212,546,crate]];
+props.forEach(p=>posts.push({x:p[0],y:p[1]-1,r:p[2]===bench?9:p[2]===logs?9:4}));
 
-/* ---------- hill scene ---------- */
-const SPOT=[[.4,1,1],[.68,.95,.96],[.15,.86,.9],[.89,.8,.88],[.28,.36,.7],[.54,.32,.7],[.78,.28,.66]],PER=SPOT.length;
-const neighbour={name:'Mrs Plum\'s snowman',story:'From next door. Has been here since Friday and has opinions about your fence.',r:[46,34,25],o:[0,2,-2],items:[]};
-{const N=neighbour,add=(k,c=0)=>{const[x,y]=slot(N,k);N.items.push({k,x,y,c,s:fit(N,k,x,y).s})};['coal','coal','coal','coal','twig','twig','carrot'].forEach(k=>add(k));add('scarf',2);add('bucket')}
-let men=[],cur=null;
-const all=()=>[...men.slice().reverse(),neighbour],shown=()=>all().slice(page*PER,page*PER+PER);
-let visit=null,nextVisit=3;
-function place(i,m){const[a,b,s]=SPOT[i],top=h*.66,k=s*Math.min(h*.36/290,w*.21/124,1.25);return{x:w*a,y:top+(h-104-top)*b,k}}
-function drawHill(dt){
-  scene();const L=shown(),pos=L.map((m,i)=>place(i,m));
-  if(!calm&&(nextVisit-=dt)<0&&!visit&&L.length>1){const a=Math.random()*L.length|0;let b=0,d=1e9;pos.forEach((p,i)=>{const q=Math.hypot(p.x-pos[a].x,(p.y-pos[a].y)*2);if(i!==a&&q<d){d=q;b=i}});visit={a,b,t:0}}
-  let hop=0;
-  if(visit&&visit.a<L.length&&visit.b<L.length){const v=visit,p=pos[v.a],q=pos[v.b],side=Math.sign(p.x-q.x)||1;v.t+=dt;const u=v.t<2?v.t/2:v.t<5?1:Math.max(0,(7-v.t)/2);
-    const tx=q.x+side*(L[v.b].r[0]*q.k+L[v.a].r[0]*p.k+12);p.x+=(tx-p.x)*u;p.y+=(q.y+1-p.y)*u;p.k+=(q.k-p.k)*u*.8;
-    if(u<1)hop=Math.abs(Math.sin(v.t*8))*12;p.y0=hop;if(v.t>7){visit=null;nextVisit=rnd(7,3)}}else visit=null;
-  L.map((m,i)=>[pos[i],m,i]).sort((a,b)=>a[0].y-b[0].y).forEach(([p,m,i])=>{const br=calm?0:Math.sin(T*2+i*1.7)*.008;man(g,m,p.x,p.y-(p.y0||0),p.k,3,br);
-    if(i===sel){path(g,`M${p.x-9} ${p.y-tall(m)*p.k-34}h18l-9 13Z`,'#d92b3a')}});
-  if(visit&&visit.t>2.2&&visit.t<4.8){const q=pos[visit.b],p=pos[visit.a],x=clamp((q.x+p.x)/2,30,w-30),y=Math.min(q.y-tall(L[visit.b])*q.k,p.y-tall(L[visit.a])*p.k)-18-Math.sin((visit.t-2.2)*2)*8;path(g,`M${x} ${y+12}C${x-24} ${y-4} ${x-9} ${y-19} ${x} ${y-7}C${x+9} ${y-19} ${x+24} ${y-4} ${x} ${y+12}Z`,'#d92b3a')}
-  hits=pos.map((p,i)=>({x:p.x,y:p.y,r:L[i].r[0]*p.k+8,t:tall(L[i])*p.k,z:p.y,i}));
-  snowfall(dt);
-}
-let hits=[];
+/* ================= people ================= */
+const FOLK={you:{hat:'#c9415a',hat2:'#8f2946',brim:C.cream,coat:'#e0899a',coat2:'#b85f78',skin:'#f0c3a0',hair:'#5a3a34',scarf:'#ffd773',leg:'#3d4f94'},
+ plum:{hat:'#c9ccd8',hat2:'#a3a8bd',brim:'#dfe1ea',coat:'#4d6cb5',coat2:'#3a4f8c',skin:'#eec5aa',hair:'#c9ccd8',scarf:'#8fa9e0',leg:'#5a4458',bun:1,cane:1},
+ olli:{hat:'#f0b13c',hat2:'#c07f24',brim:'#fff0b8',coat:'#3f9a7c',coat2:'#2c7060',skin:'#b98058',hair:'#33253f',scarf:'#e2556a',leg:'#4a4560',kid:1},
+ bo:{hat:'#4f7a4a',hat2:'#365a3a',brim:'#7da56a',coat:'#c4793a',coat2:'#965628',skin:'#e8b590',hair:'#8a5a38',scarf:'#965628',leg:'#4a4560',beard:1}};
+const cache={};
+function person(id,dir,step,push){const key=id+dir+step+(push?1:0);if(cache[key])return cache[key];const p=FOLK[id],c=mk(26,30),g=c.getContext('2d'),y=p.kid?3:0,side=dir==='l'||dir==='r';
+ if(dir==='l')g.setTransform(-1,0,0,1,26,0);
+ P(g,p.leg,9,22,3,step===1?3:5);P(g,p.leg,14,22,3,step===2?3:5);P(g,C.ink,9,step===1?25:27,3,1);P(g,C.ink,14,step===2?25:27,3,1);
+ P(g,p.coat,7,14+y,12,9-y);P(g,p.coat2,7,20,12,3);P(g,p.coat2,16,14+y,3,8-y);
+ if(side){if(push)P(g,p.coat2,14,16+y,8,3),P(g,p.scarf,21,16+y,2,3);else P(g,p.coat2,11,16+y,4,5-(y&1)),P(g,p.scarf,11,20,4,2)}
+ else{const u=push&&dir==='u';P(g,p.coat2,6,(u?12:15)+y,2,5);P(g,p.coat2,18,(u?12:15)+y,2,5);P(g,p.scarf,6,(u?11:20-y)+(u?y:0),2,2);P(g,p.scarf,18,(u?11:20-y)+(u?y:0),2,2)}
+ P(g,p.skin,7,6+y,12,8);
+ if(dir==='u'){P(g,p.hair,7,8+y,12,6)}
+ else if(side){P(g,p.hair,7,8+y,4,5);P(g,C.ink,15,9+y,1,2);P(g,'#e58c86',13,12+y,2,1);P(g,p.skin,19,10+y,1,2);if(p.beard)P(g,p.hair,12,12+y,8,3)}
+ else{P(g,p.hair,7,8+y,1,4);P(g,p.hair,18,8+y,1,4);P(g,C.ink,10,9+y,1,2);P(g,C.ink,15,9+y,1,2);P(g,'#e58c86',8,12+y,2,1);P(g,'#e58c86',16,12+y,2,1);if(p.beard)P(g,p.hair,9,12+y,8,4)}
+ P(g,p.scarf,8,14+y,10,2);
+ P(g,p.hat,7,2+y,12,5);P(g,p.hat2,15,2+y,4,5);P(g,p.hat,9,1+y,8,1);P(g,p.brim,6,6+y,14,2);if(p.bun)P(g,p.hat,10,-1+y,6,3);else P(g,p.brim,11,-1+y,4,3);
+ if(p.cane)P(g,'#8a5a38',21,14,1,14),P(g,'#8a5a38',19,14,2,1);
+ g.setTransform(1,0,0,1,0,0);return cache[key]=outline(c)}
 
-/* ---------- rolling scene ---------- */
-const CELL=7,START=13,MIN=[34,24,17];
-let u=1,W=0,H=0,gw=0,gh=0,snow,sc=document.createElement('canvas'),lip=document.createElement('canvas'),turf=document.createElement('canvas'),img;
-let B,trees=[],rocks=[],finds=[],sun=0,clock=0,hintT=0,fresh='',crunch=0,full=false,ptr=null;
-const keys=new Set();
-const maxR=()=>cur.n?cur.r[cur.n-1]*.95:62;
-function specks(){return Array.from({length:22},()=>{const z=rnd(1,-1),a=rnd(TAU),q=Math.sqrt(1-z*z);return{x:Math.cos(a)*q,y:Math.sin(a)*q,z,q:rnd(.15,.06),a:rnd(3),g:Math.random()<.3}})}
-function field(){
-  u=Math.sqrt(w*h)/700;W=w/u;H=h/u;gw=Math.ceil(W/CELL)+1;gh=Math.ceil(H/CELL)+1;snow=new Float32Array(gw*gh).fill(1);
-  sc.width=lip.width=gw;sc.height=lip.height=gh;img=sc.getContext('2d').createImageData(gw,gh);
-  turf.width=Math.ceil(W);turf.height=Math.ceil(H);const t=turf.getContext('2d');t.fillStyle='#5f9f78';t.fillRect(0,0,W,H);t.lineWidth=2;t.lineCap='round';
-  for(let i=0;i<W*H/260;i++){const x=rnd(W),y=rnd(H);t.strokeStyle=pick(['#4a8765','#78b48a','#3f7a5c']);t.beginPath();t.moveTo(x,y);t.lineTo(x+rnd(4,-4),y-rnd(9,4));t.stroke()}
-  trees=[];rocks=[];finds=[];
-  const taken=[[W/2,H/2,80]],spot=(r)=>{for(let i=0;i<200;i++){const x=rnd(W-46,46),y=rnd(H-110/u-10,130/u+40);if(taken.every(t=>Math.hypot(t[0]-x,t[1]-y)>t[2]+r)){taken.push([x,y,r]);return[x,y]}}return null};
-  for(let i=0;i<3;i++){const p=spot(74);if(p)trees.push({x:p[0],y:p[1],s:rnd(1.25,1)})}
-  for(let i=0;i<4;i++){const p=spot(44);if(p)rocks.push({x:p[0],y:p[1],r:rnd(21,15)})}
-  spread=()=>{taken.length=0;taken.push([W/2,H/2,70],...trees.map(t=>[t.x,t.y,46]),...rocks.map(r=>[r.x,r.y,34]));finds=[];for(let i=0;i<4;i++){const p=spot(28);if(!cur.pool.length)cur.pool=shuffle([...FINDS]);if(p)finds.push({x:p[0],y:p[1],k:cur.pool.pop(),c:Math.random()*4|0})}};
-}
-let spread=()=>{};
-function startBall(){B={x:W/2,y:H/2,vx:0,vy:0,v:START**3,r:START,sp:specks()};full=false;spread();for(let i=0;i<snow.length;i++)snow[i]=Math.min(1,snow[i]+.35);
-  hintT=6;fresh=['Hold and drag to roll. Fresh snow makes it bigger.','Now the tummy. Roll over things you want to keep.','Last one: the head.'][cur.n];clock=cur.n?6:0;sun=0}
-const TREE_R=17;
-const shady=(x,y)=>trees.some(t=>((x-t.x-48*t.s)/(74*t.s))**2+((y-t.y-14*t.s)/(40*t.s))**2<1);
-function drawRoll(dt){
-  /* steer */
-  let dx=0,dy=0;
-  if(ptr){dx=ptr.x/u-B.x;dy=ptr.y/u-(B.y-B.r*.5);const d=Math.hypot(dx,dy);if(d<10)dx=dy=0;else{const f=Math.min(1,d/50)/d;dx*=f;dy*=f}}
-  const K=(...a)=>a.some(k=>keys.has(k));if(K('ArrowLeft','a'))dx=-1;if(K('ArrowRight','d'))dx=1;if(K('ArrowUp','w'))dy=-1;if(K('ArrowDown','s'))dy=1;
-  const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}
-  const sp=265-B.r*1.7,e=1-Math.exp(-dt*(l?4.500:3));B.vx+=(dx*sp-B.vx)*e;B.vy+=(dy*sp-B.vy)*e;
-  B.x+=B.vx*dt;B.y+=B.vy*dt;
-  const bx=clamp(B.x,B.r,W-B.r),by=clamp(B.y,112/u+B.r,H-84/u);if(bx!==B.x)B.vx=0;if(by!==B.y)B.vy=0;B.x=bx;B.y=by;
-  for(const o of[...trees.map(t=>({x:t.x,y:t.y,r:TREE_R*t.s})),...rocks]){const ox=B.x-o.x,oy=B.y-o.y,d=Math.hypot(ox,oy)||1,m=o.r+B.r*.72;if(d<m){const nx=ox/d,ny=oy/d,hit=-(B.vx*nx+B.vy*ny);B.x=o.x+nx*m;B.y=o.y+ny*m;if(hit>0){B.vx+=nx*hit*1.7;B.vy+=ny*hit*1.7;if(hit>70){if(B.r>START+3)B.v*=.9;puff((B.x-nx*B.r)*u,(B.y-ny*B.r-B.r*.4)*u,12);sfx.bump();full=false}}}}
-  /* spin the surface so the ball really rolls */
-  const vel=Math.hypot(B.vx,B.vy);
-  if(vel>2){const a=vel*dt/B.r,ax=B.vx/vel,ay=B.vy/vel,c=Math.cos(a),s=Math.sin(a);for(const p of B.sp){const f=p.x*ax+p.y*ay,f2=f*c+p.z*s;p.z=p.z*c-f*s;p.x+=(f2-f)*ax;p.y+=(f2-f)*ay}}
-  /* pick up snow from the grid; the same grid is what you see */
-  let got=0;const rr=B.r*.66,lim=maxR();
-  for(let j=Math.max(0,(B.y-rr)/CELL-1|0);j<=Math.min(gh-1,(B.y+rr)/CELL+2|0);j++)for(let i=Math.max(0,(B.x-rr)/CELL-1|0);i<=Math.min(gw-1,(B.x+rr)/CELL+2|0);i++){const n=j*gw+i,keep=clamp((Math.hypot(i*CELL-B.x,j*CELL-B.y)-rr)/(CELL*1.8)+.8,0,1);if(keep<snow[n]){got+=snow[n]-keep;snow[n]=keep}}
-  B.v+=got*CELL*CELL;if(got>.5&&(crunch-=dt)<0){crunch=.13;sfx.crunch()}
-  for(let i=0;i<snow.length;i++)if(snow[i]<1)snow[i]=Math.min(1,snow[i]+dt*.007);
-  /* sun comes and goes */
-  clock+=dt;const c=clock%21,want=c>15?1:0;sun+=(want-sun)*(1-Math.exp(-dt*1.300));const shade=shady(B.x,B.y);
-  if(sun>.5&&!shade&&B.r>START){B.v*=1-.085*sun*dt;if(Math.random()<dt*7)parts.push({x:(B.x+rnd(B.r,-B.r))*u,y:(B.y-B.r*.3)*u,vx:0,vy:20,r:3,l:.45,c:'#7cc4e8'})}
-  B.v=Math.max(B.v,START**3);if(B.v>=lim**3){B.v=lim**3;if(!full){full=true;sfx.pop()}}
-  B.r=Math.cbrt(B.v);
-  finds=finds.filter(f=>{if(Math.hypot(f.x-B.x,f.y-B.y)<B.r*.7+15){cur.bag.push({k:f.k,c:f.c});puff(f.x*u,f.y*u,8,'#ffd34d',110);sfx.get();fresh='You found a '+ITEMS[f.k].n+'!';hintT=2.200;return false}return true});
-  hintT-=dt;
-  const ready=B.r>=MIN[cur.n];$('main').disabled=!ready;
-  say(hintT>0?fresh:sun>.5?(shade?'Nice and cool in here.':'Sun\'s out! Roll into a tree\'s shadow.'):full?'That\'s as big as it goes.':ready?'Good size. Keep going or stop here.':'Find fresh snow.',sun>.5&&!shade&&hintT<=0);
-  /* paint */
-  const D=img.data;for(let i=0;i<snow.length;i++){const a=clamp((snow[i]-.12)*1.25,0,1);D[i*4]=255;D[i*4+1]=250;D[i*4+2]=245;D[i*4+3]=a*255}
-  sc.getContext('2d').putImageData(img,0,0);const lc=lip.getContext('2d');lc.globalCompositeOperation='copy';lc.drawImage(sc,0,0);lc.globalCompositeOperation='source-in';lc.fillStyle='#a99bd8';lc.fillRect(0,0,gw,gh);
-  g.save();g.scale(u,u);g.drawImage(turf,0,0);g.imageSmoothingEnabled=true;const o=-CELL/2;g.drawImage(lip,o,o+5,gw*CELL,gh*CELL);g.drawImage(sc,o,o,gw*CELL,gh*CELL);
-  for(const t of trees)ell(g,t.x+48*t.s,t.y+14*t.s,74*t.s,34*t.s,`rgba(105,80,185,${.2+sun*.22})`,.12);
-  if(sun>.02){g.fillStyle=`rgba(255,190,70,${sun*.2})`;g.fillRect(0,0,W,H)}
-  const Z=[];
-  for(const f of finds)Z.push([f.y,()=>{const b=calm?0:Math.sin(T*3+f.x)*3;ell(g,f.x+3,f.y+13,17,5,'rgba(105,80,185,.28)');const k=f.k,up=['hat','beanie','bucket'].includes(k)?12:k==='scarf'?-9:0;item(g,k,f.x,f.y+b-4+up,.95,f.c)}]);
-  for(const r of rocks)Z.push([r.y,()=>{ell(g,r.x+8,r.y+3,r.r*1.35,r.r*.5,'rgba(105,80,185,.3)');path(g,`M${r.x-r.r*1.1} ${r.y+4}Q${r.x-r.r} ${r.y-r.r*1.1} ${r.x-2} ${r.y-r.r*1.2}Q${r.x+r.r} ${r.y-r.r} ${r.x+r.r*1.1} ${r.y+4}Q${r.x} ${r.y+r.r*.6} ${r.x-r.r*1.1} ${r.y+4}Z`,'#8d7aa8');path(g,`M${r.x-r.r*.95} ${r.y-r.r*.5}Q${r.x-r.r*.7} ${r.y-r.r*1.200} ${r.x-2} ${r.y-r.r*1.250}Q${r.x+r.r*.9} ${r.y-r.r*1.050} ${r.x+r.r} ${r.y-r.r*.4}Q${r.x+r.r*.4} ${r.y-r.r*.7} ${r.x} ${r.y-r.r*.45}Q${r.x-r.r*.5} ${r.y-r.r*.7} ${r.x-r.r*.95} ${r.y-r.r*.5}Z`,'#fffdfa')}]);
-  for(const t of trees)Z.push([t.y,()=>{const hid=Math.abs(B.x-t.x)<44*t.s+B.r&&B.y<t.y&&B.y>t.y-125*t.s;g.globalAlpha=hid?.45:1;tree(g,t.x,t.y,t.s);g.globalAlpha=1}]);
-  Z.push([B.y,()=>{ell(g,B.x+B.r*.35,B.y+B.r*.22,B.r*1.1,B.r*.42,'rgba(80,55,150,.32)');ball(g,B.x,B.y-B.r*.5,B.r,B.sp)}]);
-  Z.sort((a,b)=>a[0]-b[0]).forEach(z=>z[1]());g.restore();
-  drawParts(dt);snowfall(dt);drawPlan();
-}
-let said='';
-function say(s,hot){if(s!==said){said=s;$('say').textContent=s}$('say').classList.toggle('hot',!!hot)}
-function drawPlan(){const p=$('plan').getContext('2d');p.clearRect(0,0,128,184);const k=.88;let y=170;for(let i=0;i<3;i++){const lim=i<=cur.n?(i?cur.r[i-1]*.95:62):(i===1?(cur.n?cur.r[0]:B.r<34?48:B.r)*.75:(cur.r[1]&&cur.n>1?cur.r[1]:36)*.75),r=i<cur.n?cur.r[i]:i===cur.n?B.r:0,rad=(i<cur.n?r:lim)*k*.62;y-=rad;p.setLineDash([6,7]);p.lineWidth=3;p.strokeStyle='#c9a6b8';p.beginPath();p.arc(64,y,rad,0,TAU);if(i>=cur.n)p.stroke();p.setLineDash([]);if(r){circ(p,64,y,r*k*.62,i===cur.n?(B.r>=MIN[i]?'#d92b3a':'#f2a91c'):'#c3b4e6')}y-=rad*.86}}
+/* ================= snowballs, snowmen and what they wear ================= */
+const balls={};
+function ballSprite(r){r=clamp(R(r),3,24);if(balls[r])return balls[r];const s=r*2+3,c=mk(s,s),g=c.getContext('2d'),m=r+1;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const d=hyp(x,y);if(d>r+.35)continue;const l=(-x*.55-y*.75)/r,e=d>r-.75;P(g,e?(l>.35?'#a5c3e4':l>-.35?C.blue:'#4d74ad'):l>-.12?'#fbfbf4':l>-.42?C.light:l>-.68?C.mid:C.deep,m+x,m+y,1,1)}return balls[r]=c}
+const drawBall=(g,x,y,r,sp)=>{const c=ballSprite(r),q=(c.width-1)/2;g.drawImage(c,R(x)-q,R(y)-q);if(sp)for(const s of sp)if(s.z>.15)P(g,s.y+s.x>.5?C.blue:C.deep,x+s.x*r*.8,y+s.y*r*.8,s.b,1)};
+const GEAR={coal:{n:'coal eyes'},button:{n:'buttons'},carrot:{n:'carrot nose'},twig:{n:'twig arms'},
+ scarf:{n:'red scarf',at:'neck',c:['#d2455a','#93293f',C.cream]},teal:{n:'teal scarf',at:'neck',c:['#2f9a94','#1d6a70','#ffd773']},beanie:{n:'woolly hat',at:'head'},hat:{n:'top hat',at:'head'},mitts:{n:'mittens'},holly:{n:'holly'},robin:{n:'robin'},
+ bucket:{n:'tin bucket',at:'head'},shades:{n:'sunglasses'},crown:{n:'paper crown',at:'head'}};
+const BASIC=['coal','button','carrot','twig'];
+const ORDER=['twig','mitts','button','holly','scarf','teal','coal','carrot','shades','beanie','hat','bucket','crown','robin'];
+/* geometry of a stack standing at 0,0 (feet) */
+function geo(e){const r=e.r,p=[[0,-R(r[0]*.92)]];for(let i=1;i<r.length;i++)p.push([p[i-1][0]+(e.o[i]||0),p[i-1][1]-R((r[i-1]+r[i])*.76)]);return p}
+const height=e=>-geo(e).at(-1)[1]+e.r.at(-1);
+function wear(g,k,x,y,e,p=geo(e)){const[hx,hy]=[x+p[2][0],y+p[2][1]],[mx,my]=[x+p[1][0],y+p[1][1]],Q=R(e.r[2]),M=R(e.r[1]),top=hy-Q;
+ switch(k){
+ case'coal':P(g,C.ink,hx-R(Q*.45)-1,hy-2,2,2);P(g,C.ink,hx+R(Q*.45),hy-2,2,2);P(g,'#7a6d92',hx-1,hy+R(Q*.5),1,1);P(g,'#7a6d92',hx+1,hy+R(Q*.5),1,1);break;
+ case'carrot':P(g,'#ef8432',hx,hy,R(Q*.55)+1,2);P(g,'#ef8432',hx+R(Q*.55)+1,hy,2,1);P(g,'#b9552a',hx,hy+1,R(Q*.5),1);break;
+ case'button':for(let i=-1;i<2;i++)P(g,C.ink,mx-1,my+R(i*M*.42)+1,2,2);break;
+ case'twig':for(const s of[-1,1]){const a=mx+s*(M-1),b=mx+s*(M+7);seg(g,C.wood2,a,my-1,b,my-7);seg(g,C.wood,a,my,b,my-6);seg(g,C.wood,mx+s*(M+4),my-4,mx+s*(M+8),my-3);seg(g,C.wood2,mx+s*(M+5),my-5,mx+s*(M+4),my-10)}break;
+ case'mitts':for(const s of[-1,1]){const a=mx+s*(M+7)-(s<0?3:0);P(g,'#c9415a',a,my-11,4,5);P(g,'#8f2946',a+(s<0?3:0),my-11,1,5);P(g,'#c9415a',a+(s<0?4:-1),my-9,1,2);P(g,C.cream,a,my-6,4,1)}break;
+ case'scarf':case'teal':{const[a,b,c]=GEAR[k].c,yy=hy+R(Q*.72),w=R(Q*.92);P(g,a,hx-w,yy,w*2+1,3);P(g,b,hx-w+1,yy+3,w*2-1,1);P(g,b,hx+w-1,yy,2,3);P(g,a,hx+1,yy+3,4,6);P(g,b,hx+4,yy+3,1,6);P(g,c,hx+1,yy+7,4,1);for(let i=-w+2;i<w;i+=4)P(g,c,hx+i,yy,1,3);break}
+ case'hat':{const w=Q-1;P(g,'#4a3560',hx-w,top-7,w*2+1,9);P(g,'#33253f',hx+w-2,top-7,3,9);P(g,'#d2455a',hx-w,top-1,w*2+1,2);P(g,'#4a3560',hx-Q-2,top+1,Q*2+5,2);P(g,'#33253f',hx-Q-1,top+3,Q*2+3,1);break}
+ case'beanie':for(let i=0;i<6;i++){const w=R((Q+1)*Math.sqrt(1-((5-i)/6.5)**2));P(g,'#e8a93c',hx-w,top-3+i,w*2+1,1);P(g,'#b97a28',hx+R(w*.4),top-3+i,w-R(w*.4)+1,1)}P(g,C.cream,hx-Q,top+3,Q*2+1,3);P(g,C.mid,hx-Q+1,top+5,Q*2-1,1);P(g,C.cream,hx-2,top-7,5,4);P(g,C.mid,hx+1,top-5,2,2);break;
+ case'bucket':for(let i=0;i<9;i++){const w=R(Q*.55+i*Q*.055);P(g,'#4f9fc0',hx-w,top-6+i,w*2+1,1);P(g,'#2f6f94',hx+R(w*.4),top-6+i,w-R(w*.4)+1,1)}P(g,'#a8dcec',hx-Q,top+2,Q*2+1,1);seg(g,C.ink,hx-Q,top+3,hx-Q+2,top+7);break;
+ case'crown':P(g,'#ffd773',hx-Q+1,top-1,Q*2-1,4);P(g,'#d99a35',hx-Q+1,top+2,Q*2-1,1);for(let i=-Q+1;i<Q-1;i+=3)P(g,'#ffd773',hx+i,top-4,2,3);P(g,'#d2455a',hx,top,1,1);break;
+ case'shades':P(g,C.ink,hx-Q+1,hy-3,Q*2-1,1);for(const s of[-1,1]){const a=hx+s*R(Q*.45)-2;P(g,C.ink,a,hy-3,4,4);P(g,'#e58cb0',a+1,hy-2,1,1)}break;
+ case'holly':{const a=mx-R(M*.5),b=my-R(M*.35);P(g,'#3f8a56',a-4,b-1,4,3);P(g,'#2c6440',a+1,b-1,4,3);P(g,'#3f8a56',a-3,b-2,2,1);P(g,'#2c6440',a+2,b-2,2,1);P(g,'#e2445a',a-1,b,2,2);P(g,'#ff8a96',a-1,b,1,1);break}
+ case'robin':{const a=mx-M+1,b=my-R(M*.8)-4;P(g,'#7a5044',a-3,b,6,5);P(g,'#7a5044',a-2,b-1,4,1);P(g,'#5a3a34',a+2,b+2,4,2);P(g,'#ea6a3a',a-3,b+2,4,3);P(g,C.ink,a-2,b+1,1,1);P(g,'#ffd773',a-5,b+1,2,1);break}}}
+function drawStack(g,e,x,y,sp,lift=0){const p=geo(e),n=e.r.length;for(let i=0;i<n;i++){const l=i===n-1?lift:0;if(i&&!l)disc(g,C.deep,x+p[i-1][0],y+p[i-1][1]-R(e.r[i-1]*.62),e.r[i]*.72,2);drawBall(g,x+p[i][0],y+p[i][1]-l,e.r[i],i?0:sp)}if(n===3&&!lift)for(const k of ORDER)if(e.w.includes(k))wear(g,k,x,y,e,p)}
+const icons={};
+function icon(k){if(icons[k])return icons[k];const t=mk(60,70),g=t.getContext('2d',{willReadFrequently:true});wear(g,k,30,62,{r:[9,7,6],o:[0,0,0]});const d=g.getImageData(0,0,60,70).data;let a=99,b=99,c=0,e=0;for(let y=0;y<70;y++)for(let x=0;x<60;x++)if(d[(y*60+x)*4+3]){a=Math.min(a,x);c=Math.max(c,x);b=Math.min(b,y);e=Math.max(e,y)}const w=c-a+1,h=e-b+1,z=Math.max(w,h,12)+4,o=mk(z,z);o.getContext('2d').drawImage(t,a,b,w,h,(z-w)>>1,(z-h)>>1,w,h);return icons[k]=outline(o)}
 
-/* ---------- stacking scene ---------- */
-let S;
-function stackFit(bottom){const k=Math.min(w*.34/cur.r[0]/1.300,(h-bottom-(phase==='stack'?230:130))/tall(cur),2.2);return{k,x:w/2,y:h-bottom}}
-function startStack(){S={n:1,t:0,fall:null,sq:0};cur.o=[0,0,0];cur.items=[];setPhase('stack')}
-function drawStack(dt){
-  scene();const f=stackFit(118);S.t+=dt;S.sq*=Math.exp(-dt*6);
-  const wob=S.sq*Math.sin(S.t*24)*.5;man(g,cur,f.x,f.y,f.k,S.n,Math.abs(wob));
-  if(S.n<3){const i=S.n,r=cur.r[i],p=joints(cur,i)[i-1],amp=Math.min(cur.r[0]*2.1,(w/2-r*f.k-8)/f.k),topY=-tall(cur)-r*.4;
-    if(!S.fall){const x=Math.sin(S.t*(1.5+i*.35))*amp,y=topY+Math.sin(S.t*5)*3,X=f.x+x*f.k,Y=f.y+y*f.k,R=r*f.k;S.x=x;S.y=y;
-      ball(g,X,Y,R);for(const s of[-1,1]){const bx=X+s*(R*.6+16),by=Y-R-34;path(g,`M${bx} ${by+8}Q${X+s*R*.9} ${Y-R*.6} ${X+s*R*.72} ${Y-R*.66}`,'','#8f1630',2.5);g.save();if(Math.cos(S.t*(1.5+i*.35))<0){g.translate(bx,0);g.scale(-1,1);g.translate(-bx,0)}robin(g,bx,by,1.150,Math.sin(S.t*22+s)*.9);g.restore()}
-      g.setLineDash([4,9]);path(g,`M${X} ${Y+R+8}V${f.y+p[1]*f.k}`,'','rgba(59,33,80,.35)',3);g.setLineDash([])}
-    else{const q=S.fall;q.vy+=1500*dt;q.y+=q.vy*dt;q.x+=(q.vx||0)*dt;const d=(cur.r[i-1]+r)*.8,off=q.x-p[0];
-      if(!q.miss&&q.y>=p[1]-Math.sqrt(Math.max(d*d-off*off,0))&&Math.abs(off)<d){
-        if(Math.abs(off)<cur.r[i-1]*.62){cur.o[i]=off;S.n++;S.fall=null;S.sq=.12;puff(f.x+q.x*f.k,f.y+(p[1]-cur.r[i-1]*.8)*f.k,16);sfx.plop();if(S.n===3){S.end=S.t+.8;sfx.yay();$('main').disabled=true;say(Math.abs(cur.o[1])+Math.abs(cur.o[2])<8?'Perfectly straight!':'It has character.')}else say('Lovely. Now the head.')}
-        else{q.miss=1;q.vx=Math.sign(off)*170;q.vy=-160;sfx.bump()}}
-      else if(q.y>-r*.8){puff(f.x+q.x*f.k,f.y-6,26,undefined,230);sfx.plop();cur.r[i]=Math.max(cur.r[i]*.95,14);S.fall=null;say('Splat! The robins patched it up. Try again.')}
-      if(S.fall)ball(g,f.x+q.x*f.k,f.y+q.y*f.k,r*f.k)}
-  }else if(S.t>S.end)startDeco();
-  drawParts(dt);snowfall(dt);
-}
-function drop(){if(phase==='stack'&&S.n<3&&!S.fall){S.fall={x:S.x,y:S.y,vy:0};sfx.pop()}}
-
-/* ---------- decorating scene ---------- */
-let drag=null,trayH=180;
+/* ================= story ================= */
+const HOLD=[{k:'scarf',x:356,y:262},{k:'beanie',x:196,y:330},{k:'hat',x:470,y:300},{k:'mitts',x:380,y:500},{k:'holly',x:210,y:660},{k:'robin',x:440,y:660},{k:'teal',x:540,y:560}];
+const NPC=[
+ {id:'plum',n:'Grandma Plum',x:276,y:208,task:'Build a snowman with a carrot nose near Grandma Plum',ask:['Oh dear, is that you out in the cold?','The cabin is so quiet this winter...','Would you build me a snowman out here? A proper one, with a carrot nose.'],near:'Three snowballs, dear. Stack them close by, and don\'t forget the carrot nose!',half:'What a lovely snowman! It only needs a carrot nose.',ok:e=>e.w.includes('carrot'),done:['Look at that nose! Lovely...','Here, take this old bucket. It makes a fine hat.'],gift:'bucket',after:'We have been chatting all day, that snowman and I.'},
+ {id:'olli',n:'Olli',x:478,y:404,task:'Build a really big snowman near Olli\'s igloo',ask:['Hey! I live in an igloo now. Mum said I could.','I need a guard. A GIANT one!','Roll the bottom ball until it\'s as tall as me!'],near:'Bigger! Roll the bottom ball through lots of fresh snow.',half:'That guard is a bit small. The bottom ball has to be as tall as me!',ok:e=>e.r[0]>=12.5,done:['WOW. Nobody is getting past that.','You can have my sunglasses. Guards look cool.'],gift:'shades',after:'The password is "snowball". Don\'t tell anyone.'},
+ {id:'bo',n:'Fisher Bo',x:204,y:570,task:'Build a snowman with a hat and a scarf near Fisher Bo',ask:['Shh... the fish are thinking.','It gets lonely by the ice. I\'d like some company.','Someone dressed for the cold. A hat and a scarf, at least.'],near:'A hat and a scarf, friend. There are lost ones lying about the valley.',half:'Poor thing will freeze! It needs a hat and a scarf.',ok:e=>e.w.some(k=>GEAR[k].at==='head')&&e.w.some(k=>GEAR[k].at==='neck'),done:['Now that is good company. Doesn\'t scare the fish, either.','I folded this crown while I waited. You\'ve earned it.'],gift:'crown',after:'Three nibbles since breakfast. Best day all winter.'}];
+NPC.forEach(n=>posts.push({x:n.x,y:n.y-1,r:5}));
 const NAMES=['Gerald','Mabel','Flurry','Mr Pudding','Dot','Colin','Biscuit','Nana Frost','Pip','Wendell','Marzipan','Olive','Big Tim','Noodle','Agnes','Sir Slush'];
-function startDeco(keep){setPhase('deco');if(!keep){cur.name=pick(NAMES);for(const k of['coal','coal','coal','coal','coal','carrot','twig','twig'])cur.bag.unshift({k,c:0});cur.bag.sort((a,b)=>Object.keys(ITEMS).indexOf(a.k)-Object.keys(ITEMS).indexOf(b.k))}$('name').value=cur.name;tray();save()}
-function tray(){const t=$('tray'),groups=[];for(const b of cur.bag){const q=groups.find(x=>x.k===b.k&&x.c===b.c);q?q.n++:groups.push({...b,n:1})}
-  t.textContent='';if(!groups.length){const p=document.createElement('p');p.textContent='All dressed! Drag anything off to take it back.';t.append(p)}
-  for(const q of groups){const b=document.createElement('button'),c=document.createElement('canvas'),x=c.getContext('2d');b.type='button';b.setAttribute('aria-label','Add '+ITEMS[q.k].n);c.width=c.height=144;x.scale(2,2);
-    const up={hat:14,beanie:14,bucket:14,scarf:-10,twig:6,carrot:0,robin:9}[q.k]||0,le={twig:-14,carrot:-9,mitten:-3}[q.k]||0;item(x,q.k,36+le,35+up,q.k==='coal'?2.2:q.k==='cone'?1.5:1.05,q.c);b.append(c);if(q.n>1){const s=document.createElement('span');s.textContent='×'+q.n;b.append(s)}
-    b.onpointerdown=e=>{drag={k:q.k,c:q.c,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,tray:1,on:0,id:e.pointerId}};
-    b.onclick=()=>{if(b.dragged){b.dragged=0;return}add(q.k,q.c,...slot(cur,q.k))};b.ondragstart=()=>false;t.append(b)}
-  trayH=$('deco').offsetHeight}
-function add(k,c,x,y){const i=cur.bag.findIndex(b=>b.k===k&&b.c===c);if(i<0)return;cur.bag.splice(i,1);cur.items.push({k,c,x,y,s:fit(cur,k,x,y).s});sfx.pop();tray();save()}
-const decoFit=()=>stackFit(trayH+34);
-const local=(x,y)=>{const f=decoFit();return[(x-f.x)/f.k,(y-f.y)/f.k]};
-function grab(x,y,id){const[a,b]=local(x,y),f=decoFit();let best=-1,bd=30/f.k;cur.items.forEach((i,n)=>{const cy=['hat','beanie','bucket'].includes(i.k)?-16*i.s:0,cx=i.k==='twig'?(i.x<0?-14:14)*i.s:0,d=Math.hypot(i.x+cx-a,i.y+cy-b);if(d<=bd){bd=d;best=n}});if(best>=0){const[i]=cur.items.splice(best,1);drag={k:i.k,c:i.c,x,y,sx:x,sy:y,on:1,id,ox:i.x-a,oy:i.y-b};sfx.pop()}}
-function letGo(e){const d=drag;drag=null;if(!d||!d.on)return;const[a,b]=local(d.x,d.y),x=a+(d.ox||0),y=b+(d.oy||0),f=fit(cur,d.k,x,y);if(!d.tray)cur.bag.push({k:d.k,c:d.c});if(f.d<1.9&&d.y<h-trayH)add(d.k,d.c,x,y);else{tray();save()}}
-function drawDeco(dt){scene();const f=decoFit(),hop=S?.jump>0?Math.abs(Math.sin((S.jump-=dt)*9))*16:0;man(g,cur,f.x,f.y-hop,f.k,3,calm?0:Math.sin(T*2)*.005);snowfall(dt);
-  if(drag?.on){const[a,b]=local(drag.x,drag.y),x=a+(drag.ox||0),y=b+(drag.oy||0),s=fit(cur,drag.k,x,y).s;item(g,drag.k,f.x+x*f.k,f.y+y*f.k,s*f.k,drag.c,ITEMS[drag.k].flip&&x<0)}
-  drawParts(dt)}
-function story(m){const has=k=>m.items.some(i=>i.k===k),lean=m.o[1]+m.o[2],a=[],n=m.items.length;
-  if(m.r[2]>m.r[1]*.88)a.push('Enormous head, full of ideas.');else if(m.r[0]>m.r[1]*1.700)a.push('Very well grounded.');else if(m.r[0]>54)a.push('Used up most of the field.');else if(m.r[0]<40)a.push('Small, but tells everyone it is still growing.');else a.push(pick(['Smells faintly of pine.','Loves a long quiet afternoon.','Waves at every car.']));
-  if(Math.abs(lean)>14)a.push('Leans '+(lean<0?'left':'right')+' and says it is on purpose.');
-  if(has('shades'))a.push('Not scared of the sun.');if(has('robin'))a.push('Lets the robin do the talking.');if(has('bucket'))a.push('Will not discuss the bucket.');if(has('hat'))a.push('Dressed for the opera.');if(has('mitten'))a.push('Is looking for the other mitten.');if(has('cone'))a.push('Keeps a pinecone for luck.');
-  if(!has('carrot'))a.push('Cannot smell a thing.');if(!has('coal'))a.push('Has not seen the hill yet, but hears it is nice.');if(!n)a.push('Prefers the natural look.');
-  return a.slice(0,3).join(' ')}
-function finish(){const m={name:$('name').value.trim()||cur.name||'Snowman',r:cur.r,o:cur.o,items:cur.items};m.story=story(m);men.push(m);cur=null;page=0;visit=null;nextVisit=2;setPhase('hill');save();sfx.yay();const p=place(0,m);puff(p.x,p.y-60,30,'#ffd34d',240);openCard(0)}
 
-/* ---------- phases and controls ---------- */
-function setPhase(p){phase=p;drag=ptr=null;parts=[];said='';sel=-1;$('card').hidden=true;$('title').hidden=$('home').hidden=p!=='hill';$('hud').hidden=$('act').hidden=!(p==='roll'||p==='stack');$('plan').hidden=p!=='roll';$('deco').hidden=p!=='deco';$('main').disabled=false;$('main').textContent=p==='stack'?'Let go!':'That\'s big enough';
-  if(p==='stack')say('Tap when the snowball is above the middle.');homeBtns()}
-function homeBtns(){const on=phase==='hill'&&sel<0;$('prev').hidden=!on||page<1;$('next').hidden=!on||(page+1)*PER>=all().length}
-function begin(){cur={n:0,r:[],o:[0,0,0],items:[],bag:[],pool:shuffle([...FINDS]),name:''};field();startBall();setPhase('roll');save()}
-function bank(){if(phase!=='roll'||B.r<MIN[cur.n])return;cur.r[cur.n++]=B.r;sfx.plop();if(cur.n<3){puff(B.x*u,B.y*u,20);startBall()}else startStack();save()}
-function openCard(i){const L=shown();sel=(i+L.length)%L.length;const m=L[sel];$('cname').textContent=m.name||'Snowman';$('cstory').textContent=m.story||'';$('cmelt').hidden=m===neighbour;$('cmelt').textContent='Let it melt';$('cnext').hidden=L.length<2;$('card').hidden=false;$('home').hidden=true;homeBtns()}
-function closeCard(){sel=-1;$('card').hidden=true;$('home').hidden=false;homeBtns()}
-$('start').onclick=begin;$('meet').onclick=()=>openCard(0);$('next').onclick=()=>{page++;visit=null;homeBtns()};$('prev').onclick=()=>{page--;visit=null;homeBtns()};
-$('cnext').onclick=()=>openCard(sel+1);$('cclose').onclick=closeCard;
-$('cmelt').onclick=e=>{if(e.target.textContent!=='Yes, melt it'){e.target.textContent='Yes, melt it';return}const p=place(sel);puff(p.x,p.y-30,40,'#7cc4e8',200);men.splice(men.indexOf(shown()[sel]),1);if(!shown().length)page=0;visit=null;sfx.plop();save();closeCard()};
-$('main').onclick=()=>phase==='stack'?drop():bank();
-$('quit').onclick=()=>{cur=null;setPhase('hill');save()};
-$('done').onsubmit=e=>{e.preventDefault();$('name').blur();finish()};$('name').oninput=e=>{cur.name=e.target.value;save()};
-const muted=()=>{$('mute').setAttribute('aria-pressed',!mute);$('wav').style.display=mute?'none':''};
-$('mute').onclick=()=>{mute=!mute;muted();sfx.pop();save()};
-cv.onpointerdown=e=>{const x=e.clientX,y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  document.activeElement?.blur?.();
-  if(phase==='roll')ptr={x,y,id:e.pointerId};else if(phase==='stack')drop();else if(phase==='deco')grab(x,y,e.pointerId);
-  else{const t=hits.filter(q=>Math.abs(x-q.x)<q.r&&y<q.y+10&&y>q.y-q.t-14).sort((a,b)=>b.z-a.z)[0];t?openCard(t.i):sel>=0&&closeCard()}};
-addEventListener('pointermove',e=>{if(ptr&&ptr.id===e.pointerId){ptr.x=e.clientX;ptr.y=e.clientY}
-  if(drag&&drag.id===e.pointerId){drag.x=e.clientX;drag.y=e.clientY;if(!drag.on&&(drag.sy-drag.y>14||(e.pointerType==='mouse'&&Math.hypot(drag.x-drag.sx,drag.y-drag.sy)>8)))drag.on=1}});
-addEventListener('pointerup',e=>{if(ptr?.id===e.pointerId)ptr=null;if(drag?.id===e.pointerId){if(drag.on&&drag.tray){const b=e.target.closest?.('#tray button');if(b)b.dragged=1}letGo(e)}});
-addEventListener('pointercancel',e=>{if(ptr?.id===e.pointerId)ptr=null;if(drag?.id===e.pointerId)letGo(e)});
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(/^Arrow/.test(k)&&phase==='roll')e.preventDefault();keys.add(k);if(k===' '&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();phase==='stack'?drop():bank()}if(k==='Escape'&&phase==='hill'&&sel>=0)closeCard()});
-addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));addEventListener('blur',()=>{keys.clear();ptr=null});
-function size(){const d=Math.min(devicePixelRatio||1,2),ow=w,oh=h;w=innerWidth;h=innerHeight;cv.width=w*d;cv.height=h*d;g.setTransform(d,0,0,d,0,0);
-  if(phase==='roll'&&(ow!==w||oh!==h)){const v=B.v;field();const n=fresh;startBall();fresh=n;B.v=v;B.r=Math.cbrt(v)}if(phase==='deco')trayH=$('deco').offsetHeight}
+/* ================= state and saving ================= */
+const KEY='snowman-sunday-v2',OLD='snowman-sunday-v1';
+let S={x:322,y:250,ents:[],own:[...BASIC],met:0,quest:0,t:9,day:1,seen:{}};
+const num=v=>typeof v==='number'&&isFinite(v);
+const okEnt=e=>e&&num(e.x)&&num(e.y)&&Array.isArray(e.r)&&e.r.length>0&&e.r.length<4&&e.r.every(v=>num(v)&&v>2&&v<25)&&Array.isArray(e.o)&&e.o.every(num)&&Array.isArray(e.w)&&e.w.every(k=>GEAR[k]);
+const okSave=d=>d&&num(d.x)&&num(d.y)&&Array.isArray(d.ents)&&Array.isArray(d.own)&&num(d.quest)&&num(d.t)&&num(d.day);
+const pack=()=>({...S,mute,ents:S.ents.map(e=>({x:e.x,y:e.y,r:e.r,o:e.o,w:e.w,name:e.name}))});
+function save(){try{const o=localStorage.getItem(KEY);if(o&&o[0]==='{'&&o.at(-1)==='}')localStorage.setItem(KEY+'-backup',o);localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}}
+function load(){for(const k of[KEY,KEY+'-backup'])try{const d=JSON.parse(localStorage.getItem(k));if(okSave(d))return d}catch(e){}
+ try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&Array.isArray(o.men)&&o.men.length){const map={coal:'coal',carrot:'carrot',twig:'twig',scarf:'scarf',hat:'hat',beanie:'beanie',bucket:'bucket',shades:'shades',holly:'holly',mitten:'mitts',robin:'robin'};   // snowmen from the first version move in too
+  const d=pack();o.men.slice(-12).forEach((m,i)=>{const w=[...new Set((m.items||[]).map(q=>map[q.k]).filter(Boolean))],e={x:390+(i%4)*38,y:240+F(i/4)*44,r:m.r.map(v=>clamp(v/3.6,5,17)),o:[0,...m.o.slice(1).map(v=>clamp(R(v/5),-3,3))],w,name:String(m.name||'Snowman')};if(okEnt(e))d.ents.push(e)});d.mute=!!o.mute;return d}}catch(e){}return null}
+
+/* ================= snow you can plough ================= */
+const TR=trail.getContext('2d'),cT=['#dbe6ec','#a9c8e6','#7da9d8','#c8dbea'].map(rgb);
+function repaint(x0,y0,x1,y1){x0=clamp(F(x0),0,W-1);y0=clamp(F(y0),0,H-1);x1=clamp(Math.ceil(x1),x0+1,W);y1=clamp(Math.ceil(y1),y0+1,H);const w=x1-x0,h=y1-y0,I=TR.createImageData(w,h),D=I.data;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const n=(y+y0)*W+x+x0,s=snow[n];if(s>185||bare[n])continue;const up=n>=W*2+2?snow[n-W*2-1]:255,c=s>110?(((x+x0+y+y0)&1)?cT[0]:cT[3]):up>150?cT[2]:cT[1],i=(y*w+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}TR.putImageData(I,x0,y0)}
+function plough(x,y,rx,ry,to=0){let got=0;for(let j=F(y-ry);j<=y+ry;j++)for(let i=F(x-rx);i<=x+rx;i++){if(i<0||j<0||i>=W||j>=H||((i-x)/rx)**2+((j-y)/ry)**2>1)continue;const n=j*W+i;if(bare[n]||snow[n]<=to)continue;got+=(snow[n]-to)/255;snow[n]=to}if(got>0)repaint(x-rx-2,y-ry-2,x+rx+4,y+ry+4);return got}
+let sweep=0;function regrow(){const y0=sweep;let hit=0;for(let n=y0*W;n<(y0+8)*W;n++)if(snow[n]<255){snow[n]=Math.min(255,snow[n]+2);hit=1}if(hit)repaint(0,y0,W,y0+8);sweep=(sweep+8)%H}
+
+/* ================= play ================= */
+const cv=$('c'),g=cv.getContext('2d');let vw=0,vh=0,Z=2,T=0,cam={x:0,y:0},me={dir:'d',walk:0,push:null},ptr=null,talk=null,dressing=null,parts=[],tipT=0,action='',saveT=0,sp=[];
+const keys=new Set(),flakes=Array.from({length:46},()=>({x:Math.random(),y:Math.random(),v:.05+Math.random()*.07,b:Math.random()<.4}));
+const specks=()=>Array.from({length:13},()=>{const z=Math.random()*2-1,a=Math.random()*TAU,q=Math.sqrt(1-z*z);return{x:Math.cos(a)*q,y:Math.sin(a)*q,z,b:1+(Math.random()*2|0)}});
+const tip=(s,t=4)=>{$('tip').textContent=s;$('tip').hidden=false;tipT=t};
+const once=(k,s,t)=>{if(!S.seen[k]){S.seen[k]=1;tip(s,t||6)}};
+const puff=(x,y,n,c)=>{for(let i=0;i<n;i++){const a=Math.random()*TAU,v=10+Math.random()*34;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6-22,l:.3+Math.random()*.35,c:c||(i%2?C.cream:C.deep)})}};
+const blocked=(x,y,r,skip)=>{if(x<r+8||y<r+40||x>W-r-8||y>H-r-10||inPond(x,y,r*.7))return true;for(const s of solids)if(x>s.x-r&&x<s.x+s.w+r&&y>s.y-r*.6&&y<s.y+s.h+r*.7)return true;for(const p of posts)if(hyp(x-p.x,(y-p.y)*1.15)<p.r+r)return true;for(const e of S.ents)if(e!==skip&&hyp(x-e.x,y-e.y)<e.r[0]*.82+r)return true;return false};
+const foot=e=>e.r[0]*.82;
+function steer(){let x=0,y=0;const K=(...a)=>a.some(k=>keys.has(k));if(K('ArrowLeft','a'))x--;if(K('ArrowRight','d'))x++;if(K('ArrowUp','w'))y--;if(K('ArrowDown','s'))y++;
+ if(!x&&!y&&ptr){if(ptr.touch){x=(ptr.x-ptr.sx)/36;y=(ptr.y-ptr.sy)/36;if(hyp(x,y)<.22)x=y=0}else{x=(ptr.x/Z+cam.x-S.x)/14;y=(ptr.y/Z+cam.y-S.y+8)/14;if(hyp(x,y)<.35)x=y=0}}
+ const l=hyp(x,y);return l>1?[x/l,y/l]:[x,y]}
+function move(dt){const[dx,dy]=dressing?[0,0]:steer(),l=hyp(dx,dy);me.moving=l>.05;let held=null;
+ if(me.moving){me.dir=Math.abs(dx)>Math.abs(dy)*1.05?(dx<0?'l':'r'):(dy<0?'u':'d');
+  /* the ball in front of you, if any */
+  let best=null,bd=1e9;for(const e of S.ents)if(e.r.length===1&&!e.hop){const d=hyp(e.x-S.x,e.y-S.y)-foot(e)-5;if(d<2.5&&((e.x-S.x)*dx+(e.y-S.y)*dy)>.1*hyp(e.x-S.x,e.y-S.y)*l&&d<bd){best=e;bd=d}}held=best;
+  const v=(held?66-held.r[0]*1.5:80)*dt,step=(x,y)=>{if(!blocked(x,y,4,held)){S.x=x;S.y=y;return true}return false};
+  if(held){const e=held,D=foot(e)+5,want=Math.atan2(dy,dx);let a=Math.atan2(e.y-S.y,e.x-S.x),q=want-a;q=Math.atan2(Math.sin(q),Math.cos(q));a+=clamp(q,-dt*4.5,dt*4.5);
+   const nx=S.x+dx*v,ny=S.y+dy*v,bx=nx+Math.cos(a)*D,by=ny+Math.sin(a)*D;
+   if(!blocked(bx,by,foot(e),e)&&!blocked(nx,ny,4,e)){const mx=bx-e.x,my=by-e.y;S.x=nx;S.y=ny;e.x=bx;e.y=by;roll(e,mx,my)}
+   else{const sx=S.x+dx*v,sy=S.y+dy*v,free=(x,y)=>!blocked(x+Math.cos(a)*D,y+Math.sin(a)*D,foot(e),e)&&!blocked(x,y,4,e);   // slide along whatever is in the way
+    if(Math.abs(dx)>.2&&free(sx,S.y)){const ox=e.x,oy=e.y;S.x=sx;e.x=S.x+Math.cos(a)*D;e.y=S.y+Math.sin(a)*D;roll(e,e.x-ox,e.y-oy)}else if(Math.abs(dy)>.2&&free(S.x,sy)){const ox=e.x,oy=e.y;S.y=sy;e.x=S.x+Math.cos(a)*D;e.y=S.y+Math.sin(a)*D;roll(e,e.x-ox,e.y-oy)}else if(!step(S.x+dx*v,S.y))step(S.x,S.y+dy*v)}}
+  else if(!step(S.x+dx*v,S.y+dy*v)){if(!step(S.x+dx*v,S.y))step(S.x,S.y+dy*v)}
+  const w0=F(me.walk);me.walk+=dt*(held?7:9);if(F(me.walk)!==w0){const s=F(me.walk)%2?-2:2;plough(S.x+(me.dir==='l'||me.dir==='r'?0:s),S.y+(me.dir==='l'||me.dir==='r'?s*.5:0),1.5,1.5,120);if(F(me.walk)%2)sfx.step()}}
+ me.push=held}
+function roll(e,mx,my){const d=hyp(mx,my);if(d<.01)return;if(!e.sp)e.sp=specks();const r=e.r[0],a=d/r,ax=mx/d,ay=my/d,c=Math.cos(a),s=Math.sin(a);for(const p of e.sp){const f=p.x*ax+p.y*ay,f2=f*c+p.z*s;p.z=p.z*c-f*s;p.x+=(f2-f)*ax;p.y+=(f2-f)*ay}
+ const got=plough(e.x,e.y,r*.74,r*.6);const before=r;e.r[0]=Math.min(17,Math.cbrt(r**3+got*.42));if(before<9&&e.r[0]>=9)once('big','Good size! Leave it where you want your snowman, then make a smaller one.',7)}
+const near=(e,d)=>hyp(e.x-S.x,e.y-S.y)<d;
+function stackPlan(){const b=me.push||S.ents.filter(e=>e.r.length===1&&near(e,foot(e)+12)).sort((a,c)=>hyp(a.x-S.x,a.y-S.y)-hyp(c.x-S.x,c.y-S.y))[0];if(!b||b.hop)return null;let t=null,td=1e9;for(const e of S.ents)if(e!==b&&e.r.length<3&&!e.hop){const d=hyp(e.x-b.x,e.y-b.y)-foot(e)-foot(b);if(d<9&&d<td){t=e;td=d}}if(!t)return null;
+ if(b.r[0]<=t.r.at(-1))return{b,t};if(t.r.length===1)return{b:t,t:b};return{b,t,big:1}}
+const facing=()=>({l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]})[me.dir];
+function options(){const pl=stackPlan();if(pl&&!pl.big)return['Stack',()=>doStack(pl)];
+ const n=NPC.find(n=>near(n,26));if(n)return[talk?.n===n?'Next':'Talk',()=>chat(n)];
+ const m=S.ents.filter(e=>e.r.length===3&&near(e,foot(e)+17)).sort((a,b)=>hyp(a.x-S.x,a.y-S.y)-hyp(b.x-S.x,b.y-S.y))[0];if(m&&!me.push)return['Dress up',()=>openDress(m)];
+ if(pl?.big)return['Too big',()=>{sfx.no();tip('That one is too big to go on top. Try a smaller snowball.')},1];
+ if(me.push)return['Pushing',()=>tip('Keep walking to push it. Fresh snow makes it bigger.'),1];
+ return['Make snowball',scoop]}
+function scoop(){const f=facing(),D=5*.82+5.5;for(const[a,b]of[f,[f[1],f[0]],[-f[1],-f[0]],[-f[0],-f[1]]]){const x=S.x+a*D,y=S.y+b*D;if(blocked(x,y,4,null))continue;
+  if(plough(x,y,6,5)<14){continue}const loose=S.ents.filter(e=>e.r.length===1);if(loose.length>7){const o=loose[0];puff(o.x,o.y,10);S.ents.splice(S.ents.indexOf(o),1)}
+  S.ents.push({x,y,r:[5],o:[0,0,0],w:[],sp:specks(),pop:.2});puff(x,y,8);sfx.scoop();once('push','Walk into the snowball to push it. It grows on fresh snow.',7);save();return}
+ sfx.no();tip('No fresh snow here. Step somewhere white.')}
+function doStack({b,t}){S.ents.splice(S.ents.indexOf(b),1);const n=t.r.length;t.r.push(b.r[0]);t.o[n]=clamp(R((b.x-t.x)*.12),-2,2);t.hop=.45;t.sp=null;sfx.pop();if(n===1)once('two','Now a head. One more, smaller than the last.',7);
+ if(n===2){t.w=['coal'];const used=S.ents.map(e=>e.name);t.name=NAMES.filter(q=>!used.includes(q))[Math.random()*8|0]||'Snowman';t.fresh=1}save()}
+function chat(n){sfx.talk();const i=NPC.indexOf(n);if(talk?.n===n){if(++talk.i>=talk.l.length){const f=talk.end;closeTalk();f&&f()}else $('line').textContent=talk.l[talk.i];return}
+ let l,end;if(i<S.quest)l=[S.quest>2&&i===0?'The whole valley has company now. Stay as long as you like, dear.':n.after];
+ else if(i>S.quest)l=[i===1?'Can\'t talk, digging! Grandma Plum was looking for you.':'Shh... later, friend. The others need you first.'];
+ else{const ms=S.ents.filter(e=>e.r.length===3&&!e.hop&&hyp(e.x-n.x,e.y-n.y)<92),hit=ms.find(n.ok);
+  if(hit){l=n.done.slice();l[0]=hit.name?l[0]+' '+hit.name+', is it?':l[0];end=()=>{S.quest++;S.met=0;if(!S.own.includes(n.gift))S.own.push(n.gift);for(let k=0;k<14;k++)parts.push({x:n.x+Math.random()*30-15,y:n.y-14,vx:Math.random()*20-10,vy:-20-Math.random()*20,l:1,c:'#e2556a',up:1});sfx.yay();tip('You got the '+GEAR[n.gift].n+'!'+(S.quest>2?' Everyone has company now. Keep building as long as you like.':''),7);save()}}
+  else if(S.met)l=[ms.length?n.half:n.near];else{l=n.ask;end=()=>{S.met=1;save();if(i===0)once('scoop','Press the red button to make a snowball.',7)}}}
+ talk={n,l,i:0,end};$('who').textContent=n.n;$('line').textContent=l[0];$('talk').hidden=false}
+function closeTalk(){talk=null;$('talk').hidden=true}
+/* dressing room */
+function openDress(e){closeTalk();dressing=e;ptr=null;keys.clear();delete e.fresh;$('dress').hidden=false;$('act').hidden=true;$('name').value=e.name||'';$('knock').textContent='Knock down';
+ $('tray').textContent='';for(const k of S.own){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',GEAR[k].n);b.title=GEAR[k].n;{const i=icon(k),c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);b.append(c)};const set=()=>b.setAttribute('aria-pressed',e.w.includes(k));b.k=k;set();b.onclick=()=>{if(e.w.includes(k))e.w=e.w.filter(q=>q!==k);else{const at=GEAR[k].at;e.w=e.w.filter(q=>!at||GEAR[q].at!==at);e.w.push(k)}[...$('tray').children].forEach(c=>c.setAttribute('aria-pressed',e.w.includes(c.k)));sfx.pop();save()};$('tray').append(b)}}
+function closeDress(){const e=dressing;if(!e)return;e.name=$('name').value.trim()||e.name||'Snowman';dressing=null;$('dress').hidden=true;$('act').hidden=false;document.activeElement?.blur?.();sfx.yay();puff(e.x,e.y-20,12,'#ffd773');save();
+ const n=NPC[S.quest];if(n&&S.met&&hyp(e.x-n.x,e.y-n.y)<92&&n.ok(e))tip(n.n+' has noticed. Go and say hello!',6);else once('free','Your snowman stays here. Walk up to it to change its clothes.',5)}
+$('form').onsubmit=e=>{e.preventDefault();closeDress()};
+$('knock').onclick=e=>{if(e.target.textContent!=='Really?'){e.target.textContent='Really?';return}const d=dressing;S.ents.splice(S.ents.indexOf(d),1);closeDress();puff(d.x,d.y-8,36);save()};
+function drawBig(){const c=$('big'),w=c.clientWidth,h=c.clientHeight,e=dressing,tall=height(e)+16,z=Math.max(2,Math.min(F(h/(tall+8)),F(w/(e.r[0]*2+16)),7)),cw=Math.ceil(w/z),ch=Math.ceil(h/z);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}const q=c.getContext('2d'),x=cw>>1,y=ch-5;P(q,C.deep,0,0,cw,ch);for(let i=0;i<14;i++)P(q,'#dcebf5',(i*37+5)%cw,(i*23+7+F(T*5))%ch,1,1);disc(q,C.mid,x*.4,ch,cw*.45,ch*.32);disc(q,C.light,x*1.5,ch+2,cw*.5,ch*.27);P(q,C.cream,0,ch-9,cw,9);disc(q,C.deep,x+4,y,e.r[0]+3,3);drawStack(q,e,x,y)}
+
+/* ================= clock ================= */
+const dark=()=>{const t=S.t;return t>=21||t<5?1:t>17?(t-17)/4:t<7.5?(7.5-t)/2.5:0};
+function time(dt){const slow=dressing||talk?0:1;S.t+=dt*slow*(S.t>=21||S.t<5?.22:.066);if(S.t>=24){S.t-=24}if(!S.dawn&&S.t>=6&&S.t<7&&S.night){S.day++;S.night=0;snow.fill(255);TR.clearRect(0,0,W,H);tip('Fresh snow fell overnight.',5);save()}if(S.t>=22)S.night=1;
+ if(S.t>11.5&&S.t<14)for(const e of S.ents)if(e.r.length===1&&e!==me.push&&e.r[0]>5){const n=(F(e.y)*W+F(e.x));if(!shadeMap[n]){e.r[0]=Math.max(5,e.r[0]-dt*.09*slow);if(Math.random()<dt*1.5){parts.push({x:e.x+Math.random()*8-4,y:e.y-e.r[0],vx:0,vy:4,l:.5,c:C.blue});once('melt','The midday sun melts loose snowballs. Stack them, or push them into the shade.',7)}}}}
+const shadeMap=(()=>{const d=shade.getContext('2d').getImageData(0,0,W,H).data,o=new Uint8Array(W*H);for(let i=0;i<o.length;i++)o[i]=d[i*4+3]?1:0;return o})();
+let dialKey='';
+function dial(){const m=F(S.t*6)*10,hh=F(m/60)%24,mm=m%60,k=hh+':'+mm+S.day;if(k===dialKey)return;dialKey=k;$('clock').textContent=(hh%12||12)+':'+String(mm).padStart(2,'0')+(hh<12?'am':'pm');$('day').textContent='Day '+S.day;
+ const q=$('dc').getContext('2d');q.clearRect(0,0,54,54);disc(q,C.ink,27,27,26);disc(q,C.wood,27,27,24);disc(q,'#8a6350',26,26,23);disc(q,C.wood,27,27,21);disc(q,C.ink,27,27,19);const d=dark();
+ q.save();q.beginPath();q.rect(0,0,54,24);q.clip();disc(q,d>.7?'#2f3a73':d>.25?'#c97a94':'#8cc3ee',27,27,18);const a=((S.t+18)%24)/24*TAU,sx=27-Math.cos(a)*12,sy=26-Math.sin(a)*13;disc(q,'#ffd773',sx,sy,4);disc(q,C.cream,54-sx,52-sy,3);disc(q,C.light,20,22,5,2);q.restore();
+ q.save();q.beginPath();q.rect(0,24,54,30);q.clip();disc(q,'#4f7a5c',27,27,18);q.restore();P(q,C.cream,4,23,46,12);P(q,C.mid,4,33,46,2);P(q,C.ink,3,22,48,1);P(q,C.ink,3,35,48,1);P(q,C.ink,3,22,1,13);P(q,C.ink,50,22,1,13)}
+
+/* ================= drawing the world ================= */
+function render(dt){const camT=[clamp(S.x-vw/2,0,Math.max(0,W-vw)),clamp(S.y-8-vh/2,0,Math.max(0,H-vh))];cam.x=R(camT[0]);cam.y=R(camT[1]);
+ g.imageSmoothingEnabled=false;g.setTransform(1,0,0,1,0,0);P(g,C.mid,0,0,vw,vh);g.setTransform(1,0,0,1,-cam.x,-cam.y);const sx=cam.x,sy=cam.y,sw=Math.min(vw,W),sh=Math.min(vh,H);
+ g.drawImage(land,sx,sy,sw,sh,sx,sy,sw,sh);g.drawImage(trail,sx,sy,sw,sh,sx,sy,sw,sh);g.globalAlpha=.42;g.drawImage(shade,sx,sy,sw,sh,sx,sy,sw,sh);
+ const nt=dark(),px=R(S.x),py=R(S.y),n=NPC[S.quest];
+ g.fillStyle='#5b8fcb';for(const e of S.ents)disc(g,'#5b8fcb',e.x+e.r[0]*.4,e.y+1,e.r[0]*.95,Math.max(2,e.r[0]*.34));disc(g,'#5b8fcb',px+2,py,6,2);for(const q of NPC)disc(g,'#5b8fcb',q.x+2,q.y,6,2);g.globalAlpha=1;
+ if(n&&S.met&&!calm)for(let i=0;i<28;i++){const a=i/28*TAU+T*.12;if(i%2)P(g,C.blue,n.x+Math.cos(a)*90,n.y+Math.sin(a)*90,2,1)}
+ const L=[],vis=(x,y,m=40)=>x>sx-m&&x<sx+vw+m&&y>sy-8&&y<sy+vh+75;
+ for(const t of trees)if(vis(t.x,t.y))L.push([t.y,()=>{const hide=Math.abs(px-t.x)<13&&py<t.y&&py>t.y-t.p.h+4;g.globalAlpha=hide?.5:1;g.drawImage(t.p.c,t.x-20,t.y-t.p.h);g.globalAlpha=1}]);
+ for(const p of props)if(vis(p[0],p[1]))L.push([p[1],()=>g.drawImage(p[2],p[0]-(p[2].width>>1),p[1]-p[2].height+1)]);
+ L.push([HOME.y+HOME.h-4,()=>g.drawImage(cabin,HOME.x,HOME.y)],[SHED.y+SHED.h-3,()=>g.drawImage(shed,SHED.x,SHED.y)],[IGLOO.y+IGLOO.h,()=>g.drawImage(igloo,IGLOO.x,IGLOO.y)]);
+ HOLD.forEach((f,i)=>{if(!S.own.includes(f.k))L.push([f.y,()=>{const b=calm?0:R(Math.sin(T*3+i)*1.5);disc(g,C.deep,f.x,f.y+1,6,2);const c=icon(f.k);g.drawImage(c,f.x-(c.width>>1),f.y-6-(c.height>>1)+b);const s=(T*1.3+i*.37)%1.6;if(s<.4){const X=f.x+(i%2?8:-9),Y=f.y-15;P(g,'#fff',X-1,Y,3,1);P(g,'#fff',X,Y-1,1,3)}}])});
+ const party=S.quest>2&&nt>.3&&!calm;
+ for(const e of S.ents)if(vis(e.x,e.y,30))L.push([e.y,()=>{const x=R(e.x),lift=e.hop>0?R(Math.sin(e.hop/.45*Math.PI*.5)*18):0,y=R(e.y)-(party&&e.r.length===3?R(Math.abs(Math.sin(T*4+e.x))*4):0);drawStack(g,e,x,y,e.sp,lift)}]);
+ for(const q of NPC)L.push([q.y,()=>{const dx=S.x-q.x,dy=S.y-q.y,d=hyp(dx,dy)<70?(Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):dy<0?'u':'d'):q.id==='bo'?'l':'d',b=calm?0:(T*1.4+q.x)%2<1?0:1;g.drawImage(person(q.id,d,0,0),q.x-13,q.y-28+b);
+   if(q.id==='bo'){seg(g,C.wood,q.x-8,q.y-9,q.x-24,q.y-22);seg(g,C.cream,q.x-24,q.y-22,POND.x+34,POND.y+4)}
+   if(NPC.indexOf(q)===S.quest&&!talk&&hyp(dx,dy)>26){const Y=q.y-41+(calm?0:R(Math.sin(T*4)));P(g,C.ink,q.x-3,Y-1,7,11);P(g,'#ffd773',q.x-2,Y,5,9);P(g,C.ink,q.x,Y+1,1,4);P(g,C.ink,q.x,Y+6,1,1)}}]);
+ L.push([S.y,()=>g.drawImage(person('you',me.dir,me.moving?1+F(me.walk)%2:0,me.push),px-13,py-28)]);
+ L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());
+ if(!calm)for(let i=0;i<6;i++){const q=(T*.28+i/6)%1,s=1+q*3.5;g.globalAlpha=.75*(1-q);disc(g,C.cream,HOME.x+83+Math.sin(q*5+i)*3+q*12,HOME.y-q*32,s)}g.globalAlpha=1;
+ parts=parts.filter(p=>(p.l-=dt)>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.up)p.vy+=90*dt;if(p.up){P(g,p.c,p.x-1,p.y,3,1);P(g,p.c,p.x-1,p.y-1,1,1);P(g,p.c,p.x+1,p.y-1,1,1);P(g,p.c,p.x,p.y+1,1,1)}else P(g,p.c,p.x,p.y,2,2)}
+ g.setTransform(1,0,0,1,0,0);
+ if(nt>0){g.globalCompositeOperation='multiply';g.globalAlpha=nt;P(g,nt<.7?'#d9a5c4':'#6f7fc4',0,0,vw,vh);g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  const gl=(x,y,r)=>{x-=cam.x;y-=cam.y;if(x<-40||y<-40||x>vw+40||y>vh+40)return;g.globalCompositeOperation='lighter';for(const[k,a]of[[1,.1],[.68,.13],[.36,.17]]){g.globalAlpha=a*nt;disc(g,'#ffb84a',x,y,r*k,r*k*.8)}g.globalCompositeOperation='source-over';g.globalAlpha=1};
+  props.forEach(p=>p[2]===lamp&&gl(p[0],p[1]-22,30));gl(HOME.x+24,HOME.y+66,26);gl(HOME.x+90,HOME.y+66,26);gl(HOME.x+58,HOME.y+64,20);gl(IGLOO.x+22,IGLOO.y+28,18)}
+ if(!calm)for(const f of flakes){f.y+=f.v*dt;if(f.y>1){f.y=0;f.x=Math.random()}const x=((f.x*vw*1.3+Math.sin(T*.7+f.v*90)*5-cam.x*.3)%vw+vw)%vw,y=((f.y*vh-cam.y*.3)%vh+vh)%vh;if(f.b){P(g,'#fff',x-1,y,3,1);P(g,'#fff',x,y-1,1,3)}else P(g,'#fff',x,y,1,1)}
+ /* arrow to whoever is waiting, when they are off screen */
+ if(n){const ax=n.x-cam.x,ay=n.y-12-cam.y;if(ax<0||ay<0||ax>vw||ay>vh){const a=Math.atan2(ay-vh/2,ax-vw/2),k=Math.min((vw/2-14)/Math.abs(Math.cos(a)||.01),(vh/2-62)/Math.abs(Math.sin(a)||.01)),x=vw/2+Math.cos(a)*k,y=vh/2+Math.sin(a)*k;disc(g,C.ink,x,y,8);disc(g,'#ffd773',x,y,6);for(let i=-3;i<=3;i++)disc(g,C.ink,x+Math.cos(a)*i,y+Math.sin(a)*i,(3-i)*.45)}}
+ if(ptr?.touch){g.globalAlpha=.5;const x=ptr.sx/Z,y=ptr.sy/Z,a=Math.atan2(ptr.y-ptr.sy,ptr.x-ptr.sx),d=Math.min(18,hyp(ptr.x-ptr.sx,ptr.y-ptr.sy)/Z);disc(g,C.ink,x,y,20);disc(g,C.light,x,y,18);disc(g,C.ink,x+Math.cos(a)*d,y+Math.sin(a)*d,8);g.globalAlpha=1}
+ if(talk){const el=$('talk'),bw=el.offsetWidth,bh=el.offsetHeight;el.style.left=clamp((talk.n.x-cam.x)*Z-bw/2,12,innerWidth-bw-12)+'px';el.style.top=clamp((talk.n.y-34-cam.y)*Z-bh,24,innerHeight-bh-110)+'px'}}
+
+let last=0,actT=0,actKey='';
+function frame(t){const dt=Math.min((t-last)/1000,.05)||0;last=t;T+=dt;
+ if(vw){time(dt);move(dt);regrow();
+  for(const e of S.ents)if(e.hop>0){e.hop-=dt;if(e.hop<=0){e.hop=0;const p=geo(e).at(-1);puff(e.x,e.y+p[1]+e.r.at(-1),12);sfx.stack();if(e.r.length===3&&e.fresh)setTimeout(()=>{if(!dressing&&S.ents.includes(e)&&e.fresh)openDress(e)},350)}}
+  for(const f of HOLD)if(!S.own.includes(f.k)&&hyp(f.x-S.x,f.y-S.y)<12){S.own.push(f.k);puff(f.x,f.y-8,12,'#ffd773');sfx.get();tip('You found the '+GEAR[f.k].n+'! Any snowman can wear it.');save()}
+  if(talk&&!near(talk.n,48))closeTalk();
+  if((tipT-=dt)<0)$('tip').hidden=true;$('tip').style.visibility=talk||dressing?'hidden':'';
+  const o=options();if(o[0]!==actKey){actKey=o[0];$('act').textContent=o[0];$('act').classList.toggle('off',!!o[2])}action=o[1];
+  const n=NPC[S.quest],task=!n?'Everyone is happy. Found '+S.own.filter(k=>HOLD.some(f=>f.k===k)).length+' of 7 lost things':S.met?n.task:'Find '+n.n+' and say hello';if($('task').textContent!==task)$('task').textContent=task;
+  dial();render(dt);if(dressing)drawBig();if((saveT+=dt)>4){saveT=0;save()}}
+ requestAnimationFrame(frame)}
+
+/* ================= input ================= */
+$('act').onclick=e=>{if(!dressing)action()};$('talk').onclick=()=>talk&&chat(talk.n);
+cv.onpointerdown=e=>{document.activeElement?.blur?.();if(dressing)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr={id:e.pointerId,touch:e.pointerType!=='mouse',x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY}};
+addEventListener('pointermove',e=>{if(ptr?.id===e.pointerId){ptr.x=e.clientX;ptr.y=e.clientY}});
+for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{if(ptr?.id===e.pointerId)ptr=null});
+const nk=e=>e.key.length===1?e.key.toLowerCase():e.key;
+addEventListener('keydown',e=>{if(dressing){if(e.key==='Escape')closeDress();return}const k=nk(e);if(/^Arrow/.test(k))e.preventDefault();keys.add(k);if((k===' '||k==='e'||k==='Enter')&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();action()}});
+addEventListener('keyup',e=>keys.delete(nk(e)));addEventListener('blur',()=>{keys.clear();ptr=null});
+function speaker(){const q=$('mc').getContext('2d');q.clearRect(0,0,14,14);P(q,C.ink,1,5,3,4);P(q,C.ink,4,4,1,6);P(q,C.ink,5,3,1,8);P(q,C.ink,6,2,1,10);if(mute){seg(q,'#c9415a',9,5,12,8);seg(q,'#c9415a',12,5,9,8)}else{P(q,C.ink,9,5,1,4);P(q,C.ink,11,3,1,8)}$('mute').setAttribute('aria-pressed',!mute)}
+$('mute').onclick=()=>{mute=!mute;speaker();sfx.pop();save()};
+function size(){const w=innerWidth,h=innerHeight;Z=Math.max(2,R(Math.min(w,h)/235),Math.ceil(w/W),Math.ceil(h/H));vw=Math.ceil(w/Z);vh=Math.ceil(h/Z);cv.width=vw;cv.height=vh;cv.style.width=vw*Z+'px';cv.style.height=vh*Z+'px'}
 addEventListener('resize',size);
-let last=0;
-function frame(t){const dt=Math.min((t-last)/1000,.04)||0;last=t;T+=dt;if(w&&h){({hill:drawHill,roll:drawRoll,stack:drawStack,deco:drawDeco})[phase](dt);if(phase==='hill')drawParts(dt)}requestAnimationFrame(frame)}
-function boot(d){d=d&&Array.isArray(d.men)?{...d,men:d.men.filter(okMan)}:load();size();
-  if(d){men=d.men;mute=!!d.mute;const c=d.cur;
-    try{if(c&&Array.isArray(c.r)&&Array.isArray(c.bag)&&c.bag.every(b=>ITEMS[b.k])&&c.n>=0){cur=c;if(d.phase==='deco'&&okMan(c))startDeco(1);else if(c.n===3)startStack();else if(c.n<3&&c.r.length===c.n){cur.pool=(c.pool||[]).filter(k=>ITEMS[k]);field();startBall();setPhase('roll')}else cur=null}}catch(e){cur=null}
-    if(!cur)setPhase('hill')}else setPhase('hill');
-  muted();requestAnimationFrame(frame)}
+function boot(d){d=okSave(d)?d:load();if(d){S={...S,...d,ents:d.ents.filter(okEnt),own:[...new Set([...BASIC,...d.own.filter(k=>GEAR[k])])],seen:d.seen||{},quest:clamp(F(d.quest),0,3)};mute=!!d.mute;delete S.mute}
+ size();speaker();if(blocked(S.x,S.y,3,null)){S.x=322;S.y=250}
+ once('walk',matchMedia('(pointer:coarse)').matches?'Drag anywhere to walk.':'Walk with the arrow keys, or hold the mouse button.',7);requestAnimationFrame(frame)}
+/*TEST*/
 const hot=window.claude?.hot;hot?.snapshot?.(pack);hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
