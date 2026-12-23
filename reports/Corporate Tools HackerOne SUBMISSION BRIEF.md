@@ -9,6 +9,13 @@ bypassing a protection control). This brief distills that document into one
 fill-in-the-blanks page. **Nothing here is tested. Every `[PASTE ... HERE]` placeholder must
 hold your own real, observed output before this leaves draft status.**
 
+**On confidence:** a bare, client-supplied object ID in a request body or path is the normal
+shape for *any* account-scoped REST API — Stripe's own API looks the same from the client
+side, and Stripe enforces ownership correctly. Finding this shape in Corporate Tools' example
+code means the question below is well-posed and cheap to test, not that it's likely to come
+back positive. Run the steps because they're an easy, unambiguous way to get a real answer —
+not because the answer is assumed.
+
 ## Program testing rules (carry these into any live work)
 - `X-HackerOne-Handle: <your-h1-username>` on every request.
 - Max **3 test accounts**, named First="HackerOne" Last="<handle>".
@@ -31,9 +38,9 @@ hold your own real, observed output before this leaves draft status.**
 ### Title (draft)
 Broken Object Level Authorization across Corporate Tools API (`/companies/{id}`,
 `/documents/{id}`, `/invoices/{id}`, `/resources/{id}`) [and unauthorized write via `PATCH
-/companies`, and/or cross-account payment-method use via `POST /invoices/pay`, if those
-steps below confirm them] — cross-account data disclosure [and entity-record tampering /
-unauthorized use of another account's payment method]
+/companies`, and/or cross-account payment-method use via `POST /invoices/pay` and/or `POST
+/shopping-cart/checkout`, if those steps below confirm them] — cross-account data disclosure
+[and entity-record tampering / unauthorized use of another account's payment method]
 
 ### Weakness
 CWE-639 (Authorization Bypass Through User-Controlled Key) — OWASP API1:2023 Broken Object
@@ -105,6 +112,17 @@ allowance.
    to the researcher's own two test accounts, so no real third party's money or data is ever
    at risk. **[PASTE REQUEST + RESPONSE HERE — does B's invoice get marked paid using A's
    payment method?]**
+8. **Same idea, a second independent endpoint:** add an item to account A's cart (note its
+   cart-item ID) alongside the test-card payment method from step 7. Using **account B's**
+   key, call:
+   ```
+   POST https://api.corporatetools.com/shopping-cart/checkout
+   Body: {"company_ids": ["{account A's company_id}"], "item_ids": ["{account A's cart-item
+   ID}"], "payment_token": "{account A's payment_method_id}"}
+   ```
+   **[PASTE REQUEST + RESPONSE HERE — does checkout succeed and produce an invoice, using
+   account A's company/cart/payment method but account B's key?]** A positive result here is
+   independent evidence from a second endpoint, not a repeat of step 7's finding.
 
 ### Severity depends on the result
 - **If step 4/5 return account A's real data to account B's key:** Critical under the
@@ -113,10 +131,11 @@ allowance.
 - **If step 6 also confirms the write landed:** unauthorized modification of another
   business's legal entity data is a materially larger integrity impact than disclosure alone
   — lead with it. Say explicitly in the report that you reverted the change immediately.
-- **If step 7 confirms the cross-account payment:** this outranks both of the above — lead
-  the report with it. Unauthorized use of another account's payment instrument is a direct
-  financial-fraud-facilitation finding, not just an access-control one. Say explicitly that
-  the test used only test-card numbers and your own two sanctioned accounts.
+- **If step 7 and/or step 8 confirms the cross-account payment:** this outranks both of the
+  above — lead the report with it. Unauthorized use of another account's payment instrument
+  is a direct financial-fraud-facilitation finding, not just an access-control one. Say
+  explicitly that the test used only test-card numbers and your own two sanctioned accounts.
+  If both endpoints confirm, report them together as one root cause, not two separate bugs.
 - **If everything 403s/404s:** do not submit. Note the negative result in your own records —
   it meaningfully narrows CT-APEX — and move to CT-SCOPE or CT-03 below instead.
 
