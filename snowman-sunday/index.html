@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snowman Sunday</title>
+<meta name="claude:search" content="A cozy winter browser game about building snowmen. Roll a snowball through fresh snow to grow it, hide from the sun under trees, stack three balls dropped by robins, then decorate with scarves, hats and carrots. Finished snowmen live on a peach-pink hill and visit each other. Casual, cute, touch or mouse.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#3b2150;--red:#d92b3a;--cream:#fff8f0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#ffc9b0;color:var(--ink);font:500 17px/1.4 Grandstander,"Comic Sans MS",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+[hidden]{display:none!important}
+h1{position:fixed;top:clamp(16px,4vh,40px);left:0;right:0;margin:0;padding:0 64px;text-align:center;font-size:clamp(34px,8vw,60px);line-height:1;font-weight:800;pointer-events:none}
+button{font:700 18px/1 inherit;font-family:inherit;color:var(--ink);background:var(--cream);border:0;border-radius:16px;min-height:48px;padding:6px 18px 2px;cursor:pointer;box-shadow:0 4px 0 #c9a6b8;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #c9a6b8}
+button:disabled{opacity:.55;cursor:default}
+button.go{background:var(--red);color:#fff;box-shadow:0 4px 0 #8f1630;font-size:20px;min-height:56px;padding-inline:26px}
+button.go:active{box-shadow:0 1px 0 #8f1630}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#mute{position:fixed;top:12px;right:12px;width:48px;padding:0;z-index:3;display:grid;place-items:center}
+#mute svg{width:24px;height:24px}
+.foot{position:fixed;left:0;right:0;bottom:20px;display:flex;gap:12px;justify-content:center;align-items:center;padding:0 16px;pointer-events:none;flex-wrap:wrap}
+.foot>*{pointer-events:auto}
+#hud{position:fixed;top:12px;left:12px;right:72px;display:flex;gap:12px;align-items:center;pointer-events:none}
+#hud canvas{width:64px;height:92px;flex:none;background:#ffd9c7;border-radius:16px}
+#say{margin:0;background:var(--ink);color:#fff;border-radius:16px;padding:10px 16px 7px;font-weight:700;max-width:30ch}
+#say.hot{background:#ffd34d;color:var(--ink)}
+#deco{position:fixed;left:0;right:0;bottom:0;background:var(--ink);padding:12px 16px 16px}
+#tray{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 12px;max-width:980px;margin:auto}
+#tray button{position:relative;flex:none;width:72px;height:72px;padding:0;background:#fff;box-shadow:none;touch-action:pan-x}
+#tray canvas{width:72px;height:72px;display:block;pointer-events:none}
+#tray span{position:absolute;right:6px;bottom:3px;font-size:14px}
+#tray p{color:#fff;margin:24px auto}
+#done{display:flex;gap:10px;max-width:980px;margin:auto}
+#name{flex:1;font:700 18px inherit;font-family:inherit;font-size:18px;border:0;border-radius:16px;padding:4px 16px 0;background:#fff;color:var(--ink);min-height:52px}
+#done .go{min-height:52px;font-size:18px;padding-inline:18px;flex:none}
+.page{position:fixed;top:50%;width:48px;padding:0;display:grid;place-items:center}.page svg{width:22px;height:22px}#prev{left:12px}#next{right:12px}
+#card{position:fixed;left:50%;top:clamp(84px,17vh,140px);transform:translateX(-50%);width:min(420px,calc(100% - 32px));background:var(--cream);border-radius:24px;padding:22px 22px 18px;box-shadow:0 8px 0 #c9a6b8;z-index:4}
+#card h2{margin:0 0 6px;font-size:28px;line-height:1.1;overflow-wrap:anywhere}
+#card p{margin:0 0 16px}
+#card div{display:flex;gap:8px;flex-wrap:wrap}
+#card button{background:#ffd9c7;box-shadow:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Snowman Sunday game area"></canvas>
+<h1 id="title">Snowman Sunday</h1>
+<button id="mute" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h4l5 4v-13l-5 4z" fill="currentColor"/><path id="wav" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+<div id="hud" hidden><canvas id="plan" width="128" height="184" aria-hidden="true"></canvas><p id="say" role="status"></p></div>
+<div class="foot" id="home"><button class="go" id="start">Roll a snowman</button><button id="meet">Meet them</button></div>
+<button class="page" id="prev" aria-label="Newer snowmen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><button class="page" id="next" aria-label="Older snowmen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
+<div class="foot" id="act" hidden><button id="quit">Back to hill</button><button class="go" id="main">That's big enough</button></div>
+<div id="deco" hidden><div id="tray"></div><form id="done"><input id="name" maxlength="22" autocomplete="off" aria-label="Snowman's name"><button class="go">Put on the hill</button></form></div>
+<section id="card" hidden aria-live="polite"><h2 id="cname"></h2><p id="cstory"></p><div><button id="cnext">Next one</button><button id="cmelt">Let it melt</button><button id="cclose">Close</button></div></section>
+<script>
+{
+const $=i=>document.getElementById(i), cv=$('c'), g=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=(a=1,b=0)=>b+Math.random()*(a-b), pick=a=>a[Math.random()*a.length|0], clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), TAU=Math.PI*2;
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const INK='#3b2150',SHADE='#c3b4e6';
+let w=0,h=0,T=0,phase='hill',parts=[],page=0,talk=null,sel=-1;
+
+/* ---------- saving: two copies, each checked before use ---------- */
+const KEY='snowman-sunday-v1';
+const num=v=>typeof v==='number'&&isFinite(v);
+const okMan=m=>!!m&&Array.isArray(m.r)&&m.r.length===3&&m.r.every(v=>num(v)&&v>5&&v<90)&&Array.isArray(m.o)&&m.o.length===3&&m.o.every(num)&&Array.isArray(m.items)&&m.items.every(i=>i&&ITEMS[i.k]&&num(i.x)&&num(i.y)&&num(i.s)&&num(i.c));
+function load(){for(const k of[KEY,KEY+'-backup'])try{const d=JSON.parse(localStorage.getItem(k));if(d&&Array.isArray(d.men))return{men:d.men.filter(okMan),cur:d.cur,phase:d.phase,mute:!!d.mute}}catch(e){}return null}
+const pack=()=>({men,cur,phase,mute});
+function save(){try{const old=localStorage.getItem(KEY);if(old)localStorage.setItem(KEY+'-backup',old);localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}}
+
+/* ---------- sound ---------- */
+let mute=false,ac;
+function tone(f,d=.12,type='sine',v=.12,to=f){if(mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(a).connect(ac.destination);o.start();o.stop(n+d)}catch(e){}}
+const sfx={crunch:()=>tone(rnd(190,130),.05,'triangle',.05,90),get:()=>{tone(660,.1);setTimeout(()=>tone(990,.16),80)},bump:()=>tone(120,.18,'square',.06,60),plop:()=>tone(240,.22,'sine',.2,80),pop:()=>tone(420,.08,'sine',.12,640),yay:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.2,'triangle',.1),i*95))};
+
+/* ---------- drawing helpers ---------- */
+const circ=(g,x,y,r,f)=>{g.beginPath();g.arc(x,y,Math.max(0,r),0,TAU);g.fillStyle=f;g.fill()};
+const ell=(g,x,y,a,b,f,rot=0)=>{g.beginPath();g.ellipse(x,y,a,b,rot,0,TAU);g.fillStyle=f;g.fill()};
+const path=(g,d,f,s,lw=2)=>{const p=new Path2D(d);if(f){g.fillStyle=f;g.fill(p)}if(s){g.strokeStyle=s;g.lineWidth=lw;g.lineCap=g.lineJoin='round';g.stroke(p)}};
+function ball(g,x,y,r,specks){
+  g.save();g.beginPath();g.arc(x,y,r,0,TAU);g.clip();
+  g.fillStyle=SHADE;g.fillRect(x-r,y-r,2*r,2*r);
+  circ(g,x-r*.16,y-r*.2,r*1.02,'#ece3f7');circ(g,x-r*.26,y-r*.32,r*.88,'#fffdfa');
+  if(specks)for(const s of specks)if(s.z>.1)ell(g,x+s.x*r*.94,y+s.y*r*.94,r*s.q*(.4+s.z*.6),r*s.q*.6,s.g?'#7fa98a':'#dccff0',s.a);
+  g.restore();
+}
+/* Every item is drawn for a ball of radius 30, origin at its anchor. */
+const CLOTH=['#d92b3a','#f2a91c','#1f8a8c','#8b4fc4'],DARK=['#a01830','#c97a10','#136468','#643398'];
+const ITEMS={
+  coal:{n:'coal',d:(g)=>{circ(g,0,0,3.9,'#2a1b38');circ(g,-1.2,-1.3,1.1,'#8d7da3')}},
+  carrot:{n:'carrot nose',d:g=>{path(g,'M-3-5Q-6 0-3 5Q10 4 23 1Q10-5-3-5Z','#f47a1f');path(g,'M-4 2Q-4 4-3 5Q10 4 23 1Q10 1-4 2Z','#c9540f');path(g,'M4-4l1 3M10-2.6l1 2.4','','#c9540f',1.3)}},
+  twig:{n:'twig arm',flip:1,d:g=>path(g,'M-5 3Q12-1 36-15M20-6L27-20M26-10L39-7','','#6b3f2a',3.6)},
+  scarf:{n:'scarf',cloth:1,d:(g,c)=>{path(g,'M9 3L22 1L27 31L14 33Z',DARK[c]);path(g,'M15 32l0 5M19.500 32l.500 5M24 31l1 5','',DARK[c],2);path(g,'M-25-6Q0 7 25-6Q29 2 25 7Q0 19-25 7Q-29 2-25-6Z',CLOTH[c]);path(g,'M-15-1l-1 11M-2 1.500l0 12M12 0l1 11','','#fff8f0',2.600)}},
+  hat:{n:'top hat',d:g=>{path(g,'M-15 0L-17-31Q0-36 17-31L15 0Z','#40285a');path(g,'M6-33Q13-33 17-31L15 0L7 1Z','#2b183f');path(g,'M-15.500-9Q0-4 15.500-9L15 0Q0 4-15 0Z','#d92b3a');path(g,'M-26-1Q0 7 26-1Q27 5 20 6Q0 10-20 6Q-27 5-26-1Z','#40285a')}},
+  beanie:{n:'woolly hat',cloth:1,d:(g,c)=>{path(g,'M-23 0Q-23-29 0-30Q23-29 23 0Z',CLOTH[c]);path(g,'M8-28Q23-24 23 0L13 0Q16-18 8-28Z',DARK[c]);path(g,'M-25-5Q0 2 25-5L25 4Q0 11-25 4Z','#fff8f0');circ(g,0,-33,8,'#fff8f0');circ(g,2,-31,5,'#e6d8f0')}},
+  bucket:{n:'tin bucket',d:g=>{path(g,'M-21 2L-14-29Q0-33 14-29L21 2Q0 8-21 2Z','#2f9da0');path(g,'M7-31Q12-30 14-29L21 2Q16 4 11 4.500Z','#1b6d73');path(g,'M-22 0Q0 7 22 0','','#8fdad4',4);path(g,'M-20 0Q-34 22-6 15','','#5b4570',2)}},
+  shades:{n:'sunglasses',d:g=>{path(g,'M-21-5Q0-8 21-5L19 4Q16 9 10 8Q4 8 2-1L-2-1Q-4 8-10 8Q-16 9-19 4Z','#2a1b38');path(g,'M-15-2l5 6M7-2l5 6','','#ff8fa6',2.400)}},
+  holly:{n:'holly',d:g=>{path(g,'M0 0Q-5-9-11-6Q-13-12-20-9Q-19-3-22 0Q-15 2-14 6Q-7 6 0 0Z','#2b7a4b');path(g,'M0 0Q5-9 11-6Q13-12 20-9Q19-3 22 0Q15 2 14 6Q7 6 0 0Z','#1d5c3a');circ(g,-3,2,4,'#d92b3a');circ(g,4,3,4,'#d92b3a');circ(g,0,-3,4,'#f0515c')}},
+  mitten:{n:'mitten',cloth:1,flip:1,d:(g,c)=>{path(g,'M-8 8L-9-6Q-8-19 2-18Q10-17 9-7Q15-13 18-8Q19-2 9 4L8 8Z',CLOTH[c]);path(g,'M-10 7L10 7L10 14L-10 14Z','#fff8f0');path(g,'M-10 13L10 13','','#d9c6e4',2)}},
+  robin:{n:'robin',flip:1,d:g=>robin(g,0,-9,1,0)},
+  cone:{n:'pinecone',d:g=>{ell(g,0,0,9,12,'#6b3f2a');path(g,'M-8-4Q-3 1 0-4Q3 1 8-4M-9 2Q-4 7 0 2Q4 7 9 2M-5-9Q0-5 5-9M-6 8Q0 12 6 8','','#b57a4d',2)}}
+};
+const FINDS=['scarf','hat','beanie','bucket','shades','holly','mitten','robin','cone','scarf','mitten','beanie'];
+function robin(g,x,y,s,flap){g.save();g.translate(x,y);g.scale(s,s);path(g,'M-9 3L-22 7L-19 0Z','#5b3a34');ell(g,0,0,12,10.500,'#7a5044');ell(g,4,2.500,8,8,'#ea5b2a');ell(g,3,6.500,5,3.500,'#fff3e6');path(g,'M12-3L18-1L12 1Z','#f2a91c');circ(g,7,-4,1.700,'#2a1b38');g.save();g.translate(-3,-1);g.rotate(flap);path(g,'M3-3Q-12-9-16 3Q-6 8 3 4Z','#5b3a34');g.restore();g.restore()}
+function item(g,k,x,y,s,c=0,flip=0){g.save();g.translate(x,y);g.scale(flip?-s:s,s);ITEMS[k].d(g,c);g.restore()}
+
+/* ---------- snowman geometry ---------- */
+function joints(m,n=3){const p=[[0,-m.r[0]*.93]];for(let i=1;i<n;i++){const d=(m.r[i-1]+m.r[i])*.8,dx=m.o[i];p.push([p[i-1][0]+dx,p[i-1][1]-Math.sqrt(Math.max(d*d-dx*dx,1))])}return p}
+const tall=m=>2*.85*(m.r[0]+m.r[1]+m.r[2])+20;
+function man(g,m,x,y,k,n=3,sq=0){
+  g.save();g.translate(x,y);ell(g,m.r[0]*k*.45,m.r[0]*k*.02,m.r[0]*k*1.25,m.r[0]*k*.22,'rgba(110,80,170,.3)');
+  g.scale(k*(1+sq),k*(1-sq));
+  const p=joints(m,n);
+  for(const i of m.items)if(i.k==='twig')item(g,i.k,i.x,i.y,i.s,i.c,i.x<0);
+  for(let i=0;i<n;i++){if(i){g.save();g.beginPath();g.arc(p[i-1][0],p[i-1][1],m.r[i-1],0,TAU);g.clip();ell(g,p[i][0]+m.r[i]*.08,p[i][1]+m.r[i]*.98,m.r[i]*.85,m.r[i]*.24,'rgba(120,90,185,.35)');g.restore()}ball(g,p[i][0],p[i][1],m.r[i])}
+  for(const i of m.items)if(i.k!=='twig')item(g,i.k,i.x,i.y,i.s,i.c,ITEMS[i.k].flip&&i.x<0);
+  g.restore();
+}
+/* where an item lands when tapped rather than dragged */
+function slot(m,k){const p=joints(m),[R0,R1,R2]=m.r,n=m.items.filter(i=>i.k===k).length,H=p[2],M=p[1],B=p[0];
+  if(k==='coal')return n<2?[H[0]+(n?.36:-.36)*R2,H[1]-.2*R2]:[M[0],M[1]+((n-2)%3-1)*.38*R1+.12*R1];
+  if(k==='twig')return[M[0]+(n%2?-1:1)*R1*.86,M[1]-R1*.15];
+  if(k==='mitten')return[M[0]+(n%2?-1:1)*R1*1.5,M[1]-R1*.7];
+  return{carrot:[H[0]+.02*R2,H[1]+.12*R2],scarf:[H[0],H[1]+.88*R2],hat:[H[0],H[1]-.78*R2],beanie:[H[0],H[1]-.62*R2],bucket:[H[0],H[1]-.76*R2],shades:[H[0],H[1]-.16*R2],holly:[M[0]-.4*R1,M[1]-.35*R1],robin:[M[0]+.72*R1,M[1]-.66*R1],cone:[B[0],B[1]-.1*R0]}[k]}
+function fit(m,k,x,y){const p=joints(m);let b=0,bd=1e9;p.forEach((q,i)=>{const d=Math.hypot(x-q[0],y-q[1])/m.r[i];if(d<bd){bd=d;b=i}});const worn=['scarf','hat','beanie','bucket','shades'].includes(k);return{s:clamp((worn?m.r[2]:m.r[b])/30,.5,2.2),d:bd}}
+
+/* ---------- the hill, used behind three of the four scenes ---------- */
+const flakes=Array.from({length:70},()=>({x:rnd(),y:rnd(),r:rnd(3.2,1.2),v:rnd(.06,.025)}));
+const hor=()=>h*.5;
+function tree(g,x,y,s,far){const a=far?'#8fa9b8':'#2f7a68',b=far?'#7a93ab':'#1f5a55';g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#6b3f2a';g.fillRect(-5,-14,10,16);
+  for(const[t,wd,ht]of[[-10,38,48],[-38,31,42],[-64,22,36]]){path(g,`M${-wd} ${t}Q0 ${t+10} ${wd} ${t}Q8 ${t-ht*.6} 0 ${t-ht}Q-8 ${t-ht*.6} ${-wd} ${t}Z`,a);path(g,`M6 ${t+4.500}Q24 ${t+5} ${wd} ${t}Q8 ${t-ht*.6} 0 ${t-ht}Q10 ${t-ht*.4} 6 ${t+4.500}Z`,b);path(g,`M0 ${t-ht}Q-8 ${t-ht*.6} ${-wd*.62} ${t-ht*.28}Q${-wd*.3} ${t-ht*.32} ${-wd*.12} ${t-ht*.46}Q${wd*.1} ${t-ht*.3} ${wd*.3} ${t-ht*.5}Q4 ${t-ht*.8} 0 ${t-ht}Z`,far?'#ffe9e4':'#fffdfa')}
+  g.restore()}
+function house(g,x,y,s,c){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#8a4a5e';g.fillRect(12,-58,9,20);g.fillStyle=c;g.fillRect(-25,-30,50,32);g.fillStyle='rgba(59,33,80,.22)';g.fillRect(8,-30,17,32);path(g,'M-32-27L-3-56Q0-59 3-56L32-27Q30-21 25-25L0-47L-25-25Q-30-21-32-27Z','#fffdfa');path(g,'M-22-27L0-47L22-27Z',c);g.fillStyle='#ffe27a';g.fillRect(-17,-21,12,12);g.fillRect(10,-21,10,12);g.fillStyle='#5b2c46';g.fillRect(-2,-15,9,17);g.restore()}
+function hill(y0,amp,f,ph,col){g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+20;x+=20)g.lineTo(x,y0+Math.sin(x/w*f+ph)*amp);g.lineTo(w+20,h);g.fillStyle=col;g.fill()}
+function scene(){
+  let s=g.createLinearGradient(0,0,0,h*.62);s.addColorStop(0,'#ff9d96');s.addColorStop(1,'#ffe0b8');g.fillStyle=s;g.fillRect(0,0,w,h);
+  const q=clamp(Math.min(w,h)/620,.6,1.5),H=hor();
+  circ(g,w*.8,h*.3,54*q,'#fff0c4');
+  hill(H-50*q,24*q,5,1,'#f3b9c6');hill(H-22*q,18*q,7,3,'#dcb4dd');
+  for(const[x,d,z]of[[.06,-14,.7],[.12,-10,.9],[.36,-6,.65],[.71,-12,.8],[.93,-8,.95]])tree(g,w*x,H+d*q,z*q*.8,1);
+  house(g,w*.23,H+6*q,q,'#e8695f');house(g,w*.5,H+4*q,q*.85,'#f0a13c');house(g,w*.62,H+8*q,q*1.05,'#5a9ea6');
+  hill(H+12*q,9*q,6,4.4,'#f3e6f6');hill(h*.63,14*q,4,.6,'#fff4ec');hill(h*.8,12*q,5,2.4,'#fffdfa');
+  tree(g,w*.015,h*.75,1.5*q);tree(g,w*.985,h*.72,1.35*q);
+}
+function snowfall(dt){if(calm)return;g.fillStyle='rgba(255,255,255,.9)';for(const f of flakes){f.y+=f.v*dt;f.x+=Math.sin(T+f.v*300)*.0004;if(f.y>1.02){f.y=-.02;f.x=rnd()}g.beginPath();g.arc(f.x*w,f.y*h,f.r,0,TAU);g.fill()}}
+function puff(x,y,n,c='#fffdfa',sp=150){for(let i=0;i<n;i++){const a=rnd(TAU);parts.push({x,y,vx:Math.cos(a)*rnd(sp),vy:Math.sin(a)*rnd(sp)-60,r:rnd(7,2.500),l:rnd(.7,.35),c})}}
+function drawParts(dt){parts=parts.filter(p=>(p.l-=dt)>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt;circ(g,p.x,p.y,p.r*clamp(p.l*3,0,1),p.c)}}
+
+/* ---------- hill scene ---------- */
+const SPOT=[[.4,1,1],[.68,.95,.96],[.15,.86,.9],[.89,.8,.88],[.28,.36,.7],[.54,.32,.7],[.78,.28,.66]],PER=SPOT.length;
+const neighbour={name:'Mrs Plum\'s snowman',story:'From next door. Has been here since Friday and has opinions about your fence.',r:[46,34,25],o:[0,2,-2],items:[]};
+{const N=neighbour,add=(k,c=0)=>{const[x,y]=slot(N,k);N.items.push({k,x,y,c,s:fit(N,k,x,y).s})};['coal','coal','coal','coal','twig','twig','carrot'].forEach(k=>add(k));add('scarf',2);add('bucket')}
+let men=[],cur=null;
+const all=()=>[...men.slice().reverse(),neighbour],shown=()=>all().slice(page*PER,page*PER+PER);
+let visit=null,nextVisit=3;
+function place(i,m){const[a,b,s]=SPOT[i],top=h*.66,k=s*Math.min(h*.36/290,w*.21/124,1.25);return{x:w*a,y:top+(h-104-top)*b,k}}
+function drawHill(dt){
+  scene();const L=shown(),pos=L.map((m,i)=>place(i,m));
+  if(!calm&&(nextVisit-=dt)<0&&!visit&&L.length>1){const a=Math.random()*L.length|0;let b=0,d=1e9;pos.forEach((p,i)=>{const q=Math.hypot(p.x-pos[a].x,(p.y-pos[a].y)*2);if(i!==a&&q<d){d=q;b=i}});visit={a,b,t:0}}
+  let hop=0;
+  if(visit&&visit.a<L.length&&visit.b<L.length){const v=visit,p=pos[v.a],q=pos[v.b],side=Math.sign(p.x-q.x)||1;v.t+=dt;const u=v.t<2?v.t/2:v.t<5?1:Math.max(0,(7-v.t)/2);
+    const tx=q.x+side*(L[v.b].r[0]*q.k+L[v.a].r[0]*p.k+12);p.x+=(tx-p.x)*u;p.y+=(q.y+1-p.y)*u;p.k+=(q.k-p.k)*u*.8;
+    if(u<1)hop=Math.abs(Math.sin(v.t*8))*12;p.y0=hop;if(v.t>7){visit=null;nextVisit=rnd(7,3)}}else visit=null;
+  L.map((m,i)=>[pos[i],m,i]).sort((a,b)=>a[0].y-b[0].y).forEach(([p,m,i])=>{const br=calm?0:Math.sin(T*2+i*1.7)*.008;man(g,m,p.x,p.y-(p.y0||0),p.k,3,br);
+    if(i===sel){path(g,`M${p.x-9} ${p.y-tall(m)*p.k-34}h18l-9 13Z`,'#d92b3a')}});
+  if(visit&&visit.t>2.2&&visit.t<4.8){const q=pos[visit.b],p=pos[visit.a],x=clamp((q.x+p.x)/2,30,w-30),y=Math.min(q.y-tall(L[visit.b])*q.k,p.y-tall(L[visit.a])*p.k)-18-Math.sin((visit.t-2.2)*2)*8;path(g,`M${x} ${y+12}C${x-24} ${y-4} ${x-9} ${y-19} ${x} ${y-7}C${x+9} ${y-19} ${x+24} ${y-4} ${x} ${y+12}Z`,'#d92b3a')}
+  hits=pos.map((p,i)=>({x:p.x,y:p.y,r:L[i].r[0]*p.k+8,t:tall(L[i])*p.k,z:p.y,i}));
+  snowfall(dt);
+}
+let hits=[];
+
+/* ---------- rolling scene ---------- */
+const CELL=7,START=13,MIN=[34,24,17];
+let u=1,W=0,H=0,gw=0,gh=0,snow,sc=document.createElement('canvas'),lip=document.createElement('canvas'),turf=document.createElement('canvas'),img;
+let B,trees=[],rocks=[],finds=[],sun=0,clock=0,hintT=0,fresh='',crunch=0,full=false,ptr=null;
+const keys=new Set();
+const maxR=()=>cur.n?cur.r[cur.n-1]*.95:62;
+function specks(){return Array.from({length:22},()=>{const z=rnd(1,-1),a=rnd(TAU),q=Math.sqrt(1-z*z);return{x:Math.cos(a)*q,y:Math.sin(a)*q,z,q:rnd(.15,.06),a:rnd(3),g:Math.random()<.3}})}
+function field(){
+  u=Math.sqrt(w*h)/700;W=w/u;H=h/u;gw=Math.ceil(W/CELL)+1;gh=Math.ceil(H/CELL)+1;snow=new Float32Array(gw*gh).fill(1);
+  sc.width=lip.width=gw;sc.height=lip.height=gh;img=sc.getContext('2d').createImageData(gw,gh);
+  turf.width=Math.ceil(W);turf.height=Math.ceil(H);const t=turf.getContext('2d');t.fillStyle='#5f9f78';t.fillRect(0,0,W,H);t.lineWidth=2;t.lineCap='round';
+  for(let i=0;i<W*H/260;i++){const x=rnd(W),y=rnd(H);t.strokeStyle=pick(['#4a8765','#78b48a','#3f7a5c']);t.beginPath();t.moveTo(x,y);t.lineTo(x+rnd(4,-4),y-rnd(9,4));t.stroke()}
+  trees=[];rocks=[];finds=[];
+  const taken=[[W/2,H/2,80]],spot=(r)=>{for(let i=0;i<200;i++){const x=rnd(W-46,46),y=rnd(H-110/u-10,130/u+40);if(taken.every(t=>Math.hypot(t[0]-x,t[1]-y)>t[2]+r)){taken.push([x,y,r]);return[x,y]}}return null};
+  for(let i=0;i<3;i++){const p=spot(74);if(p)trees.push({x:p[0],y:p[1],s:rnd(1.25,1)})}
+  for(let i=0;i<4;i++){const p=spot(44);if(p)rocks.push({x:p[0],y:p[1],r:rnd(21,15)})}
+  spread=()=>{taken.length=0;taken.push([W/2,H/2,70],...trees.map(t=>[t.x,t.y,46]),...rocks.map(r=>[r.x,r.y,34]));finds=[];for(let i=0;i<4;i++){const p=spot(28);if(!cur.pool.length)cur.pool=shuffle([...FINDS]);if(p)finds.push({x:p[0],y:p[1],k:cur.pool.pop(),c:Math.random()*4|0})}};
+}
+let spread=()=>{};
+function startBall(){B={x:W/2,y:H/2,vx:0,vy:0,v:START**3,r:START,sp:specks()};full=false;spread();for(let i=0;i<snow.length;i++)snow[i]=Math.min(1,snow[i]+.35);
+  hintT=6;fresh=['Hold and drag to roll. Fresh snow makes it bigger.','Now the tummy. Roll over things you want to keep.','Last one: the head.'][cur.n];clock=cur.n?6:0;sun=0}
+const TREE_R=17;
+const shady=(x,y)=>trees.some(t=>((x-t.x-48*t.s)/(74*t.s))**2+((y-t.y-14*t.s)/(40*t.s))**2<1);
+function drawRoll(dt){
+  /* steer */
+  let dx=0,dy=0;
+  if(ptr){dx=ptr.x/u-B.x;dy=ptr.y/u-(B.y-B.r*.5);const d=Math.hypot(dx,dy);if(d<10)dx=dy=0;else{const f=Math.min(1,d/50)/d;dx*=f;dy*=f}}
+  const K=(...a)=>a.some(k=>keys.has(k));if(K('ArrowLeft','a'))dx=-1;if(K('ArrowRight','d'))dx=1;if(K('ArrowUp','w'))dy=-1;if(K('ArrowDown','s'))dy=1;
+  const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}
+  const sp=265-B.r*1.7,e=1-Math.exp(-dt*(l?4.500:3));B.vx+=(dx*sp-B.vx)*e;B.vy+=(dy*sp-B.vy)*e;
+  B.x+=B.vx*dt;B.y+=B.vy*dt;
+  const bx=clamp(B.x,B.r,W-B.r),by=clamp(B.y,112/u+B.r,H-84/u);if(bx!==B.x)B.vx=0;if(by!==B.y)B.vy=0;B.x=bx;B.y=by;
+  for(const o of[...trees.map(t=>({x:t.x,y:t.y,r:TREE_R*t.s})),...rocks]){const ox=B.x-o.x,oy=B.y-o.y,d=Math.hypot(ox,oy)||1,m=o.r+B.r*.72;if(d<m){const nx=ox/d,ny=oy/d,hit=-(B.vx*nx+B.vy*ny);B.x=o.x+nx*m;B.y=o.y+ny*m;if(hit>0){B.vx+=nx*hit*1.7;B.vy+=ny*hit*1.7;if(hit>70){if(B.r>START+3)B.v*=.9;puff((B.x-nx*B.r)*u,(B.y-ny*B.r-B.r*.4)*u,12);sfx.bump();full=false}}}}
+  /* spin the surface so the ball really rolls */
+  const vel=Math.hypot(B.vx,B.vy);
+  if(vel>2){const a=vel*dt/B.r,ax=B.vx/vel,ay=B.vy/vel,c=Math.cos(a),s=Math.sin(a);for(const p of B.sp){const f=p.x*ax+p.y*ay,f2=f*c+p.z*s;p.z=p.z*c-f*s;p.x+=(f2-f)*ax;p.y+=(f2-f)*ay}}
+  /* pick up snow from the grid; the same grid is what you see */
+  let got=0;const rr=B.r*.66,lim=maxR();
+  for(let j=Math.max(0,(B.y-rr)/CELL-1|0);j<=Math.min(gh-1,(B.y+rr)/CELL+2|0);j++)for(let i=Math.max(0,(B.x-rr)/CELL-1|0);i<=Math.min(gw-1,(B.x+rr)/CELL+2|0);i++){const n=j*gw+i,keep=clamp((Math.hypot(i*CELL-B.x,j*CELL-B.y)-rr)/(CELL*1.8)+.8,0,1);if(keep<snow[n]){got+=snow[n]-keep;snow[n]=keep}}
+  B.v+=got*CELL*CELL;if(got>.5&&(crunch-=dt)<0){crunch=.13;sfx.crunch()}
+  for(let i=0;i<snow.length;i++)if(snow[i]<1)snow[i]=Math.min(1,snow[i]+dt*.007);
+  /* sun comes and goes */
+  clock+=dt;const c=clock%21,want=c>15?1:0;sun+=(want-sun)*(1-Math.exp(-dt*1.300));const shade=shady(B.x,B.y);
+  if(sun>.5&&!shade&&B.r>START){B.v*=1-.085*sun*dt;if(Math.random()<dt*7)parts.push({x:(B.x+rnd(B.r,-B.r))*u,y:(B.y-B.r*.3)*u,vx:0,vy:20,r:3,l:.45,c:'#7cc4e8'})}
+  B.v=Math.max(B.v,START**3);if(B.v>=lim**3){B.v=lim**3;if(!full){full=true;sfx.pop()}}
+  B.r=Math.cbrt(B.v);
+  finds=finds.filter(f=>{if(Math.hypot(f.x-B.x,f.y-B.y)<B.r*.7+15){cur.bag.push({k:f.k,c:f.c});puff(f.x*u,f.y*u,8,'#ffd34d',110);sfx.get();fresh='You found a '+ITEMS[f.k].n+'!';hintT=2.200;return false}return true});
+  hintT-=dt;
+  const ready=B.r>=MIN[cur.n];$('main').disabled=!ready;
+  say(hintT>0?fresh:sun>.5?(shade?'Nice and cool in here.':'Sun\'s out! Roll into a tree\'s shadow.'):full?'That\'s as big as it goes.':ready?'Good size. Keep going or stop here.':'Find fresh snow.',sun>.5&&!shade&&hintT<=0);
+  /* paint */
+  const D=img.data;for(let i=0;i<snow.length;i++){const a=clamp((snow[i]-.12)*1.25,0,1);D[i*4]=255;D[i*4+1]=250;D[i*4+2]=245;D[i*4+3]=a*255}
+  sc.getContext('2d').putImageData(img,0,0);const lc=lip.getContext('2d');lc.globalCompositeOperation='copy';lc.drawImage(sc,0,0);lc.globalCompositeOperation='source-in';lc.fillStyle='#a99bd8';lc.fillRect(0,0,gw,gh);
+  g.save();g.scale(u,u);g.drawImage(turf,0,0);g.imageSmoothingEnabled=true;const o=-CELL/2;g.drawImage(lip,o,o+5,gw*CELL,gh*CELL);g.drawImage(sc,o,o,gw*CELL,gh*CELL);
+  for(const t of trees)ell(g,t.x+48*t.s,t.y+14*t.s,74*t.s,34*t.s,`rgba(105,80,185,${.2+sun*.22})`,.12);
+  if(sun>.02){g.fillStyle=`rgba(255,190,70,${sun*.2})`;g.fillRect(0,0,W,H)}
+  const Z=[];
+  for(const f of finds)Z.push([f.y,()=>{const b=calm?0:Math.sin(T*3+f.x)*3;ell(g,f.x+3,f.y+13,17,5,'rgba(105,80,185,.28)');const k=f.k,up=['hat','beanie','bucket'].includes(k)?12:k==='scarf'?-9:0;item(g,k,f.x,f.y+b-4+up,.95,f.c)}]);
+  for(const r of rocks)Z.push([r.y,()=>{ell(g,r.x+8,r.y+3,r.r*1.35,r.r*.5,'rgba(105,80,185,.3)');path(g,`M${r.x-r.r*1.1} ${r.y+4}Q${r.x-r.r} ${r.y-r.r*1.1} ${r.x-2} ${r.y-r.r*1.2}Q${r.x+r.r} ${r.y-r.r} ${r.x+r.r*1.1} ${r.y+4}Q${r.x} ${r.y+r.r*.6} ${r.x-r.r*1.1} ${r.y+4}Z`,'#8d7aa8');path(g,`M${r.x-r.r*.95} ${r.y-r.r*.5}Q${r.x-r.r*.7} ${r.y-r.r*1.200} ${r.x-2} ${r.y-r.r*1.250}Q${r.x+r.r*.9} ${r.y-r.r*1.050} ${r.x+r.r} ${r.y-r.r*.4}Q${r.x+r.r*.4} ${r.y-r.r*.7} ${r.x} ${r.y-r.r*.45}Q${r.x-r.r*.5} ${r.y-r.r*.7} ${r.x-r.r*.95} ${r.y-r.r*.5}Z`,'#fffdfa')}]);
+  for(const t of trees)Z.push([t.y,()=>{const hid=Math.abs(B.x-t.x)<44*t.s+B.r&&B.y<t.y&&B.y>t.y-125*t.s;g.globalAlpha=hid?.45:1;tree(g,t.x,t.y,t.s);g.globalAlpha=1}]);
+  Z.push([B.y,()=>{ell(g,B.x+B.r*.35,B.y+B.r*.22,B.r*1.1,B.r*.42,'rgba(80,55,150,.32)');ball(g,B.x,B.y-B.r*.5,B.r,B.sp)}]);
+  Z.sort((a,b)=>a[0]-b[0]).forEach(z=>z[1]());g.restore();
+  drawParts(dt);snowfall(dt);drawPlan();
+}
+let said='';
+function say(s,hot){if(s!==said){said=s;$('say').textContent=s}$('say').classList.toggle('hot',!!hot)}
+function drawPlan(){const p=$('plan').getContext('2d');p.clearRect(0,0,128,184);const k=.88;let y=170;for(let i=0;i<3;i++){const lim=i<=cur.n?(i?cur.r[i-1]*.95:62):(i===1?(cur.n?cur.r[0]:B.r<34?48:B.r)*.75:(cur.r[1]&&cur.n>1?cur.r[1]:36)*.75),r=i<cur.n?cur.r[i]:i===cur.n?B.r:0,rad=(i<cur.n?r:lim)*k*.62;y-=rad;p.setLineDash([6,7]);p.lineWidth=3;p.strokeStyle='#c9a6b8';p.beginPath();p.arc(64,y,rad,0,TAU);if(i>=cur.n)p.stroke();p.setLineDash([]);if(r){circ(p,64,y,r*k*.62,i===cur.n?(B.r>=MIN[i]?'#d92b3a':'#f2a91c'):'#c3b4e6')}y-=rad*.86}}
+
+/* ---------- stacking scene ---------- */
+let S;
+function stackFit(bottom){const k=Math.min(w*.34/cur.r[0]/1.300,(h-bottom-(phase==='stack'?230:130))/tall(cur),2.2);return{k,x:w/2,y:h-bottom}}
+function startStack(){S={n:1,t:0,fall:null,sq:0};cur.o=[0,0,0];cur.items=[];setPhase('stack')}
+function drawStack(dt){
+  scene();const f=stackFit(118);S.t+=dt;S.sq*=Math.exp(-dt*6);
+  const wob=S.sq*Math.sin(S.t*24)*.5;man(g,cur,f.x,f.y,f.k,S.n,Math.abs(wob));
+  if(S.n<3){const i=S.n,r=cur.r[i],p=joints(cur,i)[i-1],amp=Math.min(cur.r[0]*2.1,(w/2-r*f.k-8)/f.k),topY=-tall(cur)-r*.4;
+    if(!S.fall){const x=Math.sin(S.t*(1.5+i*.35))*amp,y=topY+Math.sin(S.t*5)*3,X=f.x+x*f.k,Y=f.y+y*f.k,R=r*f.k;S.x=x;S.y=y;
+      ball(g,X,Y,R);for(const s of[-1,1]){const bx=X+s*(R*.6+16),by=Y-R-34;path(g,`M${bx} ${by+8}Q${X+s*R*.9} ${Y-R*.6} ${X+s*R*.72} ${Y-R*.66}`,'','#8f1630',2.5);g.save();if(Math.cos(S.t*(1.5+i*.35))<0){g.translate(bx,0);g.scale(-1,1);g.translate(-bx,0)}robin(g,bx,by,1.150,Math.sin(S.t*22+s)*.9);g.restore()}
+      g.setLineDash([4,9]);path(g,`M${X} ${Y+R+8}V${f.y+p[1]*f.k}`,'','rgba(59,33,80,.35)',3);g.setLineDash([])}
+    else{const q=S.fall;q.vy+=1500*dt;q.y+=q.vy*dt;q.x+=(q.vx||0)*dt;const d=(cur.r[i-1]+r)*.8,off=q.x-p[0];
+      if(!q.miss&&q.y>=p[1]-Math.sqrt(Math.max(d*d-off*off,0))&&Math.abs(off)<d){
+        if(Math.abs(off)<cur.r[i-1]*.62){cur.o[i]=off;S.n++;S.fall=null;S.sq=.12;puff(f.x+q.x*f.k,f.y+(p[1]-cur.r[i-1]*.8)*f.k,16);sfx.plop();if(S.n===3){S.end=S.t+.8;sfx.yay();$('main').disabled=true;say(Math.abs(cur.o[1])+Math.abs(cur.o[2])<8?'Perfectly straight!':'It has character.')}else say('Lovely. Now the head.')}
+        else{q.miss=1;q.vx=Math.sign(off)*170;q.vy=-160;sfx.bump()}}
+      else if(q.y>-r*.8){puff(f.x+q.x*f.k,f.y-6,26,undefined,230);sfx.plop();cur.r[i]=Math.max(cur.r[i]*.95,14);S.fall=null;say('Splat! The robins patched it up. Try again.')}
+      if(S.fall)ball(g,f.x+q.x*f.k,f.y+q.y*f.k,r*f.k)}
+  }else if(S.t>S.end)startDeco();
+  drawParts(dt);snowfall(dt);
+}
+function drop(){if(phase==='stack'&&S.n<3&&!S.fall){S.fall={x:S.x,y:S.y,vy:0};sfx.pop()}}
+
+/* ---------- decorating scene ---------- */
+let drag=null,trayH=180;
+const NAMES=['Gerald','Mabel','Flurry','Mr Pudding','Dot','Colin','Biscuit','Nana Frost','Pip','Wendell','Marzipan','Olive','Big Tim','Noodle','Agnes','Sir Slush'];
+function startDeco(keep){setPhase('deco');if(!keep){cur.name=pick(NAMES);for(const k of['coal','coal','coal','coal','coal','carrot','twig','twig'])cur.bag.unshift({k,c:0});cur.bag.sort((a,b)=>Object.keys(ITEMS).indexOf(a.k)-Object.keys(ITEMS).indexOf(b.k))}$('name').value=cur.name;tray();save()}
+function tray(){const t=$('tray'),groups=[];for(const b of cur.bag){const q=groups.find(x=>x.k===b.k&&x.c===b.c);q?q.n++:groups.push({...b,n:1})}
+  t.textContent='';if(!groups.length){const p=document.createElement('p');p.textContent='All dressed! Drag anything off to take it back.';t.append(p)}
+  for(const q of groups){const b=document.createElement('button'),c=document.createElement('canvas'),x=c.getContext('2d');b.type='button';b.setAttribute('aria-label','Add '+ITEMS[q.k].n);c.width=c.height=144;x.scale(2,2);
+    const up={hat:14,beanie:14,bucket:14,scarf:-10,twig:6,carrot:0,robin:9}[q.k]||0,le={twig:-14,carrot:-9,mitten:-3}[q.k]||0;item(x,q.k,36+le,35+up,q.k==='coal'?2.2:q.k==='cone'?1.5:1.05,q.c);b.append(c);if(q.n>1){const s=document.createElement('span');s.textContent='×'+q.n;b.append(s)}
+    b.onpointerdown=e=>{drag={k:q.k,c:q.c,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,tray:1,on:0,id:e.pointerId}};
+    b.onclick=()=>{if(b.dragged){b.dragged=0;return}add(q.k,q.c,...slot(cur,q.k))};b.ondragstart=()=>false;t.append(b)}
+  trayH=$('deco').offsetHeight}
+function add(k,c,x,y){const i=cur.bag.findIndex(b=>b.k===k&&b.c===c);if(i<0)return;cur.bag.splice(i,1);cur.items.push({k,c,x,y,s:fit(cur,k,x,y).s});sfx.pop();tray();save()}
+const decoFit=()=>stackFit(trayH+34);
+const local=(x,y)=>{const f=decoFit();return[(x-f.x)/f.k,(y-f.y)/f.k]};
+function grab(x,y,id){const[a,b]=local(x,y),f=decoFit();let best=-1,bd=30/f.k;cur.items.forEach((i,n)=>{const cy=['hat','beanie','bucket'].includes(i.k)?-16*i.s:0,cx=i.k==='twig'?(i.x<0?-14:14)*i.s:0,d=Math.hypot(i.x+cx-a,i.y+cy-b);if(d<=bd){bd=d;best=n}});if(best>=0){const[i]=cur.items.splice(best,1);drag={k:i.k,c:i.c,x,y,sx:x,sy:y,on:1,id,ox:i.x-a,oy:i.y-b};sfx.pop()}}
+function letGo(e){const d=drag;drag=null;if(!d||!d.on)return;const[a,b]=local(d.x,d.y),x=a+(d.ox||0),y=b+(d.oy||0),f=fit(cur,d.k,x,y);if(!d.tray)cur.bag.push({k:d.k,c:d.c});if(f.d<1.9&&d.y<h-trayH)add(d.k,d.c,x,y);else{tray();save()}}
+function drawDeco(dt){scene();const f=decoFit(),hop=S?.jump>0?Math.abs(Math.sin((S.jump-=dt)*9))*16:0;man(g,cur,f.x,f.y-hop,f.k,3,calm?0:Math.sin(T*2)*.005);snowfall(dt);
+  if(drag?.on){const[a,b]=local(drag.x,drag.y),x=a+(drag.ox||0),y=b+(drag.oy||0),s=fit(cur,drag.k,x,y).s;item(g,drag.k,f.x+x*f.k,f.y+y*f.k,s*f.k,drag.c,ITEMS[drag.k].flip&&x<0)}
+  drawParts(dt)}
+function story(m){const has=k=>m.items.some(i=>i.k===k),lean=m.o[1]+m.o[2],a=[],n=m.items.length;
+  if(m.r[2]>m.r[1]*.88)a.push('Enormous head, full of ideas.');else if(m.r[0]>m.r[1]*1.700)a.push('Very well grounded.');else if(m.r[0]>54)a.push('Used up most of the field.');else if(m.r[0]<40)a.push('Small, but tells everyone it is still growing.');else a.push(pick(['Smells faintly of pine.','Loves a long quiet afternoon.','Waves at every car.']));
+  if(Math.abs(lean)>14)a.push('Leans '+(lean<0?'left':'right')+' and says it is on purpose.');
+  if(has('shades'))a.push('Not scared of the sun.');if(has('robin'))a.push('Lets the robin do the talking.');if(has('bucket'))a.push('Will not discuss the bucket.');if(has('hat'))a.push('Dressed for the opera.');if(has('mitten'))a.push('Is looking for the other mitten.');if(has('cone'))a.push('Keeps a pinecone for luck.');
+  if(!has('carrot'))a.push('Cannot smell a thing.');if(!has('coal'))a.push('Has not seen the hill yet, but hears it is nice.');if(!n)a.push('Prefers the natural look.');
+  return a.slice(0,3).join(' ')}
+function finish(){const m={name:$('name').value.trim()||cur.name||'Snowman',r:cur.r,o:cur.o,items:cur.items};m.story=story(m);men.push(m);cur=null;page=0;visit=null;nextVisit=2;setPhase('hill');save();sfx.yay();const p=place(0,m);puff(p.x,p.y-60,30,'#ffd34d',240);openCard(0)}
+
+/* ---------- phases and controls ---------- */
+function setPhase(p){phase=p;drag=ptr=null;parts=[];said='';sel=-1;$('card').hidden=true;$('title').hidden=$('home').hidden=p!=='hill';$('hud').hidden=$('act').hidden=!(p==='roll'||p==='stack');$('plan').hidden=p!=='roll';$('deco').hidden=p!=='deco';$('main').disabled=false;$('main').textContent=p==='stack'?'Let go!':'That\'s big enough';
+  if(p==='stack')say('Tap when the snowball is above the middle.');homeBtns()}
+function homeBtns(){const on=phase==='hill'&&sel<0;$('prev').hidden=!on||page<1;$('next').hidden=!on||(page+1)*PER>=all().length}
+function begin(){cur={n:0,r:[],o:[0,0,0],items:[],bag:[],pool:shuffle([...FINDS]),name:''};field();startBall();setPhase('roll');save()}
+function bank(){if(phase!=='roll'||B.r<MIN[cur.n])return;cur.r[cur.n++]=B.r;sfx.plop();if(cur.n<3){puff(B.x*u,B.y*u,20);startBall()}else startStack();save()}
+function openCard(i){const L=shown();sel=(i+L.length)%L.length;const m=L[sel];$('cname').textContent=m.name||'Snowman';$('cstory').textContent=m.story||'';$('cmelt').hidden=m===neighbour;$('cmelt').textContent='Let it melt';$('cnext').hidden=L.length<2;$('card').hidden=false;$('home').hidden=true;homeBtns()}
+function closeCard(){sel=-1;$('card').hidden=true;$('home').hidden=false;homeBtns()}
+$('start').onclick=begin;$('meet').onclick=()=>openCard(0);$('next').onclick=()=>{page++;visit=null;homeBtns()};$('prev').onclick=()=>{page--;visit=null;homeBtns()};
+$('cnext').onclick=()=>openCard(sel+1);$('cclose').onclick=closeCard;
+$('cmelt').onclick=e=>{if(e.target.textContent!=='Yes, melt it'){e.target.textContent='Yes, melt it';return}const p=place(sel);puff(p.x,p.y-30,40,'#7cc4e8',200);men.splice(men.indexOf(shown()[sel]),1);if(!shown().length)page=0;visit=null;sfx.plop();save();closeCard()};
+$('main').onclick=()=>phase==='stack'?drop():bank();
+$('quit').onclick=()=>{cur=null;setPhase('hill');save()};
+$('done').onsubmit=e=>{e.preventDefault();$('name').blur();finish()};$('name').oninput=e=>{cur.name=e.target.value;save()};
+const muted=()=>{$('mute').setAttribute('aria-pressed',!mute);$('wav').style.display=mute?'none':''};
+$('mute').onclick=()=>{mute=!mute;muted();sfx.pop();save()};
+cv.onpointerdown=e=>{const x=e.clientX,y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  document.activeElement?.blur?.();
+  if(phase==='roll')ptr={x,y,id:e.pointerId};else if(phase==='stack')drop();else if(phase==='deco')grab(x,y,e.pointerId);
+  else{const t=hits.filter(q=>Math.abs(x-q.x)<q.r&&y<q.y+10&&y>q.y-q.t-14).sort((a,b)=>b.z-a.z)[0];t?openCard(t.i):sel>=0&&closeCard()}};
+addEventListener('pointermove',e=>{if(ptr&&ptr.id===e.pointerId){ptr.x=e.clientX;ptr.y=e.clientY}
+  if(drag&&drag.id===e.pointerId){drag.x=e.clientX;drag.y=e.clientY;if(!drag.on&&(drag.sy-drag.y>14||(e.pointerType==='mouse'&&Math.hypot(drag.x-drag.sx,drag.y-drag.sy)>8)))drag.on=1}});
+addEventListener('pointerup',e=>{if(ptr?.id===e.pointerId)ptr=null;if(drag?.id===e.pointerId){if(drag.on&&drag.tray){const b=e.target.closest?.('#tray button');if(b)b.dragged=1}letGo(e)}});
+addEventListener('pointercancel',e=>{if(ptr?.id===e.pointerId)ptr=null;if(drag?.id===e.pointerId)letGo(e)});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(/^Arrow/.test(k)&&phase==='roll')e.preventDefault();keys.add(k);if(k===' '&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();phase==='stack'?drop():bank()}if(k==='Escape'&&phase==='hill'&&sel>=0)closeCard()});
+addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));addEventListener('blur',()=>{keys.clear();ptr=null});
+function size(){const d=Math.min(devicePixelRatio||1,2),ow=w,oh=h;w=innerWidth;h=innerHeight;cv.width=w*d;cv.height=h*d;g.setTransform(d,0,0,d,0,0);
+  if(phase==='roll'&&(ow!==w||oh!==h)){const v=B.v;field();const n=fresh;startBall();fresh=n;B.v=v;B.r=Math.cbrt(v)}if(phase==='deco')trayH=$('deco').offsetHeight}
+addEventListener('resize',size);
+let last=0;
+function frame(t){const dt=Math.min((t-last)/1000,.04)||0;last=t;T+=dt;if(w&&h){({hill:drawHill,roll:drawRoll,stack:drawStack,deco:drawDeco})[phase](dt);if(phase==='hill')drawParts(dt)}requestAnimationFrame(frame)}
+function boot(d){d=d&&Array.isArray(d.men)?{...d,men:d.men.filter(okMan)}:load();size();
+  if(d){men=d.men;mute=!!d.mute;const c=d.cur;
+    try{if(c&&Array.isArray(c.r)&&Array.isArray(c.bag)&&c.bag.every(b=>ITEMS[b.k])&&c.n>=0){cur=c;if(d.phase==='deco'&&okMan(c))startDeco(1);else if(c.n===3)startStack();else if(c.n<3&&c.r.length===c.n){cur.pool=(c.pool||[]).filter(k=>ITEMS[k]);field();startBall();setPhase('roll')}else cur=null}}catch(e){cur=null}
+    if(!cur)setPhase('hill')}else setPhase('hill');
+  muted();requestAnimationFrame(frame)}
+const hot=window.claude?.hot;hot?.snapshot?.(pack);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
