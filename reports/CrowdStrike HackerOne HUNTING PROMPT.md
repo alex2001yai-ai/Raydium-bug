@@ -13,32 +13,43 @@ Corporate Tools currently has far more under-hunted Critical-tier surface (sever
 zero-report hosts vs. six here). CrowdStrike pays more per Critical ($10,000 flat vs.
 Corporate Tools' $2,000–5,000), so it's still worth working — just after.
 
-**Sharpest lead on this program, confirmed from SGNL's own public API docs
-(`developer.sgnl.ai`, "SGNL Public API v2.0.0"), not just inference:** the Access API's core
-endpoints take the principal being evaluated as a **client-supplied field in the JSON
-body**, not derived from the Bearer token:
-- `POST https://<clientName>.sgnlapis.cloud/access/v2/evaluations` — body
-  `{"principal":{"id":"...","ipAddress":"...","deviceId":"..."},"queries":[{"action":"...","assetId":"..."}]}`.
-- `POST .../access/v2/search/assets` — same client-supplied `principal.id`, returns every
-  asset that principal can act on; also takes an optional `tenantId` query parameter.
-- `POST .../access/v2/search/principals` — inverse: given `{action, assetId}`, returns every
-  principal who can act on that asset.
-- **`POST .../access/v2/directory/query?directoryId=<UUID>`** — DirectoryQuery, the highest-
-  priority test of the four. Same client-supplied `principal`, plus `query{action,assetId}`
-  and an arbitrary `context` object, plus the same optional `tenantId`. Its documented
-  response includes a `records` array shaped like
-  `{"app_id":256,"role_id":1885,"role_name":"GlobalAdmin","permissions":[{"permission_id":1,"permission_name":"manage_users"}]}`
-  — this endpoint returns actual role/permission records, not just an allow/deny decision.
+**Sharpest lead on this program — confirmed from SGNL's own public API docs
+(`developer.sgnl.ai`) AND from CrowdStrike's own official training collection on GitHub
+(`github.com/SGNL-ai/falcon_sgnl_api_collection`, the Bruno collection for CrowdStrike
+University course "SGNL 105: Falcon SGNL API Essentials") — not inference:** at least eight
+endpoints across SGNL's Access API and Config API identify the object to return by a bare,
+caller-supplied ID (body field, query param, or path segment), with no visible field tying
+that ID to the caller's own tenant/integration. **Test these in this order — highest blast
+radius first:**
 
-Test whether a Bearer token for one integration can query a `principal.id`/`directoryId`/
-`tenantId` other than the one it was actually configured to represent. On DirectoryQuery
-specifically, that means: can you learn another employee's real role and permissions (e.g.,
-confirm who holds `GlobalAdmin`)? That's a concrete privileged-user map handed to anyone
-holding one valid integration token, not just abstract access-graph enumeration — see
-`CrowdStrike HackerOne vulnerability hypotheses.md`, CS-APEX, for the full reasoning and
-severity mapping. Prioritize DirectoryQuery, then search/assets and search/principals, over
-the generic hypothesis seeds below — these are precise, single-pass/fail tests, not
-speculative angles.
+1. `GET https://<clientName>.sgnlapis.cloud/integrationSecrets/{integrationSecretId}` and
+   `GET .../connectorSecrets/{connectorSecretId}` (Bearer: `CONFIG_API_BEARER_TOKEN`, obtained
+   via a plain email/password login per the collection's auth folder). **Test first.** Using
+   your own legitimate token, request a secret ID you know belongs to a different
+   tenant/integration than your own (e.g., one visible in a `Get Integration Secrets`/
+   `Get Connector Secrets` list call, or sequentially/structurally guessed). If it returns the
+   secret, that's an immediate, unambiguous Critical — disclosure of credentials SGNL itself
+   uses to reach into a connected customer's Okta/Workday/AD/etc.
+2. `GET .../effectivePermissions?principalId={principalId}` and
+   `POST .../access/v2/directory/query?directoryId={directoryId}` (body includes
+   `principal.id`; DirectoryQuery's documented response includes a `records` array shaped
+   like `{"role_name":"GlobalAdmin","permissions":[{"permission_name":"manage_users"}]}`).
+   Supply a `principalId`/`directoryId` outside your own scope and see whether you get back
+   another employee's real role/permission data.
+3. `GET .../tenants/{tenantId}` — supply a tenant ID you don't own; if it returns tenant
+   metadata, that's a direct cross-customer multi-tenancy breach.
+4. `POST .../access/v2/search/assets` and `POST .../access/v2/search/principals` — the
+   broader access-graph-enumeration version of the same question (client-supplied
+   `principal.id`/`tenantId` in the body, no visible scoping check).
+5. `POST .../access/v2/evaluations` — if any downstream system treats its decision as
+   authoritative for actually gating an action, a forged `principal.id` could get an action
+   approved for someone it shouldn't be.
+
+See `CrowdStrike HackerOne vulnerability hypotheses.md`, CS-APEX, for the full reasoning,
+the complete endpoint table with sources, and severity mapping. Prioritize all five of the
+above over the generic hypothesis seeds below — these are precise, single-pass/fail tests
+against a pattern observed directly in the vendor's own request definitions, not speculative
+angles.
 
 ---
 
@@ -141,17 +152,32 @@ telemetry pipeline, added within the last day). Work those before the 85-report
 `*.crowdstrike.com` wildcard. Max severity is Critical everywhere in scope.
 
 === HYPOTHESIS SEEDS BY ASSET CLASS ===
-- sgnl.* — PRIORITY TEST, confirmed from SGNL's own public API docs (developer.sgnl.ai):
-  `POST https://<clientName>.sgnlapis.cloud/access/v2/evaluations` and `.../access/v2/search/assets`
-  take `principal.id` (and `search/assets` also takes `tenantId`) as plain fields in the
-  JSON request body, authenticated only by a Bearer token. Using one of your own SGNL
-  integration tokens, test whether you can supply a `principal.id`/`tenantId` other than the
-  one that token's integration was actually configured to represent, and still get a real
-  decision back from `/evaluations` or a real asset list back from `/search/assets`. Also
-  test `.../access/v2/search/principals` (`{action, assetId}` only, no principal field in
-  the documented schema at all) for the same scoping question. If token scope isn't enforced
-  on these fields, you can enumerate another principal's/tenant's entire access graph. This
-  is a precise, single-pass/fail test — treat it as higher priority than the generic seeds
+- sgnl.* — PRIORITY TEST, confirmed from SGNL's own public API docs (developer.sgnl.ai) AND
+  CrowdStrike's own official training collection (github.com/SGNL-ai/falcon_sgnl_api_collection,
+  the Bruno collection for CrowdStrike University's "SGNL 105" course). At least eight
+  endpoints across the Access API and Config API take the object to return as a bare
+  caller-supplied ID (body field, query param, or path segment) with no visible field tying
+  it to the caller's own tenant/integration. Test in this order, highest blast radius first:
+  1. `GET https://<clientName>.sgnlapis.cloud/integrationSecrets/{integrationSecretId}` and
+     `.../connectorSecrets/{connectorSecretId}` (Bearer: `CONFIG_API_BEARER_TOKEN`, obtained
+     via plain email/password login). Using your own legitimate token, request a secret ID
+     belonging to a different tenant/integration (visible via the collection's `Get
+     Integration Secrets`/`Get Connector Secrets` list calls, or structurally guessed). A hit
+     is an immediate, unambiguous Critical: disclosure of credentials SGNL uses to reach a
+     connected customer's own Okta/Workday/AD/etc.
+  2. `GET .../effectivePermissions?principalId={principalId}` and
+     `POST .../access/v2/directory/query?directoryId={directoryId}` (DirectoryQuery's
+     documented response includes `records[]` with real `role_name`/`permission_name`
+     fields). Supply an out-of-scope `principalId`/`directoryId` and see if you get back
+     another employee's real role/permission data.
+  3. `GET .../tenants/{tenantId}` — an out-of-scope tenant ID returning real metadata is a
+     direct cross-customer multi-tenancy breach.
+  4. `POST .../access/v2/search/assets` and `.../access/v2/search/principals` — same
+     client-supplied `principal.id`/`tenantId` question, broader access-graph enumeration.
+  5. `POST .../access/v2/evaluations` — only matters if some downstream system treats its
+     decision as authoritative for actually gating an action.
+  This is a precise, repeatable, multi-endpoint test against a pattern observed directly in
+  the vendor's own request definitions — treat it as higher priority than the generic seeds
   below.
 - sgnl.* (generic, lower priority than the above): auth bypass in the policy-evaluation API
   beyond the scoping question; JWT/OAuth token scope or validation flaws; admin console
