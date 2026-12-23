@@ -31,13 +31,15 @@ hold your own real, observed output before this leaves draft status.**
 ### Title (draft)
 Broken Object Level Authorization across Corporate Tools API (`/companies/{id}`,
 `/documents/{id}`, `/invoices/{id}`, `/resources/{id}`) [and unauthorized write via `PATCH
-/companies`, if step 6 below confirms it] — cross-account data disclosure [and entity-record
-tampering]
+/companies`, and/or cross-account payment-method use via `POST /invoices/pay`, if those
+steps below confirm them] — cross-account data disclosure [and entity-record tampering /
+unauthorized use of another account's payment method]
 
 ### Weakness
 CWE-639 (Authorization Bypass Through User-Controlled Key) — OWASP API1:2023 Broken Object
 Level Authorization. If the PATCH step confirms: also CWE-284 (Improper Access Control) with
-an integrity impact, not just confidentiality.
+an integrity impact. If the invoices/pay step confirms: this becomes a financial-fraud-
+facilitation finding, not just an access-control one — lead with it over the other two if so.
 
 ### Affected asset
 `api.corporatetools.com` — one of the program's own named $5,000-cap Critical hosts.
@@ -91,15 +93,30 @@ allowance.
    — e.g. resubmit A's own existing values back, or append a harmless marker to the name) and
    immediately verify + revert using **account A's own key** afterward.
    **[PASTE REQUEST + RESPONSE HERE, AND CONFIRM REVERSION]**
+7. **Last, and only with test-card-network numbers — never a real card, per the program's own
+   hard rule:** add a test-card payment method under account A, note its `payment_method_id`.
+   Create an invoice under account B. Using **account B's** key, call:
+   ```
+   POST https://api.corporatetools.com/invoices/pay
+   Body: {"payment_token": "{account A's payment_method_id}", "invoice_ids": ["{account B's
+   invoice_id}"]}
+   ```
+   This stays safe even if it fully executes: both the payment method and the invoice belong
+   to the researcher's own two test accounts, so no real third party's money or data is ever
+   at risk. **[PASTE REQUEST + RESPONSE HERE — does B's invoice get marked paid using A's
+   payment method?]**
 
 ### Severity depends on the result
 - **If step 4/5 return account A's real data to account B's key:** Critical under the
   program's own "validated API vulnerability on a Critical-tier asset" / "unauthorized access
   to PII" lines ($2,000–5,000). File with both endpoints as one report (same root cause).
-- **If step 6 also confirms the write landed:** this is the strongest possible version of the
-  finding — lead with the write, not the read, since unauthorized modification of another
-  business's legal entity data is a materially larger integrity impact than disclosure alone.
-  Say explicitly in the report that you reverted the change immediately after confirming it.
+- **If step 6 also confirms the write landed:** unauthorized modification of another
+  business's legal entity data is a materially larger integrity impact than disclosure alone
+  — lead with it. Say explicitly in the report that you reverted the change immediately.
+- **If step 7 confirms the cross-account payment:** this outranks both of the above — lead
+  the report with it. Unauthorized use of another account's payment instrument is a direct
+  financial-fraud-facilitation finding, not just an access-control one. Say explicitly that
+  the test used only test-card numbers and your own two sanctioned accounts.
 - **If everything 403s/404s:** do not submit. Note the negative result in your own records —
   it meaningfully narrows CT-APEX — and move to CT-SCOPE or CT-03 below instead.
 
