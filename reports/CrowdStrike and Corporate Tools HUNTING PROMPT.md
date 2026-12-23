@@ -1,46 +1,245 @@
-# CrowdStrike + Corporate Tools — Hunting Prompt (HackerOne)
+# Corporate Tools + CrowdStrike — Hunting Prompts (HackerOne)
 
-Separate from the Bykea work. Two self-contained prompt blocks below — paste either into
-an assistant/agent running in **your own authorized testing environment** (your enrolled
-HackerOne account, your own proxy/tooling). Same division of labor as the Bykea validation
-prompt: this document is prep (public research + a runbook), not a live test. I did not
-send any request to CrowdStrike, SGNL, Onum, or any other listed asset to produce this —
-everything below came from CrowdStrike's own public HackerOne program page, fetched fresh.
+Two separate, real HackerOne programs. Paste either fenced prompt block into an
+assistant/agent running in **your own authorized testing environment** (your enrolled
+HackerOne account, your own proxy/tooling). This document is prep — public research plus a
+runbook — not a live test. No request was sent to any in-scope asset of either program to
+produce it.
 
-**My recommendation, with the deciding factor:** start with **PROMPT A, and inside it,
-start with `sgnl.*` and `onum.com`/`onum-labs.com`** before the main `*.crowdstrike.com`
-wildcard. Deciding factor: those assets carry **zero resolved reports** and were added to
-scope in the last ~24 hours (Onum) and earlier this year (SGNL) — brand-new, Critical-eligible
-surface — versus `*.crowdstrike.com`, which already has **85 resolved reports** and is the
-most heavily hunted wildcard on the program. Same severity ceiling (Critical, everywhere),
-far less competition. That's the highest effort-to-payoff ratio available right now.
+**Correction from the previous version of this file:** "Corporate Tools" is not a generic
+enterprise-SaaS category — it's a specific, distinct HackerOne program run by Corporate
+Tools LLC (`hackerone.com/corporatetools`), parent company of Epik (domain registrar),
+Northwest Registered Agent, RegisteredAgentsInc, OnlineAccount, and AgentProcessing. The
+generic methodology that used to be here is gone, replaced with this program's real,
+fetched-live scope and policy.
+
+**My recommendation, with the deciding factor:** start with **Corporate Tools, specifically
+the payment-tokenization cluster and the MCP endpoint**, not CrowdStrike. Deciding factor:
+Corporate Tools currently has **several dozen Critical-tier hosts sitting at zero resolved
+reports**, all added in a single scope expansion on Nov 2, 2026 — versus CrowdStrike's six
+fresh assets (`sgnl.*`, `onum.*`). More under-hunted Critical surface, plus two genuinely
+novel angles few hunters have tooling for yet: a sanctioned payment-tokenizer test instance,
+and an in-scope MCP (Model Context Protocol) endpoint. CrowdStrike pays more per Critical
+($10,000 flat vs. $2,000–5,000), so treat it as the strong second track once Corporate Tools
+is worked through.
 
 ---
 
-## Ground truth already pulled (so the agent doesn't have to re-derive it)
+## PART 1 — Corporate Tools (hackerone.com/corporatetools)
 
-**Program:** hackerone.com/crowdstrike — bounty launched Jan 2018, fully compliant with
-HackerOne Platform Standards, response efficiency >90%, Signal requirement 0.0+ (trial
-reports used below that). Avg first response 1d8h, avg triage 1d12h, avg time to bounty 12h,
-avg submission-to-bounty 2 days. $207,849 paid all-time, $31,450 in the last 90 days, 288
-reports in the last 90 days, 350 hackers thanked.
+### Ground truth (fetched live, December 2026)
 
-**Rewards (CVSS-based, discretionary):**
+**Program:** public, Gold Standard Safe Harbor + AI Research Safe Harbor, Signal requirement
+0.0+ (trial reports below that), response efficiency >99%. Avg first response 16h, avg
+triage 20h, avg time to bounty 1d4h. **$343,419 paid all-time, $147,121 in the last 90 days,
+1,535 reports received in 90 days but only 347 resolved all-time** — this program is
+currently getting swarmed; most incoming reports are duplicates or informative. A sharp,
+well-evidenced report matters more here than speed.
+
+**Rewards (CVSS-based):**
+| Severity | Range | 90-day avg | Share of resolved reports |
+|---|---|---|---|
+| Low | $100–$250 | $223 | 27.7% |
+| Medium | $300–$500 | $404 | 39.1% |
+| High | $750–$1,000 | $870 | 23.6% |
+| Critical | $2,000–$3,000 (up to **$5,000** on specific hosts/conditions, see below) | $4,007 | 9.6% |
+
+**Critical cap raised to $5,000** when the finding is on `api.corporatetools.com`,
+`www.onlineaccount.net`, `accounts.northwestregisteredagent.com`, `tokenizer.onlineaccount.net`,
+or `securepay.onlineaccount-payments.com`; OR it's a validated API vulnerability on a
+Critical-tier asset; OR it exposes/gives unauthorized access to PII. **Exception:** `epik.com`
+assets are capped at $1,500 max regardless of severity (explicit policy carve-out).
+
+**Scope structure:** every asset has a tier (Critical/High/Medium/Low) that caps its own
+reward — unlike CrowdStrike, severity ceiling varies per asset here. 115 assets total; live
+list (including the ~15 not reproduced below) and a ready-made Burp config are at
+`hackerone.com/corporatetools/policy_scopes` → "Download CSV" / "Download Burp Suite Project
+Configuration File". Re-pull before testing — most of this table is dated Nov 2, 2026, one
+entry Dec 10, 2026, so it moves.
+
+**Curated scope highlights (Critical tier, zero or near-zero resolved reports unless noted):**
+
+| Asset | Notes |
+|---|---|
+| `tokenizer.onlineaccount.net` | Production payment-card tokenization API. Test-card numbers only. One of the $5,000-cap hosts. |
+| `securepay.onlineaccount-payments.com` + `embed.securepay.onlineaccount-payments.com` | Production payment iframe/checkout. Same test-card-only rule. |
+| `tokenizertest.corporatetools.com` | **Explicitly sanctioned pentest instance** of the tokenizer — separate from production, in scope for penetration testing. Lowest-risk place to start on this class. |
+| `mcp.northwestregisteredagent.com` | In-scope MCP (Model Context Protocol) endpoint. Program explicitly scopes cross-customer data/action leaks and auth bypass on AI/MCP assets as valid (jailbreaks/prompt leakage are not). |
+| `iam.corporatetools.com`, `id.corporatetools.com`, `id.epik.com`, `id.northwestregisteredagent.com`, `id.registeredagentsinc.com`, `2fa-enroll.corporatetools.com`, `accounts.*` (per-brand) | Identity/auth/2FA infrastructure. |
+| `esign.corporatetools.com` | E-signature service — this business files real state paperwork, so IDOR on signed documents has real-world legal weight. |
+| `legal-portal.corporatetools.com`, `legal-api.corporatetools.com`, `v2-legal.corporatetools.com` | Legal-document handling (formation docs, operating agreements). |
+| `digitalwallets.corporatetools.com`, `quickpay.corporatetools.com`, `quickpay.registeredagentsinc.com` | More payment-adjacent surface. |
+| **Website Hosting platform** (customer containers, shared DB, host servers) | "Other" asset type, 3 resolved reports already. Program rules explicitly warn against pivoting from your own hosting container to other tenants' — meaning cross-tenant container/DB isolation is exactly the bug class they're worried about. |
+| `workflows*.corporatetools.com`, `stageline*.corporatetools.com`, `v2*.corporatetools.com` | Formation-wizard / workflow product, almost entirely zero-report. |
+
+**Heavily-hunted, deprioritize:** the three wildcards `*.onlineaccount.net` (53 resolved),
+`*.epik.com` (59 resolved), `*.corporatetools.com` (45 resolved) — these are Low-tier catch-alls
+for undocumented/ephemeral subdomains and have absorbed most of the easy finds already.
+`northwestregisteredagent.com` itself (27 resolved) is also well-picked-over.
+
+**Tech stack (from the program's own asset tags):** Ruby on Rails + PostgreSQL on AWS
+(RDS, DynamoDB, WAF), AngularJS (legacy, not modern Angular) on some frontends, Elasticsearch,
+Docker-based hosting. Points toward Rails-specific classes (mass assignment / strong-params
+gaps, unsafe deserialization), legacy-AngularJS client-side template injection, and
+Elasticsearch query injection where user input reaches a search backend.
+
+**Known-issues / intended-behavior — do NOT hypothesize these as bugs:**
+- `*.onlineaccount.net`: a low-privilege user viewing **their own** account's company details — intended.
+- `*.epik.com`: a renter viewing the lease contract or DNS/forwarding settings for **a domain they rent** — intended.
+- `*.epik.com`: info shown when a domain is removed from NameLiquidate — intended.
+- **The actual bug**, if there is one, is the *same features but across the ownership boundary* — e.g., viewing another account's company details, another renter's lease/DNS settings. Aim hypotheses at the authorization check on the identifier, not the feature itself.
+- CSRF on `*.epik.com` — current moratorium, closed as Informative regardless of validity (they're mid-fix).
+- XSS on "Dashboard" inputs specifically — same, excluded until a generic fix ships.
+- "Blind UUID" IDOR with no realistic way to learn the target ID — downgraded/rejected; your IDOR hypothesis needs a plausible path to *discovering* the victim identifier, not just guessing a UUID.
+
+**Hard procedural rules unique to this program (not optional):**
+- **Every request must carry `X-HackerOne-Handle: <your-handle>`.** Required for correlating
+  activity, especially on short-lived ephemeral subdomains.
+- Test accounts: first name "HackerOne", last name your H1 handle; **max 3 accounts**.
+- **Never complete a real filing or a real charge.** This business files real paperwork with
+  state governments and processes real payments — stop before the final submit/pay step, use
+  card-network test numbers only. An accidental real filing/charge must be reported
+  immediately, never disputed/charged back yourself.
+- No malware, web shells, or persistent code — even for a PoC. Prove file-upload/RCE with a
+  harmless file or a command that just prints a unique string, and remove it after.
+- Do not contact live chat, support, or consultation-request forms — these reach real staff.
+  If unavoidable to prove an issue, one message only: "HackerOne test by <handle>, please
+  close," then stop.
+- **Ephemeral/dev subdomains** (anything under `*.corporatetools.com` not explicitly named in
+  scope) require a full **Evidence Bundle** submitted **within 1 week of PoC execution**:
+  timestamp, proof of the handle header, full raw HTTP trail, the affected subdomain, vuln
+  type, proof of impact, numbered repro steps, screenshots/video. Missing items → closed as
+  Informative, unverifiable.
+- AI-assisted research is explicitly allowed, but **you must personally verify every finding
+  with a working reproduction** — unverified AI-generated reports are closed as Informative,
+  and repeated unverified submissions can get a researcher removed from the program. This
+  applies directly to the agent running this prompt: it must reproduce, not just theorize.
+- Duplicates: the same root cause across multiple hosts within one brand = one payable
+  finding (first report wins). **Exception:** the same root cause on an Epik asset vs. a
+  non-Epik asset counts as two separate findings.
+
+### PROMPT — Corporate Tools (self-contained)
+
+```
+You are assisting an ENROLLED, AUTHORIZED HackerOne researcher hunting the Corporate Tools
+program (hackerone.com/corporatetools) under its Safe Harbor. Produce ranked hypotheses,
+validate the strongest with minimal live testing, and draft a submit-ready report for
+anything you personally reproduce. You run on the researcher's own machine/account.
+
+=== AUTHORIZATION & RULES (never violate) ===
+- Re-fetch hackerone.com/corporatetools and hackerone.com/corporatetools/policy_scopes (or
+  its CSV export) right now; this scope table changes frequently. Use live data over anything
+  below if they differ.
+- Test ONLY listed in-scope assets, at the tier shown (tier caps the reward; wildcards are
+  Low-capped).
+- EVERY request must carry header `X-HackerOne-Handle: <researcher-handle>`.
+- Create at most 3 test accounts, named First="HackerOne" Last="<handle>".
+- On any payment-related host (tokenizer.onlineaccount.net, securepay.onlineaccount-
+  payments.com, embed.securepay..., tokenizertest.corporatetools.com): use ONLY card-network
+  test numbers, never a real card. Redact any card data that appears in a response before
+  including it in a report.
+- NEVER complete a real filing or a real charge. This company files real state paperwork and
+  processes real payments. Stop before the final submit/pay step on any workflow. If a real
+  filing or charge happens by accident, report it immediately in your report; do not dispute
+  or chargeback it yourself.
+- NO malware, web shells, or persistent code, even to prove RCE/upload issues — use a
+  harmless file or a command that only prints a unique string, and delete it after.
+- Do not contact live chat, support email, or consultation/call-back forms. If a test truly
+  requires it, send exactly one message: "HackerOne test by <handle>, please close." Then stop.
+- Stop immediately on any personal information (PII) belonging to anyone but your own test
+  accounts: do not collect, download, or retain more than the single minimum record needed
+  (redacted) to prove the issue. Report it and delete it once the report is closed.
+- Known intended behavior (NOT bugs): a user viewing their OWN account/company details
+  (onlineaccount.net), a renter viewing THEIR OWN domain's lease/DNS settings (epik.com), or
+  info shown when a domain leaves NameLiquidate. Only the cross-account/cross-renter version
+  of these is a candidate bug.
+- Do not report: CSRF on *.epik.com (active moratorium), XSS specifically on Dashboard
+  inputs (known, excluded pending a generic fix), or "blind UUID" IDOR with no realistic way
+  to discover the target ID.
+- For ephemeral/dev subdomains (anything under *.corporatetools.com not explicitly named in
+  scope): you MUST submit within 1 week of running the PoC, with a complete Evidence Bundle
+  (see Output below) or it will be closed as unverifiable.
+- You must personally verify and reproduce any finding before drafting a report. Do not
+  submit anything based on inference alone.
+- If anything is ambiguous about scope or these rules, STOP and ask the researcher. Show any
+  draft report for review before it is submitted — never auto-submit.
+
+=== PRIORITIZATION ===
+Work the zero/near-zero-resolved-report Critical-tier hosts added Nov 2, 2026 before the
+heavily-hunted wildcards (*.onlineaccount.net: 53 resolved, *.epik.com: 59, *.corporatetools.com:
+45) or northwestregisteredagent.com (27 resolved). Priority order:
+1. Payment/PCI cluster: tokenizertest.corporatetools.com (sanctioned pentest instance, start
+   here — lowest risk) → tokenizer.onlineaccount.net → securepay.onlineaccount-payments.com /
+   embed.securepay.onlineaccount-payments.com. All Critical-tier, $5,000-cap-eligible.
+2. mcp.northwestregisteredagent.com — in-scope MCP endpoint. Few hunters have deep MCP
+   methodology yet; look for cross-customer data/action access through the assistant's tools,
+   and auth bypass on the MCP endpoint itself (jailbreaks/prompt leakage are explicitly OUT
+   of scope here — don't waste time on those).
+3. Identity/auth cluster: iam.corporatetools.com, id.*.{corporatetools.com,epik.com,
+   northwestregisteredagent.com,registeredagentsinc.com}, 2fa-enroll.corporatetools.com,
+   accounts.* per brand.
+4. esign.corporatetools.com and legal-portal/legal-api/v2-legal.corporatetools.com — document
+   IDOR here has outsized real-world impact (real legal/formation documents).
+5. "Website Hosting platform" (customer containers/shared DB) — if you provision a hosting
+   container yourself, look for cross-tenant escape, but do not actually pivot into another
+   customer's container/data once you've proven the path exists.
+6. workflows*/stageline*/v2*.corporatetools.com — newer product surface, low competition.
+
+=== HYPOTHESIS SEEDS ===
+- Tech stack is Ruby on Rails + PostgreSQL on AWS, legacy AngularJS on some frontends,
+  Elasticsearch, Docker hosting. Consider Rails mass-assignment/strong-parameter gaps, unsafe
+  deserialization, AngularJS (1.x) client-side template injection / sandbox-escape-era XSS,
+  and Elasticsearch query injection wherever user input reaches a search feature.
+- IDOR across the "own account only" boundary on company details, domain lease/DNS settings,
+  e-signed documents, legal filings, and payment methods/tokenized cards — the program's own
+  "known issues" list confirms these features exist and are meant to be account-scoped; a
+  missing ownership check is the gap to look for.
+- SSRF or injection in any workflow/stageline/builder feature that accepts a URL or
+  configuration input (formation wizards often integrate with external data sources).
+- Cross-tenant data exposure in the shared hosting platform (containers/shared database).
+- MCP endpoint: tool-call authorization — does the MCP server verify the calling customer
+  owns the resource a tool call references, or does it trust client-supplied identifiers?
+
+=== PROCEDURE ===
+1. Confirm live scope/policy; check hackerone.com/corporatetools/hacktivity for duplicates on
+   your top candidates.
+2. Test your top 2-3 ranked hypotheses with minimal PoC, your own accounts only (max 3), stop
+   at first clear proof. Respect the payment/filing/PII hard stops above at all times.
+3. For anything you personally reproduced, draft a report with:
+   - Title | Summary | Affected asset (exact hostname) | CVSS vector & severity | Steps to
+     reproduce (your own data only, tokens/card data redacted) | Impact mapped to the reward
+     table | Remediation suggestion.
+   - If the asset is an ephemeral/dev subdomain, also include the full Evidence Bundle:
+     timestamp of PoC, proof of the X-HackerOne-Handle header, complete raw HTTP trail,
+     affected subdomain, vulnerability type, proof of impact, numbered repro steps, and
+     screenshots/video — and submit within 1 week of the PoC.
+4. Show the draft to the researcher. Do not submit, disclose, or discuss it anywhere else.
+```
+
+---
+
+## PART 2 — CrowdStrike (hackerone.com/crowdstrike)
+
+### Ground truth (fetched live, December 2026)
+
+**Program:** bounty launched Jan 2018, fully compliant with HackerOne Platform Standards,
+response efficiency >90%, Signal requirement 0.0+. Avg first response 1d8h, avg triage 1d12h,
+avg time to bounty 12h. $207,849 paid all-time, $31,450 in the last 90 days, 288 reports in
+90 days, 350 hackers thanked.
+
+**Rewards:**
 | Severity | Range | 90-day avg | Share of resolved reports |
 |---|---|---|---|
 | Low | $250–$350 | $250 | 60% |
-| Medium | $500–$1,500 | $482 | 27.4% |
+| Medium | $500–$1,500 | $484 | 27.4% |
 | High | $2,000–$8,000 | $2,333 | 12.1% |
 | Critical | $10,000 (flat) | $10,000 | 0.53% |
 
-Every in-scope asset below has **Max severity: Critical** — there is no per-asset severity
-ceiling like Bykea had. Note also: duplicates aren't decided purely by timing — CrowdStrike
-picks whichever submission is more *complete* (repro quality, proposed mitigation), so a
-sharp report can still win on a hot asset even if you're not first.
+Every in-scope asset has **Max severity: Critical** — no per-asset ceiling like Corporate
+Tools. Duplicates are judged on completeness, not just timing.
 
 **In-scope assets, live as of Dec 22, 2026** (re-pull `hackerone.com/crowdstrike/policy_scopes`
-before testing — this table changed the same day it was fetched for this document, so treat
-it as perishable):
+before testing — changed the same day it was fetched for this document):
 
 | Asset | Type | Resolved reports | Notes |
 |---|---|---|---|
@@ -66,31 +265,24 @@ it as perishable):
 **Explicitly NOT a vulnerability (CrowdStrike's own words):** "Opportunities to expand
 Falcon's detection capabilities (i.e. purported detection gaps) as well as enhance its
 resilience against administrator actions affecting sensor functionality are treated as
-valued improvement suggestions and not vulnerabilities." Translation: **do not target the
-Falcon sensor/EDR agent or its detection logic** — it isn't in scope and isn't paid even if
-you find something. Everything in scope is externally-facing web/API/DNS infrastructure.
+valued improvement suggestions and not vulnerabilities." **Do not target the Falcon
+sensor/EDR agent or its detection logic** — out of scope and unpaid even if found.
 
-**Hard stop baked into the policy itself:** "If you do encounter personally identifiable
-information, customer data or other sensitive information, contact [CrowdStrike] immediately,
-do not proceed with access, and do not retain any copies of such information." This is not
-optional guidance — violating it is a legal/ethical line, not just a policy preference.
+**Hard stop baked into the policy:** "If you do encounter personally identifiable
+information, customer data or other sensitive information, contact [CrowdStrike]
+immediately, do not proceed with access, and do not retain any copies of such information."
 
-**Standard exclusions** (don't waste hypotheses on these — CrowdStrike lists them as
-explicitly out of scope): social engineering/phishing/pretext calls, physical attacks,
-vulnerabilities in third-party vendors they integrate with, automated tools generating
-significant traffic/DoS, EOL product versions, missing security headers (HSTS/CSP),
-login/logout CSRF, SSL/TLS trust breaks without working PoC, non-sensitive cookie flags,
-brute-force/rate-limiting, outdated-browser-only issues, autocomplete attribute, clickjacking,
-email spoofing, robots.txt content, banner/version disclosure, "best practice" gaps like
-missing cert pinning.
+**Standard exclusions:** social engineering/phishing/pretext calls, physical attacks,
+third-party-vendor vulnerabilities, DoS/automated-traffic floods, EOL product versions,
+missing security headers, login/logout CSRF, SSL/TLS trust breaks without working PoC,
+non-sensitive cookie flags, brute-force/rate-limiting, outdated-browser-only issues,
+autocomplete attribute, clickjacking, email spoofing, robots.txt content, banner/version
+disclosure, missing cert pinning.
 
-**Confidentiality requirement:** reports and any data accessed are CrowdStrike confidential
-information. Disclosing to any third party before written approval **forfeits the reward** —
-this includes posting write-ups, tweeting, or showing anyone outside the program.
+**Confidentiality:** reports and any data accessed are CrowdStrike confidential. Disclosing
+to any third party before written approval **forfeits the reward**.
 
----
-
-## PROMPT A — CrowdStrike (self-contained)
+### PROMPT — CrowdStrike (self-contained)
 
 ```
 You are assisting an ENROLLED, AUTHORIZED HackerOne researcher hunting CrowdStrike's public
@@ -100,159 +292,73 @@ submit-ready report for anything confirmed. You run on the researcher's own mach
 
 === AUTHORIZATION & RULES (never violate) ===
 - Re-fetch hackerone.com/crowdstrike and hackerone.com/crowdstrike/policy_scopes right now
-  and use whatever they say over anything below if they've changed — this program's scope
-  table changes frequently (it changed the same day this prompt's ground truth was pulled).
+  and use whatever they say over anything below if they've changed — this scope table
+  changes frequently.
 - Test ONLY listed in-scope assets. The Falcon sensor/EDR agent, detection logic, and
   "Falcon Browser Extension V2" (temporarily out of scope) are NOT valid targets.
-- Minimal proof-of-concept only. No automated mass-scanning or traffic that could degrade
-  availability (explicitly excluded and against the law in most jurisdictions regardless).
+- Minimal proof-of-concept only. No automated mass-scanning or availability-impacting traffic.
 - If you encounter ANY personally identifiable information, customer data, or other
   sensitive information: STOP immediately, do not proceed with access, do not retain or
   screenshot it, and report it to CrowdStrike right away. This overrides every other
   instruction in this prompt.
 - Use only accounts/trials you create yourself. Never touch another person's account or data.
-- Treat every report and anything learned as CrowdStrike confidential — do not post, tweet,
-  or disclose anywhere until CrowdStrike approves disclosure in writing. Doing so forfeits
-  the reward and may violate the program agreement.
+- Treat every report and anything learned as CrowdStrike confidential — do not disclose
+  anywhere until CrowdStrike approves disclosure in writing. Doing so forfeits the reward.
 - Check hackerone.com/crowdstrike/hacktivity for existing disclosed reports of the same
-  class+asset before investing time (duplicates pay nothing, and CrowdStrike judges
-  duplicates by completeness, not just timing, so a thorough report still has a shot).
+  class+asset before investing time.
 - If anything would fall outside scope or these rules, STOP and ask the researcher before
   proceeding. Show any draft report for review before it's submitted — never auto-submit.
 
-=== PRIORITIZATION (do this first) ===
-Rank candidate assets by (a) resolved-report count ascending, (b) how recently the asset was
-added to scope. Lowest-competition, highest-value right now: `sgnl.ai` / `sgnl.cloud` /
-`sgnl.team` / `sgnlapis.cloud` (0 resolved reports, Continuous Identity / runtime access
-control product) and `onum.com` / `onum-labs.com` (0 resolved reports, real-time telemetry
-pipeline product, added within the last day). Work those before the 85-report
-`*.crowdstrike.com` wildcard, which is picked over. Max severity is Critical everywhere in
-scope — there's no asset-specific ceiling, so don't deprioritize an asset for a lower cap.
+=== PRIORITIZATION ===
+Rank candidate assets by resolved-report count ascending and recency of scope addition.
+Highest-value right now: `sgnl.ai`/`sgnl.cloud`/`sgnl.team`/`sgnlapis.cloud` (0 resolved,
+Continuous Identity / runtime access control) and `onum.com`/`onum-labs.com` (0 resolved,
+telemetry pipeline, added within the last day). Work those before the 85-report
+`*.crowdstrike.com` wildcard. Max severity is Critical everywhere in scope.
 
-=== HYPOTHESIS SEEDS BY ASSET CLASS (starting points, not an exhaustive list) ===
-- sgnl.* (identity/runtime-access-control SaaS, brand new): auth bypass in the
-  policy-evaluation API; tenant isolation IDOR (this product's whole job is deciding who can
-  access what — a cross-tenant leak in that decision path is a severe, on-theme bug);
-  JWT/OAuth token scope or validation flaws; admin console exposure.
-- onum.* (telemetry pipeline SaaS, brand new): SSRF via data-source/destination
-  configuration (pipeline tools routinely let you point at an arbitrary URL — check whether
-  that's validated against internal/cloud-metadata ranges); tenant isolation IDOR on
-  pipeline configs or streamed data; injection in any query/transform/filter syntax; exposed
-  debug/admin endpoints typical of a freshly onboarded product.
+=== HYPOTHESIS SEEDS BY ASSET CLASS ===
+- sgnl.* (identity/runtime-access-control SaaS): auth bypass in the policy-evaluation API;
+  tenant isolation IDOR (a cross-tenant leak in an access-decision path is severe and
+  on-theme); JWT/OAuth token scope or validation flaws; admin console exposure.
+- onum.* (telemetry pipeline SaaS): SSRF via data-source/destination configuration (check
+  whether arbitrary-URL targets are validated against internal/cloud-metadata ranges); tenant
+  isolation IDOR on pipeline configs/streamed data; injection in query/transform syntax;
+  exposed debug/admin endpoints typical of a freshly onboarded product.
 - hybrid-analysis.com / falcon-sandbox.com (malware-analysis sandbox, file upload + "submit
-  URL" features): residual-memory disclosure in returned analysis artifacts (same bug class
-  as other file-processing pipelines); IDOR on sample/report IDs — viewing another
-  submitter's uploaded sample or analysis report could be severe (malware samples and IOCs
-  are sensitive); SSRF via "analyze this URL" submission.
-- *.humio.com (Falcon LogScale — log mgmt/SIEM): stored XSS via unsanitized log data
-  rendered in the viewer; query-language injection; cross-tenant IDOR on log data/dashboards.
-- *.reposify.com (external attack-surface mgmt — ingests internet-wide scan data into its
-  UI): stored XSS via unsanitized scanned banners/headers/hostnames rendered back to users —
-  this product's entire purpose is displaying attacker-influenceable internet data, which is
-  a classic stored-XSS vector if not sanitized.
+  URL"): residual-memory disclosure in returned analysis artifacts; IDOR on sample/report
+  IDs (another submitter's malware sample/report could be severe); SSRF via URL submission.
+- *.humio.com (Falcon LogScale): stored XSS via unsanitized log data in the viewer;
+  query-language injection; cross-tenant IDOR on log data/dashboards.
+- *.reposify.com (external attack-surface mgmt, ingests internet-wide scan data into its
+  UI): stored XSS via unsanitized scanned banners/headers/hostnames rendered back to users.
 - *.securecircle.com / *.preempt(security).com / *.bionic.ai / *.adaptive-shield.com /
-  *.flowsecurity.app (acquired data-protection / identity-threat / ASPM / SSPM / DSPM
-  products): multi-tenant IDOR, admin console RBAC bypass, SSRF or cross-tenant access via
-  misconfigured cloud-connector/webhook setup (these products integrate with customer cloud
-  accounts — check how connector credentials and callback URLs are validated).
-- *.crowdstrike.com wildcard (85 reports, hot): the obvious stuff is gone. Look for newly
-  stood-up subdomains via certificate-transparency logs (crt.sh) — new product-launch
-  microsites and marketing pages are fresh surface even under a hot wildcard. Don't re-run
-  generic subdomain-takeover/XSS sweeps that hundreds of hackers have already done.
-- Mobile apps (com.crowdstrike.falconmobile / iOS Falcon app): decompile (jadx for Android)
-  to recover backend API endpoints and any hardcoded keys — same technique that works on any
-  Retrofit/OkHttp-based Android client. Certificate-pinning complaints themselves are out of
-  scope, but endpoints discovered via static analysis are legitimate, valuable recon.
-- www.crowdstrike.com / www.crowdstrike.org: standard corporate-site surface — reflected/
-  stored XSS beyond self-XSS, open redirect, SSRF via any "preview this URL" feature, IDOR on
-  contact-form/trial-signup backend APIs, resume-upload handling on careers pages.
+  *.flowsecurity.app (acquired security SaaS products): multi-tenant IDOR, admin console
+  RBAC bypass, SSRF via misconfigured cloud-connector/webhook validation.
+- *.crowdstrike.com wildcard (85 reports, hot): obvious stuff is gone. Check certificate-
+  transparency logs (crt.sh) for newly stood-up subdomains/microsites rather than re-running
+  generic sweeps.
+- Mobile apps: decompile (jadx for Android) to recover backend API endpoints and any
+  hardcoded keys. Cert-pinning complaints are out of scope; endpoints found via static
+  analysis are legitimate recon.
+- www.crowdstrike.com / www.crowdstrike.org: reflected/stored XSS beyond self-XSS, open
+  redirect, SSRF via any "preview this URL" feature, IDOR on contact-form/trial-signup
+  backend APIs, resume-upload handling on careers pages.
 
 === PROCEDURE ===
-1. Re-confirm live scope/policy (see Authorization & Rules). Check Hacktivity for duplicates
-   on your top candidates.
+1. Re-confirm live scope/policy. Check Hacktivity for duplicates on your top candidates.
 2. For your top 2-3 ranked hypotheses, do the minimum testing needed to confirm or kill each:
-   create your own trial/test account where the product requires one; use the smallest
-   request that proves or disproves the issue; stop at first clear proof.
-3. For anything confirmed, draft a report: Title | Summary | Affected asset | CVSS vector &
-   severity | Steps to reproduce (your own data only, tokens redacted) | Impact (map to the
-   reward table above) | Remediation suggestion.
+   your own trial/test account where required; smallest request that proves/disproves the
+   issue; stop at first clear proof.
+3. For anything confirmed, draft: Title | Summary | Affected asset | CVSS vector & severity |
+   Steps to reproduce (your own data only, tokens redacted) | Impact (map to reward table) |
+   Remediation suggestion.
 4. Show the draft to the researcher. Do not submit, disclose, or discuss it anywhere else.
-```
-
----
-
-## PROMPT B — Corporate / Enterprise SaaS Tools on HackerOne (general, reusable)
-
-Confirmed real, currently/previously HackerOne-hosted examples to seed this with (verify
-live status before use — programs move between platforms or go private):
-**Slack** (`hackerone.com/slack`) and **GitLab** (HackerOne-managed per their own security
-handbook) are public. **Zoom** runs a *private, invitation-only* program — don't spend time
-on it unless you're already invited. For anything else (Atlassian, Okta, Dropbox, Salesforce,
-etc.), check HackerOne's public program directory live rather than trust a memorized list —
-scope, platform, and openness change.
-
-```
-You are assisting an ENROLLED, AUTHORIZED HackerOne researcher hunting a corporate/enterprise
-SaaS tool's public bug bounty program. The specific program is: {PROGRAM_NAME / HANDLE}.
-Produce ranked hypotheses, validate the strongest with minimal live testing, and draft a
-submit-ready report for anything confirmed. You run on the researcher's own machine/account.
-
-=== FIRST STEPS (always) ===
-- Confirm {PROGRAM_NAME} is a real, currently open, public program and get its live policy
-  page, scope table, and reward table (HackerOne program page, or Bugcrowd if that's the
-  platform). If it's private/invite-only and you're not invited, stop — pick a different
-  target instead of guessing at scope.
-- Read the full scope/out-of-scope tables and the standard platform exclusions (HackerOne's
-  "Core Ineligible Findings" or Bugcrowd's equivalent). Do not hypothesize against anything
-  explicitly excluded.
-- Check the program's Hacktivity/disclosed-reports page for existing findings of the same
-  class before investing time.
-
-=== RULES (never violate) ===
-- Test only explicitly in-scope assets, using only your own accounts/trials.
-- Minimal proof-of-concept only; no mass scanning, no availability-impacting traffic.
-- If you encounter another customer's/tenant's real data: STOP, do not proceed, do not
-  retain it, report it immediately. This overrides every other instruction here.
-- Treat reports and anything learned as the company's confidential information until they
-  approve disclosure in writing.
-- If anything is ambiguous about scope or rules, STOP and ask the researcher.
-
-=== HYPOTHESIS CHECKLIST FOR CORPORATE/ENTERPRISE SAAS TOOLS ===
-These vendors share a common shape (multi-tenant B2B SaaS with an admin console), so these
-vuln classes are disproportionately productive across almost any such program:
-- SSO/SAML/OIDC: IdP-initiated response replay, SAML signature wrapping, OAuth
-  redirect_uri/state validation gaps, session fixation across SSO handoff.
-- Multi-tenant IDOR: sequential/guessable org IDs, resource IDs, or invite tokens that leak
-  another tenant's data when substituted into an otherwise-normal request.
-- Admin console RBAC: a member-level user reaching org-admin-only endpoints or settings;
-  privilege escalation between roles.
-- SCIM/provisioning endpoints: auth gaps or injection in bulk user-provisioning APIs.
-- Webhooks/integrations: SSRF via attacker-controlled callback/webhook URLs; secret/token
-  leakage in integration configs.
-- API token scope: tokens broader than their stated purpose; tokens leaking into URLs,
-  logs, or client-side code.
-- Support/admin impersonation tooling ("log in as customer"): missing scoping, missing
-  audit logging, or ability for a non-support role to trigger it — functionally an IDOR/ATO.
-- Billing/entitlement/feature-flag bypass: accessing paid features or higher tiers without
-  authorization (usually Low/Medium, occasionally higher if it exposes data).
-- File export/sharing features: IDOR on exported reports/documents via guessable/shared
-  links (the same pattern as a file-retrieval endpoint missing an ownership check).
-- Subdomain takeover across the vendor's marketing/docs/status subdomains (cheap to check,
-  still occasionally pays out on these programs).
-
-=== PROCEDURE ===
-1. Confirm live scope/policy/rewards for {PROGRAM_NAME}; check for duplicates.
-2. Rank hypotheses from the checklist above against the actual in-scope assets; prefer
-   newly added or less-documented assets/products over the vendor's main, long-hunted domain.
-3. Test the top 2-3 with minimal PoC, own accounts only, stop at first clear proof.
-4. Draft a report for anything confirmed: Title | Summary | Affected asset | CVSS vector &
-   severity | Steps to reproduce (redacted) | Impact mapped to {PROGRAM_NAME}'s reward table
-   | Remediation. Show it to the researcher — never auto-submit or disclose elsewhere.
 ```
 
 ---
 
 **Division of labor, restated:** this file is research + runbook authoring, done with public
 information only. I have not sent, and will not send, live or exploitation traffic to
-CrowdStrike, SGNL, Onum, Slack, GitLab, or any other asset named above. The agent you paste
-these into — running under your own HackerOne account and tooling — is what actually tests.
+Corporate Tools, Epik, Northwest Registered Agent, CrowdStrike, SGNL, Onum, or any other
+asset named above. The agent you paste these into — running under your own HackerOne account
+and tooling — is what actually tests.
