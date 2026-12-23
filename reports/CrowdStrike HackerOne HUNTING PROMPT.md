@@ -29,7 +29,15 @@ radius first:**
    tenant/integration than your own (e.g., one visible in a `Get Integration Secrets`/
    `Get Connector Secrets` list call, or sequentially/structurally guessed). If it returns the
    secret, that's an immediate, unambiguous Critical — disclosure of credentials SGNL itself
-   uses to reach into a connected customer's Okta/Workday/AD/etc.
+   uses to reach into a connected customer's Okta/Workday/AD/etc. Worth knowing why this one
+   matters most: SGNL's own open-source adapter SDK
+   (`github.com/SGNL-ai/adapter-framework`, `proto/grpc_proxy/v1/grpc_proxy.proto`) shows an
+   internal "Connector Service" that relays requests — including raw SQL queries and raw LDAP
+   operations — to customers' own on-premises systems, routed by a `connector_id`/`client_id`/
+   `tenant_id` triplet with the same bare-field shape as everything below. That's architecture
+   context, not a separate test (it's an internal service, not something to probe directly) —
+   it just means a confirmed secret leak here is a credible path to touching a *different*
+   customer's on-premises infrastructure, not merely their SGNL metadata.
 2. `GET .../effectivePermissions?principalId={principalId}` and
    `POST .../access/v2/directory/query?directoryId={directoryId}` (body includes
    `principal.id`; DirectoryQuery's documented response includes a `records` array shaped
