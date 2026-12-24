@@ -2082,7 +2082,7 @@ function hark(p){let n=0;for(const q of FOES)if(!q.gol&&!q.off&&OD.warn<=0&&hyp(
 const TOY={banana:'Banana!',fish:'Wet fish!',bomb:'Snow bomb!',cocoa:'Hot cocoa!'},TOYS=Object.keys(TOY),BOOM={r:2.9,fuse:1.1},BOXC=[[.55,.42,.86],[1,.86,.45]];
 function boxesOut(){G.boxes=[];G.toys=[];if(G.demo)return;for(let i=0;i<200&&G.boxes.length<4;i++){const s=openSpot(6,18,1);if(s&&!G.boxes.some(b=>hyp(b.x-s[0],b.z-s[1])<10))G.boxes.push({x:s[0],z:s[1],t:0,u:rnd(9)})}}
 function takeBox(p,b){b.t=15;/* those who are behind get the bomb more often */const L=standing(),k=any(L.indexOf(p)>6?['bomb','bomb','fish','banana','cocoa']:TOYS);if(inView(b.x,b.z,1))for(let i=0;i<9;i++)puff(b.x,.6,b.z,rnd(-3,3),rnd(2,5),rnd(-3,3),.24,.6,any(BOXC),M.confetti,8);
- if(p.me){sfx.pick();float(p.x,2.5,p.z,TOY[k],'#ffd257',true);if(!S.toyed){S.toyed=1;save();later(.5,()=>banner('Throw it like a snowball!','small'))}}
+ if(p.me){sfx.pick();float(p.x,2.5,p.z,TOY[k],'#ffd257',true);if(!S.toyed&&k!=='cocoa'){S.toyed=1;save();later(.5,()=>banner('Throw it like a snowball!','small'))}}
  if(k==='cocoa'){p.turbo=6;p.hp=Math.min(p.max,p.hp+25);p.dashCd=0;mood(p,'glee',1.2);jump(p,4);return}p.toy=k;p.toyOk=false}
 function useToy(p){const k=p.toy,a=p.aim,X=Math.sin(a),Z=Math.cos(a),q=p.tgt||p.bot&&p.bot.foe,d=q?hyp(q.x-p.x,q.z-p.z):0;p.toy='';p.thr=1;p.face=a;p.cool=.4;p.squash=.3;G.dry=0;const o={k,own:p,x:p.x+X*.6,z:p.z+Z*.6,y:1.2,a,t:0,w:0,on:false,hits:new Set()};
  if(k==='fish'){o.vx=X*14;o.vz=Z*14;o.live=1.1}else{let D=k==='banana'?(d?clamp(d-1,1.6,6):3.4):(d?clamp(d,1.6,9.5):6);while(D>1&&!clear(p.x+X*D,p.z+Z*D,.35))D-=.5;o.x0=o.x;o.z0=o.z;o.x1=p.x+X*D;o.z1=p.z+Z*D;o.for=.28+.045*D}
