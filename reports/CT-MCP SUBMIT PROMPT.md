@@ -1,20 +1,16 @@
-# Prompt — paste this into AI to submit the HackerOne report
+I need you to submit a HackerOne bug bounty report for me. Go to https://hackerone.com/corporate-tools/reports/new and fill in the form exactly as follows:
 
-I need you to help me submit a bug bounty report on HackerOne. Here is everything. Please go to https://hackerone.com/corporate-tools/reports/new and fill in the form with these exact values:
+TITLE FIELD: Unauthenticated MCP tool catalog disclosure on mcp.northwestregisteredagent.com exposes 126 tool schemas and executes tools without credentials
 
-**Title field:**
-Unauthenticated MCP tool catalog disclosure on mcp.northwestregisteredagent.com exposes 126 tool schemas and executes tools without credentials
+WEAKNESS DROPDOWN: Select "CWE-200: Exposure of Sensitive Information to an Unauthorized Actor"
 
-**Weakness dropdown:**
-CWE-200: Exposure of Sensitive Information to an Unauthorized Actor
+SEVERITY: Select "Medium"
 
-**Severity:**
-Medium
+ASSET FIELD: Select or type "accounts.northwestregisteredagent.com"
 
-**Asset:**
-accounts.northwestregisteredagent.com
+DESCRIPTION FIELD — paste everything below this line into the description box:
 
-**Report body (paste this entire block into the description field):**
+---
 
 The MCP (Model Context Protocol) server at `mcp.northwestregisteredagent.com` accepts unauthenticated JSON-RPC requests. Sending a standard `tools/list` request with no credentials returns the server's complete tool catalog: **126 tool definitions** totaling approximately 367KB of JSON data.
 
