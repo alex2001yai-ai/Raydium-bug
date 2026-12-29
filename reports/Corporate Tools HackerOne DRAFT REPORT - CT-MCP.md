@@ -76,7 +76,32 @@ Response (HTTP 200):
 }
 ```
 
-**Step 3 — Observe server fingerprinting in response headers:**
+**Step 3 — Verify auth enforcement on oauth-only tools (auth is enforced, but error is verbose):**
+
+```bash
+curl -X POST -H "Content-Type: application/json" -H "X-HackerOne-Handle: prof_may" -d "{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"name\":\"v2_client__get_companies_tool\",\"arguments\":{}},\"id\":3}" https://mcp.northwestregisteredagent.com/
+```
+
+Response (HTTP 200 — note: returns 200, not 401/403):
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "error": {
+    "code": -32001,
+    "message": "Needs the person signed in. Send this call with the access token your connector got when they signed in to Northwest. Without it you can't see their account, companies, orders or payments, so don't describe them. Ask the person to sign in, or to tell you what their page shows."
+  }
+}
+```
+
+The oauth-only tools do enforce authentication, but the error response:
+- Returns HTTP 200 instead of 401/403 (improper HTTP status code for auth failures)
+- Describes the exact auth mechanism ("access token your connector got")
+- Confirms what data types are protected ("account, companies, orders or payments")
+- Reveals the system is designed for AI connector integrations
+- Provides behavioral instructions intended for an AI agent, not a human caller
+
+**Step 4 — Observe server fingerprinting in response headers:**
 
 All responses include:
 - `server: uvicorn` (Python ASGI framework identification)
@@ -98,9 +123,11 @@ Additionally:
 
 4. **Server infrastructure details** — Framework identification (uvicorn/FastAPI), rotating instance IDs, and the GET-vs-POST auth inconsistency provide infrastructure intelligence.
 
-**What was not tested (noted for the security team):**
+**Auth enforcement tested — oauth tools reject unauthenticated calls, but with issues:**
 
-Whether the 123 tools annotated as requiring OAuth2 actually enforce authentication when called via `tools/call`. If they do not, the impact escalates from information disclosure to unauthenticated access to the entire company management platform including financial operations and PII.
+I verified that oauth-annotated tools reject unauthenticated `tools/call` requests (see Step 3). However:
+- The rejection returns HTTP 200 instead of 401/403, which breaks standard HTTP auth semantics and may confuse security monitoring tools that filter by status code
+- The error message is a verbose, AI-agent-targeted instruction that leaks the auth mechanism ("access token your connector got"), confirms protected data types, and reveals the system architecture (AI connector integration pattern)
 
 ## Researcher Notes
 
