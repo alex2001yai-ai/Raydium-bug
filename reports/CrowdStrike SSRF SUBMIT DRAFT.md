@@ -7,8 +7,17 @@ Unauthenticated Server-Side Request Forgery (SSRF) via hybrid-analysis.com URL s
 `hybrid-analysis.com` — in scope, Critical max severity (CrowdStrike HackerOne program)
 
 ## Severity / CWE
-CWE-918 (Server-Side Request Forgery). Recommended severity: **High.**
-Rationale: a confirmed, unauthenticated, server-side HTTP fetch to an arbitrary attacker-supplied URL is a real SSRF primitive on its own, independent of what internal targets it can reach — that's the baseline most programs score as High. This report does not claim internal-network or cloud-metadata reachability was confirmed (see "Not tested" below); the severity recommendation rests only on what was directly observed.
+CWE-918 (Server-Side Request Forgery).
+
+**CVSS v3.1 vector (computed from exactly what was confirmed, not asserted):**
+`AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N` → **Base Score 5.3 (Medium).**
+This reflects only what's directly observed: unauthenticated, trivial, network-reachable fetch, with Confidentiality scored Low (the attacker learns the fetch happened / can use it for blind scanning) and Integrity/Availability at None (no confirmed data return or write access). This is the honest floor — not a guess.
+
+**Why it may still be scored higher in practice:** `hybrid-analysis.com` is a malware-analysis sandbox whose entire function is processing hostile input server-side — a service in that category having an unvalidated outbound-fetch primitive is a stronger finding than the same primitive on an ordinary web app, since the blast radius of "this backend can be made to touch arbitrary infrastructure" is larger for a security vendor. That's a contextual argument for the company to weigh, not a formal score — don't present it as one.
+
+**Real precedent for calibration:** HackerOne's own publicly disclosed report #2301565 (blind SSRF via a webhook "test" feature, confirmed only via an `EC2ws` response header, no further internal access demonstrated) was initially proposed at High (CVSS 7.7) and downgraded by the company's own security team to Medium (CVSS 4.9) after review — still paid ($1,250 to each of two researchers). That's the closest real-world comparison found, and it lines up with the computed score above: expect Medium as the realistic outcome, with High possible but not the baseline to assume.
+
+**Duplicate check:** searched HackerOne's disclosed-reports index and the open web for `hybrid-analysis.com` + SSRF — nothing found. Not exhaustive (unresolved/private reports don't surface in search); worth a last look at CrowdStrike's own hacktivity page before submitting.
 
 ## Summary
 The homepage's "paste a URL" submission feature (an alternative to file upload, for analyzing a suspicious URL instead of a file) causes `hybrid-analysis.com`'s backend infrastructure to make a real, unauthenticated outbound HTTP request to the submitted URL. No account, login, or API key is required to trigger this. The request pattern (multiple requests from multiple distinct source IPs, full browser-style headers, one fetch firing immediately on paste before any "Analyze" action was clicked) indicates this is a genuine server-side fetch/render, not a client-side preview.
