@@ -1,7 +1,7 @@
-I am an authorized researcher on CrowdStrike's HackerOne program (handle: prof_may). hybrid-analysis.com is in scope (Critical max severity). ACCOUNT-A already exists (fayozbekimomaliyev@gmail.com, RESTRICTED-tier API key). This tests ONE specific, falsifiable thing: whether one sandbox job's generated artifacts (memory strings, screenshots, dropped files) can contain residual data from a DIFFERENT job — i.e. the sandbox VM/host isn't cleanly reset between detonations. Report raw findings only. Do not assume a leak exists — the canary either shows up in Job 2's data or it doesn't.
+I am an authorized researcher on CrowdStrike's HackerOne program (handle: prof_may). hybrid-analysis.com is in scope (Critical max severity). **No account, no API key, no signup needed for this version of the test** — use the public homepage's own "Drag & Drop For Instant Analysis" upload widget (hybrid-analysis.com, no login required, max 250MB/1 file) for both submissions, and the public report page (`hybrid-analysis.com/sample/{hash}?environmentId=...`) to check results — the same fully-anonymous surface already confirmed open in the CS-07 test. (ACCOUNT-A's API key turned out not to actually be available when we went to use it — don't block on finding it; this anonymous path doesn't need it at all.) This tests ONE specific, falsifiable thing: whether one sandbox job's generated artifacts (memory strings, screenshots, dropped files) can contain residual data from a DIFFERENT job — i.e. the sandbox VM/host isn't cleanly reset between detonations. Report raw findings only. Do not assume a leak exists — the canary either shows up in Job 2's data or it doesn't.
 
 ## Known constraint (state this plainly in your results, don't gloss over it)
-ACCOUNT-A's key is RESTRICTED tier. Full memory-dump / file downloads via `GET /report/{id}/file/{type}` need DEFAULT tier or higher — we don't have that. So this test uses only what RESTRICTED tier can reach: `report/{id}/summary`, `report/{id}/state`, and whatever screenshot/strings-type sub-routes the raw-results session already found open (confirm which routes actually respond before relying on them). If a needed route 403s, note that as a result, not a failure to work around.
+Anonymous/public-tier submissions may show less data than an authenticated RESTRICTED-tier key would (e.g. full memory-dump/file downloads likely still need an account regardless of tier). So this test uses only what the public report page and/or the zero-auth `GET /bff/report/{id}` actually expose — confirm exactly which fields/sections are visible before relying on them. If something looks gated, note that as a result, not a failure to work around.
 
 ## Method: plant a canary, check if it leaks into an unrelated job
 
@@ -11,16 +11,16 @@ ACCOUNT-A's key is RESTRICTED tier. Full memory-dump / file downloads via `GET /
    - A small `.bat` or `.ps1` script that does something benign (e.g. prints a message, creates a text file) and includes the marker string in what it prints or writes, OR
    - A harmless Office macro-free document whose visible text body contains the marker.
    Keep it genuinely harmless — no real functionality beyond making the marker show up somewhere the sandbox would capture (console output, a created file, window title, etc).
-3. Submit it via `POST /submit/file` with ACCOUNT-A's key. Record the returned job id (call it JOB-1).
-4. Wait for analysis to finish (poll `report/{id}/state` until done). Confirm via `report/{id}/summary` that JOB-1 completed with an actual detonation this time (not an immediate error like the first test).
+3. Submit it via the **public homepage's drag-and-drop widget** (hybrid-analysis.com, no account). Record the returned report URL/hash (call it JOB-1).
+4. Wait for analysis to finish (the page itself shows progress). Confirm via the public report page that JOB-1 completed with an actual detonation this time (not an immediate error like the first test).
 
 ### Step 2 — Job 2 (the "test" job, no canary, submitted right after)
-1. Immediately after Job 1 completes, submit a SECOND, DIFFERENT benign file via the same account — same mechanism (something that will actually detonate) but containing NO reference to the canary string at all. Record this job id (JOB-2).
+1. Immediately after Job 1 completes, submit a SECOND, DIFFERENT benign file the same way — same public drag-and-drop widget, same mechanism (something that will actually detonate) but containing NO reference to the canary string at all. Record this report URL/hash (JOB-2).
 2. Wait for Job 2 to complete the same way.
 
 ### Step 3 — Check Job 2's artifacts for Job 1's canary
-Using only RESTRICTED-tier-reachable data:
-1. Pull everything available for JOB-2 — `summary`, `state`, screenshots, any strings/text content the summary response itself includes (process names, extracted strings, network indicators, dropped-file names/content if visible at this tier).
+Using only what the public report page (and/or the zero-auth `GET /bff/report/{id}`) actually shows:
+1. Pull everything available for JOB-2 — summary fields, state, screenshots, any strings/text content the page itself includes (process names, extracted strings, network indicators, dropped-file names/content if visible without an account).
 2. Search all of it for the exact canary string from Job 1.
 3. Also check: does JOB-2's dropped-files list contain the filename you used in JOB-1? Does anything in JOB-2's process list, window titles, or extracted strings reference JOB-1 at all?
 
