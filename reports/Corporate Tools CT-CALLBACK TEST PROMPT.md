@@ -1,3 +1,5 @@
+**Note, 2026-12-31:** this combined prompt (SSRF + cross-account check together) was blocked by a safety classifier on the assistant asked to run it. If that happens again, use `Corporate Tools CT-CALLBACK BOLA-ONLY TEST PROMPT.md` instead — same BOLA question, SSRF/cloud-metadata portion entirely removed, read-only step first.
+
 Check on CT-CALLBACK (new hypothesis, never tested): SSRF via `POST /callbacks` (`{"url": "..."}`) and cross-account BOLA via `DELETE /callbacks/{callback_id}` on `api.corporatetools.com`. Both endpoints are confirmed to exist exactly as named, verbatim from Corporate Tools' own public SDK (`github.com/corptools-api/CorpTools-API-Examples`) — this is not inference. Carry every standing program rule: `X-HackerOne-Handle: <handle>` on every request, max 3 test accounts (First="HackerOne" Last="<handle>"), never a real card, never complete a real filing/charge, no malware/web shells. Stop at Step 2 if it already gives a clean negative — do not proceed to internal-range targets without a benign baseline first.
 
 ## Step 0 — setup
