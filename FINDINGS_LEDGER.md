@@ -132,6 +132,45 @@ address is therefore uniquely determined by the pool; an arbitrary share account
 
 ---
 
+## Round 2 (2027-01-01) — downstream-consumer survey for F-01, second source pass, no new Medium+ found
+
+Re-cloned `raydium-io/raydium-cp-swap` at the pinned `3d69122` and re-read `initialize`/`initialize_v2`,
+`deposit`/`withdraw`/`utils/token.rs`, `swap_base_input`/`swap_base_output`/`states/pool.rs`, the full
+`states/oracle.rs` (confirmed the 100-slot ring buffer + 15s `OBSERVATION_UPDATE_DURATION_DEFAULT` that
+this ledger's F-01 entry simplified to "the accumulator" — the backdating mechanism is unchanged by that
+detail), and `collect_creator_fee_permissionless`/`states/creator_fee_share.rs`. All held up; no new
+issue. Specifically checked and confirmed clean:
+- `token_0_mint.key() < token_1_mint.key()` (initialize.rs:54) makes a same-mint degenerate pool
+  impossible (a key cannot be `<` itself) — kills the "identical-mint pool" hypothesis before it starts.
+- `get_transfer_fee`/`get_transfer_inverse_fee` (utils/token.rs) use `Clock::get()?.epoch` correctly and
+  cross-check the inverse calculation against the forward one, so Token-2022 transfer-fee netting on
+  deposit/withdraw/swap is epoch-correct and internally verified, not just trusted.
+- `Swap` accounts (swap_base_input.rs) constrain each of `input_vault`/`output_vault` to be *a* pool
+  vault, but `get_swap_params` (pool.rs) only accepts the two (token_0→token_1) / (token_1→token_0)
+  pairings and errors on anything else — vault aliasing (passing the same vault as both input and
+  output) is rejected, not just assumed safe.
+- `collect_creator_fee_permissionless`'s `creator_token_{0,1}` are ATAs of `creator` (pinned to
+  `pool_state.pool_creator`), matching the existing R-05 analysis; `resolve_creator_fee_share_rate` falls
+  back safely to `amm_config.creator_fee_share_rate` for any account that isn't the exact seeded PDA.
+
+**Downstream-consumer survey for F-01 (the item this ledger's "Remaining work" §F.3 flagged as the one
+lever that could move F-01 from Medium to High): searched, found the integration pattern is real, found
+no live funded consumer.** `kadex-protocol/kadex` (public GitHub, Colosseum 2026 hackathon) ships an
+oracle adapter that prices an index token from a Raydium CPMM pool's reserves — but (a) it computes its
+own spot-based TWAP from polling vault balances each refresh, not Raydium's `cumulative_token_*_price_x32`
+field, so it is not exposed to F-01's specific backdating mechanism even in principle, and (b) by the
+project's own docs it is devnet-only with devnet test tokens and explicitly "does not hold real funds."
+No other consumer of the CPMM observation account was found. **F-01 stays Medium** — this is a negative
+result worth recording so a future pass doesn't redo the same search without new evidence.
+
+**Conclusion:** at this review depth (static read + the existing 90k-case fuzzer), CPMM yield is
+exhausted — nothing surfaced here clears a real Medium+ bar. The methodology's own ranking (new/complex/
+less-fuzzed code first) points at `raydium-clmm` (concentrated liquidity — tick crossing, position NFT
+accounting, fee-growth tracking) or `raydium-amm` (v4) as the next highest-leverage target: both are
+unexamined in this repo and structurally richer than the constant-product math already hammered here.
+
+---
+
 ## Bykea HackerOne Program — Vulnerability Hypotheses (separate target — unconfirmed, research-only)
 
 **This section tracks a different target than the rest of this ledger** (the rest of this document audits the deployed Raydium CPMM Solana program; this section is OSINT-only reconnaissance on Bykea's public HackerOne bug bounty program — a Pakistani ride-hailing/delivery company, unrelated attack surface). Status for every entry below is **Hypothesis (Unconfirmed)** — no testing, no account creation, and no PoC code exists for any entry; nothing here has been verified against a live system. Full sourcing: `reports/Bykea HackerOne vulnerability hypotheses.md` and `research_notes/Bykea HackerOne vulnerability hypotheses/`.
